@@ -1,0 +1,12 @@
+{
+  "name": "vintage-clan",
+  "version": "1.0.0",
+  "description": "Vintage OSRS Clan Website",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}
