@@ -1,17 +1,15 @@
 const fetch = require('node-fetch');
 
 const GROUP_ID = 778;
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL = 5 * 60 * 1000;
 
 let cache = { data: null, timestamp: 0 };
 
 module.exports = async (req, res) => {
-  // CORS headers — allow your site to call this
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
   res.setHeader('Cache-Control', 'public, s-maxage=300');
 
-  // Return cached data if fresh
   if (cache.data && Date.now() - cache.timestamp < CACHE_TTL) {
     return res.status(200).json(cache.data);
   }
@@ -22,37 +20,34 @@ module.exports = async (req, res) => {
       headers: { 'User-Agent': 'VintageClanWebsite/1.0' }
     });
 
-    if (!response.ok) {
-      throw new Error(`TempleOSRS returned ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`TempleOSRS returned ${response.status}`);
 
-    const data = await response.json();
+    const json = await response.json();
 
-    // Normalise the member list into a clean array
-    const members = Object.values(data.data || {}).map(m => ({
-      name:          m.username    || m.Username    || 'Unknown',
-      total_level:   m.Overall_level               || 0,
-      total_xp:      m.Overall_xp                  || 0,
-      ehp:           parseFloat(m.Ehp  || m.ehp  || 0),
-      ehb:           parseFloat(m.Ehb  || m.ehb  || 0),
-      last_updated:  m.Last_updated                || null,
-      rank:          m.Rank                        || 'Member',
-      // Boss KCs we want to surface on the roster
-      cox:    parseInt(m.Chambers_of_Xeric        || 0),
-      tob:    parseInt(m.Theatre_of_Blood         || 0),
-      toa:    parseInt(m.Tombs_of_Amascut         || 0),
-      nex:    parseInt(m.Nex                      || 0),
-      graardor: parseInt(m.General_Graardor       || 0),
-      zulrah:   parseInt(m.Zulrah                 || 0),
-      vorkath:  parseInt(m.Vorkath                || 0),
-    }));
+    // TempleOSRS returns data.memberlist as an object keyed by player name
+    const memberlist = json?.data?.memberlist || json?.data || {};
+
+    const members = Object.values(memberlist).map(m => ({
+      name:         m.player || m.username || m.Username || 'Unknown',
+      total_level:  m.level_3 || m.Overall_level || 0,
+      total_xp:     m.last_changed_xp || 0,
+      ehp:          parseFloat(m.ehp || m.Ehp || 0),
+      ehb:          parseFloat(m.ehb || m.Ehb || 0),
+      last_updated: m.last_checked || m.Last_updated || null,
+      rank:         m.rank || m.Rank || 'Member',
+      cox:          parseInt(m.chambers_of_xeric || m.Chambers_of_Xeric || 0),
+      tob:          parseInt(m.theatre_of_blood || m.Theatre_of_Blood || 0),
+      toa:          parseInt(m.tombs_of_amascut || m.Tombs_of_Amascut || 0),
+      nex:          parseInt(m.nex || m.Nex || 0),
+      zulrah:       parseInt(m.zulrah || m.Zulrah || 0),
+      vorkath:      parseInt(m.vorkath || m.Vorkath || 0),
+    })).filter(m => m.name !== 'Unknown');
 
     cache = { data: members, timestamp: Date.now() };
     res.status(200).json(members);
 
   } catch (err) {
     console.error('Members API error:', err.message);
-    // Return stale cache rather than an error if we have it
     if (cache.data) return res.status(200).json(cache.data);
     res.status(502).json({ error: 'Could not fetch data from TempleOSRS', detail: err.message });
   }
