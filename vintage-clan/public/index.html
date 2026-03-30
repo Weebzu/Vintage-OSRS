@@ -1353,7 +1353,6 @@
       const loading = document.getElementById('bossLoading');
       const grid = document.getElementById('bossGrid');
       const err = document.getElementById('bossError');
-
       try {
         const result = await fetch('/api/bosses').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
         if (!result || !result.bosses) throw new Error('No data');
@@ -1361,10 +1360,14 @@
         renderBossGrid(allBossData);
         const el2 = document.getElementById('statKC');
         if (el2) el2.textContent = result.total_clan_kc.toLocaleString();
-t = 'Could not load boss data from TempleOSRS.';
+        loading.style.display = 'none';
+        grid.style.display = 'grid';
+      } catch(e) {
+        loading.style.display = 'none';
+        err.style.display = 'block';
+        err.textContent = 'Could not load boss data from TempleOSRS.';
       }
     }
-
     let allBossData = [];
 
     const BOSS_FILTER_MAP = {
