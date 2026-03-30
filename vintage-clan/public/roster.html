@@ -243,25 +243,23 @@ function switchTab(tab, btn) {
   document.getElementById('tab-' + tab).classList.add('active');
 }
 
-// ── RANK MAP ──
-// OSRS clan ranks mapped to colors and icons from OSRS wiki
+// ── RANK MAP ── (roles match Wise Old Man exactly)
+const RANK_ORDER = ['leader','deputy_leader','overseer','coordinator','marshal','lieutenant','sergeant','corporal','member','achiever','none'];
 const RANK_MAP = {
-  'owner':    { color: '#d45f20', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/owner.png' },
-  'deputy owner': { color: '#d45f20', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/deputy_owner.png' },
-  'coordinator': { color: '#e0a040', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/coordinator.png' },
-  'overseer': { color: '#e0a040', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/overseer.png' },
-  'record keeper': { color: '#9ab0d4', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/record_keeper.png' },
-  'administrator': { color: '#d46060', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/administrator.png' },
-  'general': { color: '#d4a040', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/general.png' },
-  'captain': { color: '#9ab0d4', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/captain.png' },
-  'lieutenant': { color: '#9ab0d4', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/lieutenant.png' },
-  'sergeant': { color: '#b09070', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/sergeant.png' },
-  'corporal': { color: '#b09070', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/corporal.png' },
-  'recruit': { color: '#8a7d60', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/recruit.png' },
-  'member': { color: '#9a7d60', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/member.png' },
+  'leader':         { color:'#d45f20', label:'Leader',         icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/leader.png' },
+  'deputy_leader':  { color:'#d4804a', label:'Deputy Leader',  icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/deputy_leader.png' },
+  'overseer':       { color:'#e0a040', label:'Overseer',       icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/overseer.png' },
+  'coordinator':    { color:'#e0a040', label:'Coordinator',    icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/coordinator.png' },
+  'marshal':        { color:'#9ab0d4', label:'Marshal',        icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/marshal.png' },
+  'lieutenant':     { color:'#9ab0d4', label:'Lieutenant',     icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/lieutenant.png' },
+  'sergeant':       { color:'#b09070', label:'Sergeant',       icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/sergeant.png' },
+  'corporal':       { color:'#b09070', label:'Corporal',       icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/corporal.png' },
+  'member':         { color:'#9a7d60', label:'Member',         icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/member.png' },
+  'achiever':       { color:'#9a7d60', label:'Achiever',       icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/achiever.png' },
+  'none':           { color:'#4a3020', label:'Member',         icon:'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/member.png' },
 };
 
-// ── LOAD DATA ──
+// ── LOAD DATA ──// ── LOAD DATA ──
 async function loadAll() {
   try {
     const data = await fetch('/api/members').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -297,13 +295,13 @@ function renderRoster(members) {
   document.getElementById('memberCount').textContent = members.length + ' members';
   document.getElementById('rosterBody').innerHTML = members.map((m,i) => {
     const joined = m.join_date ? new Date(m.join_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
-    const rankInfo = RANK_MAP[m.rank?.toLowerCase()] || RANK_MAP['member'];
+    const rankInfo = RANK_MAP[m.rank?.toLowerCase()?.replace(' ','_')] || RANK_MAP['member'];
     return `<tr onclick="openModal('${escHtml(m.name)}')">
       <td class="rank-num">${i+1}</td>
       <td><span class="member-name">${escHtml(m.name)}</span></td>
       <td><span class="rank-badge" style="color:${rankInfo.color};font-family:'Cinzel',serif;font-size:0.72rem;display:flex;align-items:center;gap:0.4rem;">
         <img src="${rankInfo.icon}" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;" onerror="this.style.display='none'" />
-        ${escHtml(m.rank||'Member')}
+        ${rankInfo.label}
       </span></td>
       <td><span class="ehb-val">${m.ehb.toFixed(1)}</span></td>
       <td class="date-val">${joined}</td>
@@ -312,13 +310,13 @@ function renderRoster(members) {
   }).join('');
 }
 
-let currentSort = 'ehb';
+let currentSort = 'rank';
 let sortDir = -1; // -1 = desc, 1 = asc
 let searchQuery = '';
 
 function setSort(key) {
   if (currentSort === key) sortDir *= -1;
-  else { currentSort = key; sortDir = key === 'name' ? 1 : -1; }
+  else { currentSort = key; sortDir = (key === 'name' || key === 'rank') ? 1 : -1; }
   // Update header indicators
   document.querySelectorAll('.roster-table th[id]').forEach(th => {
     const k = th.id.replace('th-','');
@@ -338,9 +336,16 @@ function applyRoster() {
   if (searchQuery) list = list.filter(m => m.name.toLowerCase().includes(searchQuery.toLowerCase()));
   list.sort((a,b) => {
     let av = a[currentSort], bv = b[currentSort];
-    if (currentSort === 'name' || currentSort === 'rank') {
+    if (currentSort === 'name') {
       av = (av||'').toLowerCase(); bv = (bv||'').toLowerCase();
       return av < bv ? -sortDir : av > bv ? sortDir : 0;
+    }
+    if (currentSort === 'rank') {
+      av = RANK_ORDER.indexOf((av||'none').toLowerCase().replace(' ','_'));
+      bv = RANK_ORDER.indexOf((bv||'none').toLowerCase().replace(' ','_'));
+      if (av === -1) av = RANK_ORDER.length;
+      if (bv === -1) bv = RANK_ORDER.length;
+      return (av - bv) * sortDir;
     }
     if (currentSort === 'join_date') {
       av = av ? new Date(av).getTime() : 0;
