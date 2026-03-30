@@ -1,7 +1,7 @@
 const fetch = require('node-fetch');
 
-const GROUP_ID = 778;        // TempleOSRS group ID
-const WOM_GROUP_ID = 5313;   // Wise Old Man group ID
+const TEMPLE_GROUP_ID = 778;
+const WOM_GROUP_ID = 5313;
 const CACHE_TTL = 5 * 60 * 1000;
 let cache = { data: null, timestamp: 0 };
 
@@ -15,13 +15,12 @@ module.exports = async (req, res) => {
   }
 
   try {
-    // Fetch from TempleOSRS and WOM in parallel
     const [templeRes, womRes] = await Promise.all([
-      fetch(`https://templeosrs.com/api/group_member_info.php?id=${GROUP_ID}&limit=500&details=true&bosses=1`, {
+      fetch(`https://templeosrs.com/api/group_member_info.php?id=${TEMPLE_GROUP_ID}&limit=500&details=true&bosses=1`, {
         headers: { 'User-Agent': 'VintageClanWebsite/1.0' }
       }),
-      fetch(`https://api.wiseoldman.net/v2/groups/${WOM_GROUP_ID}/members`, {
-        headers: { 'User-Agent': 'VintageClanWebsite/1.0', 'x-user-agent': 'VintageClanWebsite' }
+      fetch(`https://api.wiseoldman.net/v2/groups/${WOM_GROUP_ID}`, {
+        headers: { 'User-Agent': 'VintageClanWebsite/1.0' }
       })
     ]);
 
@@ -30,22 +29,21 @@ module.exports = async (req, res) => {
     const templeJson = await templeRes.json();
     const memberlist = templeJson?.data?.memberlist || templeJson?.data || {};
 
-    // Build WOM rank map: username (lowercase) -> role
+    // Build WOM rank map from memberships array
     const womRanks = {};
     if (womRes.ok) {
       const womJson = await womRes.json();
-      if (Array.isArray(womJson)) {
-        womJson.forEach(m => {
-          if (m.player?.username) {
-            womRanks[m.player.username.toLowerCase()] = m.role || 'member';
-          }
-        });
-      }
+      const memberships = womJson?.memberships || [];
+      memberships.forEach(m => {
+        if (m.player?.username) {
+          womRanks[m.player.username.toLowerCase()] = m.role || 'member';
+        }
+      });
     }
 
     const members = Object.values(memberlist).map(m => {
       const name = m.player || m.username || 'Unknown';
-      const womRole = womRanks[name.toLowerCase()] || 'member';
+      const rank = womRanks[name.toLowerCase()] || 'member';
       const b = m.bosses || {};
 
       return {
@@ -54,7 +52,7 @@ module.exports = async (req, res) => {
         ehb:          parseFloat(m.Ehb || m.ehb || b.Ehb || 0),
         last_updated: m.last_checked || null,
         join_date:    m.join_date || null,
-        rank:         womRole,
+        rank,
         bosses: {
           'Abyssal Sire':                     parseInt(b['Abyssal Sire']||0),
           'Alchemical Hydra':                 parseInt(b['Alchemical Hydra']||0),
