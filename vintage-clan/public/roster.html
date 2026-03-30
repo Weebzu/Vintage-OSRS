@@ -81,23 +81,25 @@
     .podium-place { display:flex; flex-direction:column; align-items:center; gap:0; flex:1; max-width:220px; cursor:pointer; }
     .podium-card { width:100%; background:var(--surface); border:1px solid var(--border-gold); padding:1rem 0.75rem 0.75rem; text-align:center; transition:background 0.2s; }
     .podium-card:hover { background:var(--surface2); }
-    .podium-place.first .podium-card { border-color:var(--orange); background:rgba(212,95,32,0.08); }
-    .podium-place.second .podium-card { border-color:#8a8a8a; }
-    .podium-place.third .podium-card { border-color:#8a5a2a; }
+    .podium-place.first .podium-card { border-color:#d45f20; background:rgba(212,95,32,0.1); box-shadow:0 0 30px rgba(212,95,32,0.15); }
+    .podium-place.second .podium-card { border-color:#9090a8; background:rgba(180,180,190,0.05); }
+    .podium-place.third .podium-card { border-color:#a06830; background:rgba(160,100,50,0.06); }
     .podium-avatar { width:48px; height:48px; background:var(--bg3); border-radius:50%; border:2px solid var(--border-gold); display:flex; align-items:center; justify-content:center; margin:0 auto 0.5rem; font-size:1.2rem; }
     .podium-place.first .podium-avatar { border-color:var(--orange); width:56px; height:56px; }
     .podium-name { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.08em; color:var(--text); margin-bottom:0.3rem; }
     .podium-kc { font-family:'Cinzel',serif; font-size:1.3rem; font-weight:700; color:var(--orange); line-height:1; }
     .podium-place.first .podium-kc { font-size:1.6rem; }
     .podium-kc-label { font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:0.15em; color:var(--text-faint); text-transform:uppercase; }
-    .podium-base { width:100%; text-align:center; padding:0.5rem 0; font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.15em; color:var(--text-faint); }
-    .podium-base.gold { background:linear-gradient(180deg,rgba(212,95,32,0.2),transparent); color:var(--orange); }
-    .podium-base.silver { background:rgba(138,138,138,0.1); color:#aaa; }
-    .podium-base.bronze { background:rgba(138,90,42,0.1); color:#b87333; }
+    .podium-base { width:100%; text-align:center; padding:0.6rem 0; font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.2em; font-weight:700; }
+    .podium-base.gold { background:linear-gradient(180deg,rgba(212,95,32,0.25),rgba(212,95,32,0.05)); color:#d45f20; border-top:2px solid #d45f20; }
+    .podium-base.silver { background:linear-gradient(180deg,rgba(180,180,190,0.15),rgba(180,180,190,0.03)); color:#b0b0c0; border-top:2px solid #9090a8; }
+    .podium-base.bronze { background:linear-gradient(180deg,rgba(160,100,50,0.2),rgba(160,100,50,0.04)); color:#c08040; border-top:2px solid #a06830; }
     .first { order:2; }
     .second { order:1; }
     .third { order:3; }
     .first .podium-card { padding-top:1.5rem; }
+    .second .podium-place { padding-bottom: 30px; }
+    .third .podium-place { padding-bottom: 60px; }
 
     /* TOP 25 TABLE */
     .leaderboard-table { width:100%; border-collapse:collapse; border:1px solid var(--border); }
@@ -161,9 +163,6 @@
 </nav>
 
 <div class="page">
-  <h1 class="page-title"><span class="R">R</span><span class="rest">oster</span></h1>
-  <div class="page-divider"><div class="div-line"></div><span class="div-rune">⚔</span><div class="div-line"></div></div>
-
   <!-- TABS -->
   <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('roster', this)">Members</button>
