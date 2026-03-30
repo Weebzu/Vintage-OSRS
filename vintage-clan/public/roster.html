@@ -8,6 +8,7 @@
   <style>
     :root {
       --gold:#d4823a; --gold-light:#e8a060; --gold-dim:#8a5228;
+      --orange:#d45f20; --coral:#d4604a;
       --bg:#0d0806; --bg2:#120a06; --bg3:#1a0e08;
       --surface:#1c1008; --surface2:#241408;
       --border:#2e1a0c; --border-gold:#3d2010;
@@ -16,18 +17,37 @@
     * { margin:0; padding:0; box-sizing:border-box; }
     body { background:var(--bg); color:var(--text); font-family:'Crimson Text',Georgia,serif; font-size:17px; overflow-x:hidden; }
     ::-webkit-scrollbar { width:6px; } ::-webkit-scrollbar-track { background:var(--bg); } ::-webkit-scrollbar-thumb { background:var(--gold-dim); border-radius:3px; }
+
+    /* NAV */
     nav { position:fixed; top:0; left:0; right:0; z-index:900; display:flex; align-items:center; justify-content:space-between; padding:0 2.5rem; height:64px; background:rgba(10,8,5,0.97); border-bottom:1px solid var(--border-gold); backdrop-filter:blur(12px); }
     .nav-logo { font-family:'Libre Baskerville',serif; font-weight:700; font-size:1.3rem; background:linear-gradient(90deg,#d45f20,#d4604a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:0.08em; text-decoration:none; text-transform:uppercase; filter:drop-shadow(1px 2px 0px #1a3a7a); display:flex; align-items:center; gap:0.6rem; }
     .nav-logo img { height:36px; width:36px; object-fit:contain; }
     .nav-links { display:flex; gap:2rem; list-style:none; }
     .nav-links a { font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); text-decoration:none; transition:color 0.2s; }
     .nav-links a:hover, .nav-links a.active { color:var(--gold); }
+
+    /* PAGE */
     .page { max-width:1200px; margin:0 auto; padding:6rem 2rem 4rem; }
-    .page-label { font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold-dim); display:block; margin-bottom:0.5rem; }
-    .page-title { font-family:'Libre Baskerville',serif; font-size:clamp(2rem,5vw,3.5rem); font-weight:700; text-transform:uppercase; background:linear-gradient(90deg,#d45f20,#d4604a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(2px 3px 0px #1a3a7a); letter-spacing:0.12em; }
-    .page-divider { display:flex; align-items:center; gap:0.75rem; margin-top:1rem; margin-bottom:2.5rem; }
+
+    /* TITLE */
+    .page-title { font-family:'Libre Baskerville',serif; font-size:clamp(2rem,5vw,3.5rem); font-weight:700; text-transform:uppercase; line-height:0.9; margin-bottom:0.5rem; }
+    .page-title .R { font-size:1.6em; background:linear-gradient(90deg,#d45f20,#d4604a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(2px 3px 0px #1a3a7a); }
+    .page-title .rest { background:linear-gradient(90deg,#d45f20,#d4604a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(2px 3px 0px #1a3a7a); }
+    .page-divider { display:flex; align-items:center; gap:0.75rem; margin:0.75rem 0 2rem; }
     .div-line { width:60px; height:1px; background:var(--border-gold); }
     .div-rune { font-size:0.8rem; color:var(--gold-dim); }
+
+    /* TABS */
+    .tab-bar { display:flex; gap:0; margin-bottom:2rem; border-bottom:1px solid var(--border-gold); }
+    .tab-btn { font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; background:none; border:none; color:var(--text-faint); padding:0.85rem 2rem; cursor:pointer; position:relative; transition:color 0.2s; }
+    .tab-btn::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:linear-gradient(90deg,#d45f20,#d4604a); transform:scaleX(0); transition:transform 0.2s; }
+    .tab-btn:hover { color:var(--text-dim); }
+    .tab-btn.active { color:var(--gold); }
+    .tab-btn.active::after { transform:scaleX(1); }
+
+    /* ROSTER TAB */
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
     .controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
     .filter-btns { display:flex; gap:0.5rem; flex-wrap:wrap; }
     .filter-btn { font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.15em; text-transform:uppercase; background:var(--surface); color:var(--text-dim); border:1px solid var(--border); padding:0.4rem 0.9rem; cursor:pointer; transition:all 0.2s; }
@@ -36,7 +56,7 @@
     .member-count { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.15em; color:var(--text-faint); }
     .roster-table { width:100%; border-collapse:collapse; border:1px solid var(--border); }
     .roster-table thead { background:var(--bg3); }
-    .roster-table th { font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-dim); padding:0.85rem 1.25rem; text-align:left; border-bottom:1px solid var(--border-gold); cursor:pointer; user-select:none; }
+    .roster-table th { font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-dim); padding:0.85rem 1.25rem; text-align:left; border-bottom:1px solid var(--border-gold); cursor:pointer; }
     .roster-table th:hover { color:var(--gold); }
     .roster-table td { padding:0.9rem 1.25rem; border-bottom:1px solid var(--border); font-size:0.95rem; vertical-align:middle; }
     .roster-table tr:last-child td { border-bottom:none; }
@@ -45,15 +65,62 @@
     .member-name { font-family:'Cinzel',serif; font-size:0.85rem; letter-spacing:0.05em; color:var(--text); }
     .ehb-val { font-family:'Cinzel',serif; font-size:0.85rem; color:#d45f20; font-weight:700; }
     .date-val { color:var(--text-faint); font-size:0.82rem; }
+
+    /* BOSS TAB */
+    .boss-selector { margin-bottom:2rem; }
+    .boss-selector-label { font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:0.75rem; display:block; }
+    .boss-btn-grid { display:flex; flex-wrap:wrap; gap:0.4rem; }
+    .boss-btn { display:flex; align-items:center; gap:0.4rem; font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; background:var(--surface); color:var(--text-dim); border:1px solid var(--border); padding:0.35rem 0.7rem; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+    .boss-btn img { width:18px; height:18px; object-fit:contain; image-rendering:pixelated; }
+    .boss-btn:hover { background:var(--surface2); color:var(--gold); border-color:var(--gold-dim); }
+    .boss-btn.active { background:rgba(212,95,32,0.15); color:var(--gold); border-color:var(--orange); }
+
+    /* PODIUM */
+    .podium-section { margin-bottom:2.5rem; }
+    .podium { display:flex; align-items:flex-end; justify-content:center; gap:1rem; margin-bottom:2rem; height:220px; }
+    .podium-place { display:flex; flex-direction:column; align-items:center; gap:0; flex:1; max-width:220px; cursor:pointer; }
+    .podium-card { width:100%; background:var(--surface); border:1px solid var(--border-gold); padding:1rem 0.75rem 0.75rem; text-align:center; transition:background 0.2s; }
+    .podium-card:hover { background:var(--surface2); }
+    .podium-place.first .podium-card { border-color:var(--orange); background:rgba(212,95,32,0.08); }
+    .podium-place.second .podium-card { border-color:#8a8a8a; }
+    .podium-place.third .podium-card { border-color:#8a5a2a; }
+    .podium-avatar { width:48px; height:48px; background:var(--bg3); border-radius:50%; border:2px solid var(--border-gold); display:flex; align-items:center; justify-content:center; margin:0 auto 0.5rem; font-size:1.2rem; }
+    .podium-place.first .podium-avatar { border-color:var(--orange); width:56px; height:56px; }
+    .podium-name { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.08em; color:var(--text); margin-bottom:0.3rem; }
+    .podium-kc { font-family:'Cinzel',serif; font-size:1.3rem; font-weight:700; color:var(--orange); line-height:1; }
+    .podium-place.first .podium-kc { font-size:1.6rem; }
+    .podium-kc-label { font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:0.15em; color:var(--text-faint); text-transform:uppercase; }
+    .podium-base { width:100%; text-align:center; padding:0.5rem 0; font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.15em; color:var(--text-faint); }
+    .podium-base.gold { background:linear-gradient(180deg,rgba(212,95,32,0.2),transparent); color:var(--orange); }
+    .podium-base.silver { background:rgba(138,138,138,0.1); color:#aaa; }
+    .podium-base.bronze { background:rgba(138,90,42,0.1); color:#b87333; }
+    .first { order:2; }
+    .second { order:1; }
+    .third { order:3; }
+    .first .podium-card { padding-top:1.5rem; }
+
+    /* TOP 25 TABLE */
+    .leaderboard-table { width:100%; border-collapse:collapse; border:1px solid var(--border); }
+    .leaderboard-table thead { background:var(--bg3); }
+    .leaderboard-table th { font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-dim); padding:0.75rem 1.25rem; text-align:left; border-bottom:1px solid var(--border-gold); }
+    .leaderboard-table td { padding:0.75rem 1.25rem; border-bottom:1px solid var(--border); font-size:0.95rem; vertical-align:middle; }
+    .leaderboard-table tr:last-child td { border-bottom:none; }
+    .leaderboard-table tbody tr { background:var(--surface); transition:background 0.15s; cursor:pointer; }
+    .leaderboard-table tbody tr:hover { background:var(--surface2); }
+    .rank-num { font-family:'Cinzel',serif; font-size:0.72rem; color:var(--text-faint); width:40px; }
+    .rank-num.top3 { color:var(--orange); font-weight:700; }
+    .lb-kc { font-family:'Cinzel',serif; font-size:0.9rem; color:var(--orange); font-weight:700; }
+
+    /* MODAL */
     .modal { display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:1rem; }
     .modal.open { display:flex; }
     .modal-backdrop { position:absolute; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(4px); }
     .modal-box { position:relative; z-index:1; background:var(--bg2); border:1px solid var(--border-gold); width:100%; max-width:720px; max-height:90vh; overflow-y:auto; }
     .modal-header { display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.75rem; border-bottom:1px solid var(--border); }
     .modal-title { font-family:'Libre Baskerville',serif; font-size:1.2rem; font-weight:700; background:linear-gradient(90deg,#d45f20,#e08070); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; text-transform:uppercase; letter-spacing:0.08em; }
-    .modal-close { background:none; border:none; color:var(--text-faint); font-size:1.3rem; cursor:pointer; line-height:1; }
+    .modal-close { background:none; border:none; color:var(--text-faint); font-size:1.3rem; cursor:pointer; }
     .modal-body { padding:1.75rem; }
-    .stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:1px; background:var(--border); margin-bottom:1.5rem; }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); margin-bottom:1.5rem; }
     .stat-box { background:var(--surface); padding:0.85rem 1rem; text-align:center; }
     .stat-val { font-family:'Cinzel',serif; font-size:1.1rem; color:var(--gold); display:block; font-weight:700; }
     .stat-label { font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-faint); }
@@ -64,10 +131,19 @@
     .boss-icon { width:24px; height:24px; object-fit:contain; flex-shrink:0; image-rendering:pixelated; }
     .boss-name-sm { font-size:0.78rem; color:var(--text-dim); flex:1; }
     .boss-kc { font-family:'Cinzel',serif; font-size:0.82rem; color:#d45f20; font-weight:700; }
+
+    /* SPINNER */
     @keyframes spin { to { transform:rotate(360deg); } }
     .spinner { width:32px; height:32px; border:2px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 1rem; }
     .loading-msg { text-align:center; padding:3rem; color:var(--text-faint); font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.2em; }
-    @media(max-width:768px) { nav { padding:0 1.25rem; } .nav-links { display:none; } .page { padding:5rem 1.25rem 3rem; } }
+
+    @media(max-width:768px) {
+      nav { padding:0 1.25rem; } .nav-links { display:none; }
+      .page { padding:5rem 1.25rem 3rem; }
+      .podium { height:auto; flex-wrap:wrap; }
+      .podium-place { max-width:100%; }
+      .first, .second, .third { order:unset; }
+    }
   </style>
 </head>
 <body>
@@ -80,44 +156,69 @@
   <ul class="nav-links">
     <li><a href="/">Home</a></li>
     <li><a href="/roster.html" class="active">Roster</a></li>
-    <li><a href="/#bosses">Bosses</a></li>
     <li><a href="/#events">Events</a></li>
   </ul>
 </nav>
 
 <div class="page">
-  <h1 class="page-title"><span style="-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#d45f20,#d4604a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(2px 3px 0px #1a3a7a);font-size:1.6em;line-height:0.8;">R</span><span style="-webkit-text-fill-color:transparent;background:linear-gradient(90deg,#d45f20,#d4604a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(2px 3px 0px #1a3a7a);">oster</span></h1>
+  <h1 class="page-title"><span class="R">R</span><span class="rest">oster</span></h1>
   <div class="page-divider"><div class="div-line"></div><span class="div-rune">⚔</span><div class="div-line"></div></div>
 
-  <div class="controls">
-    <div class="filter-btns">
-      <button class="filter-btn active" onclick="filterRoster('all',this)">All Members</button>
-      <button class="filter-btn" onclick="sortRoster('ehb',this)">EHB ↓</button>
-    </div>
-    <div style="display:flex;align-items:center;gap:1rem;">
-      <input class="search-box" type="text" placeholder="Search player..." oninput="searchRoster(this.value)" />
-      <span class="member-count" id="memberCount"></span>
-    </div>
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('roster', this)">Members</button>
+    <button class="tab-btn" onclick="switchTab('bosses', this)">Boss Leaderboard</button>
   </div>
 
-  <div id="loading" class="loading-msg"><div class="spinner"></div>LOADING MEMBERS...</div>
-  <div id="errorMsg" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
-
-  <table class="roster-table" id="rosterTable" style="display:none;">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Player</th>
+  <!-- ROSTER PANEL -->
+  <div class="tab-panel active" id="tab-roster">
+    <div class="controls">
+      <div class="filter-btns">
+        <button class="filter-btn active" onclick="filterRoster('all',this)">All</button>
+        <button class="filter-btn" onclick="sortRoster('ehb',this)">EHB ↓</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <input class="search-box" type="text" placeholder="Search player..." oninput="searchRoster(this.value)" />
+        <span class="member-count" id="memberCount"></span>
+      </div>
+    </div>
+    <div id="rosterLoading" class="loading-msg"><div class="spinner"></div>LOADING MEMBERS...</div>
+    <div id="rosterError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
+    <table class="roster-table" id="rosterTable" style="display:none;">
+      <thead><tr>
+        <th>#</th><th>Player</th>
         <th onclick="sortRoster('ehb',null)">EHB ↓</th>
-        <th>Joined</th>
-        <th>Last Seen</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody id="rosterBody"></tbody>
-  </table>
+        <th>Joined</th><th>Last Seen</th><th></th>
+      </tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+
+  <!-- BOSS LEADERBOARD PANEL -->
+  <div class="tab-panel" id="tab-bosses">
+    <div class="boss-selector">
+      <span class="boss-selector-label">Select a boss</span>
+      <div class="boss-btn-grid" id="bossBtnGrid"></div>
+    </div>
+    <div id="bossLoading" class="loading-msg" style="display:none;"><div class="spinner"></div>LOADING...</div>
+    <div id="bossView" style="display:none;">
+      <!-- PODIUM -->
+      <div class="podium-section">
+        <div class="podium" id="podium"></div>
+      </div>
+      <!-- TOP 25 -->
+      <table class="leaderboard-table">
+        <thead><tr>
+          <th>#</th><th>Player</th><th>Kill Count</th>
+        </tr></thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+    <div id="bossEmpty" style="display:none;text-align:center;padding:4rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">SELECT A BOSS TO VIEW THE LEADERBOARD</div>
+  </div>
 </div>
 
+<!-- PLAYER MODAL -->
 <div class="modal" id="playerModal">
   <div class="modal-backdrop" onclick="closeModal()"></div>
   <div class="modal-box">
@@ -130,97 +231,187 @@
 </div>
 
 <script>
-  const BOSS_ICONS = {"Abyssal Sire": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/abyssal_sire.png", "Alchemical Hydra": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/alchemical_hydra.png", "Amoxliatl": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/amoxliatl.png", "Araxxor": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/araxxor.png", "Artio": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/artio.png", "Barrows Chests": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/barrows_chests.png", "Bryophyta": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/bryophyta.png", "Brutus": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/brutus.png", "Callisto": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/callisto.png", "Calvarion": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/calvarion.png", "Cerberus": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/cerberus.png", "Chambers of Xeric": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chambers_of_xeric.png", "Chambers of Xeric Challenge Mode": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chambers_of_xeric_challenge_mode.png", "Chaos Elemental": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chaos_elemental.png", "Chaos Fanatic": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chaos_fanatic.png", "Commander Zilyana": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/commander_zilyana.png", "Corporeal Beast": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/corporeal_beast.png", "Crazy Archaeologist": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/crazy_archaeologist.png", "Dagannoth Prime": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/dagannoth_prime.png", "Dagannoth Rex": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/dagannoth_rex.png", "Dagannoth Supreme": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/dagannoth_supreme.png", "Deranged Archaeologist": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/deranged_archaeologist.png", "Doom of Mokhaiotl": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/doom_of_mokhaiotl.png", "Duke Sucellus": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/duke_sucellus.png", "General Graardor": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/general_graardor.png", "Giant Mole": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/giant_mole.png", "Grotesque Guardians": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/grotesque_guardians.png", "Hespori": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/hespori.png", "Kalphite Queen": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kalphite_queen.png", "King Black Dragon": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/king_black_dragon.png", "Kraken": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kraken.png", "KreeArra": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kreearra.png", "Kril Tsutsaroth": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kril_tsutsaroth.png", "Lunar Chests": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/lunar_chests.png", "Mimic": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/mimic.png", "Nex": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/nex.png", "The Nightmare": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_nightmare.png", "Phosanis Nightmare": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/phosanis_nightmare.png", "Obor": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/obor.png", "Phantom Muspah": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/phantom_muspah.png", "Sarachnis": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/sarachnis.png", "Scorpia": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/scorpia.png", "Scurrius": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/scurrius.png", "Shellbane Gryphon": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/shellbane_gryphon.png", "Skotizo": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/skotizo.png", "Sol Heredit": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/sol_heredit.png", "Spindel": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/spindel.png", "Tempoross": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tempoross.png", "The Gauntlet": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_gauntlet.png", "The Corrupted Gauntlet": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_corrupted_gauntlet.png", "The Hueycoatl": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_hueycoatl.png", "The Leviathan": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_leviathan.png", "The Whisperer": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_whisperer.png", "Theatre of Blood": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/theatre_of_blood.png", "Theatre of Blood Challenge Mode": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/theatre_of_blood_hard_mode.png", "Thermonuclear Smoke Devil": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/thermonuclear_smoke_devil.png", "Tombs of Amascut": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tombs_of_amascut.png", "Tombs of Amascut Expert": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tombs_of_amascut_expert_mode.png", "TzKal-Zuk": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tzkal_zuk.png", "TzTok-Jad": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tztok_jad.png", "Vardorvis": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/vardorvis.png", "Venenatis": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/venenatis.png", "Vetion": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/vetion.png", "Vorkath": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/vorkath.png", "Wintertodt": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/wintertodt.png", "Yama": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/yama.png", "Zalcano": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/zalcano.png", "Zulrah": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/zulrah.png"};
-  let allMembers = [];
+const BOSS_ICONS = {"Abyssal Sire": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/abyssal_sire.png", "Alchemical Hydra": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/alchemical_hydra.png", "Amoxliatl": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/amoxliatl.png", "Araxxor": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/araxxor.png", "Artio": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/artio.png", "Barrows Chests": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/barrows_chests.png", "Bryophyta": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/bryophyta.png", "Brutus": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/brutus.png", "Callisto": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/callisto.png", "Calvarion": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/calvarion.png", "Cerberus": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/cerberus.png", "Chambers of Xeric": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chambers_of_xeric.png", "Chambers of Xeric Challenge Mode": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chambers_of_xeric_challenge_mode.png", "Chaos Elemental": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chaos_elemental.png", "Chaos Fanatic": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/chaos_fanatic.png", "Commander Zilyana": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/commander_zilyana.png", "Corporeal Beast": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/corporeal_beast.png", "Crazy Archaeologist": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/crazy_archaeologist.png", "Dagannoth Prime": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/dagannoth_prime.png", "Dagannoth Rex": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/dagannoth_rex.png", "Dagannoth Supreme": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/dagannoth_supreme.png", "Deranged Archaeologist": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/deranged_archaeologist.png", "Doom of Mokhaiotl": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/doom_of_mokhaiotl.png", "Duke Sucellus": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/duke_sucellus.png", "General Graardor": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/general_graardor.png", "Giant Mole": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/giant_mole.png", "Grotesque Guardians": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/grotesque_guardians.png", "Hespori": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/hespori.png", "Kalphite Queen": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kalphite_queen.png", "King Black Dragon": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/king_black_dragon.png", "Kraken": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kraken.png", "KreeArra": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kreearra.png", "Kril Tsutsaroth": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/kril_tsutsaroth.png", "Lunar Chests": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/lunar_chests.png", "Mimic": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/mimic.png", "Nex": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/nex.png", "The Nightmare": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_nightmare.png", "Phosanis Nightmare": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/phosanis_nightmare.png", "Obor": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/obor.png", "Phantom Muspah": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/phantom_muspah.png", "Sarachnis": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/sarachnis.png", "Scorpia": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/scorpia.png", "Scurrius": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/scurrius.png", "Shellbane Gryphon": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/shellbane_gryphon.png", "Skotizo": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/skotizo.png", "Sol Heredit": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/sol_heredit.png", "Spindel": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/spindel.png", "Tempoross": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tempoross.png", "The Gauntlet": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_gauntlet.png", "The Corrupted Gauntlet": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_corrupted_gauntlet.png", "The Hueycoatl": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_hueycoatl.png", "The Leviathan": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_leviathan.png", "The Whisperer": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/the_whisperer.png", "Theatre of Blood": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/theatre_of_blood.png", "Theatre of Blood Challenge Mode": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/theatre_of_blood_hard_mode.png", "Thermonuclear Smoke Devil": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/thermonuclear_smoke_devil.png", "Tombs of Amascut": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tombs_of_amascut.png", "Tombs of Amascut Expert": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tombs_of_amascut_expert_mode.png", "TzKal-Zuk": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tzkal_zuk.png", "TzTok-Jad": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/tztok_jad.png", "Vardorvis": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/vardorvis.png", "Venenatis": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/venenatis.png", "Vetion": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/vetion.png", "Vorkath": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/vorkath.png", "Wintertodt": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/wintertodt.png", "Yama": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/yama.png", "Zalcano": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/zalcano.png", "Zulrah": "https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/metrics_small/zulrah.png"};
+let allMembers = [];
+let activeBoss = null;
 
-  function escHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escHtml(s) { return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  async function loadRoster() {
-    try {
-      const data = await fetch('/api/members').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-      if (!Array.isArray(data)) throw new Error('Bad response');
-      allMembers = data.map(m => ({
-        name: m.name, ehb: parseFloat(m.ehb||0), ehp: parseFloat(m.ehp||0),
-        last_updated: m.last_updated||'', join_date: m.join_date||'',
-        rank: m.rank||'Member', bosses: m.bosses||{}
-      }));
-      allMembers.sort((a,b) => b.ehb - a.ehb);
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('rosterTable').style.display = 'table';
-      renderRoster(allMembers);
-    } catch(e) {
-      document.getElementById('loading').style.display = 'none';
-      const err = document.getElementById('errorMsg');
-      err.style.display = 'block';
-      err.textContent = 'Could not load members from TempleOSRS.';
-    }
+// ── TABS ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ── LOAD DATA ──
+async function loadAll() {
+  try {
+    const data = await fetch('/api/members').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    if (!Array.isArray(data)) throw new Error('Bad response');
+    allMembers = data.map(m => ({
+      name: m.name,
+      ehb: parseFloat(m.ehb||0),
+      last_updated: m.last_updated||'',
+      join_date: m.join_date||'',
+      rank: m.rank||'Member',
+      bosses: m.bosses||{}
+    }));
+    allMembers.sort((a,b) => b.ehb - a.ehb);
+
+    // Render roster
+    document.getElementById('rosterLoading').style.display = 'none';
+    document.getElementById('rosterTable').style.display = 'table';
+    renderRoster(allMembers);
+
+    // Build boss buttons
+    buildBossButtons();
+
+  } catch(e) {
+    document.getElementById('rosterLoading').style.display = 'none';
+    const err = document.getElementById('rosterError');
+    err.style.display = 'block';
+    err.textContent = 'Could not load members from TempleOSRS.';
   }
+}
 
-  function renderRoster(members) {
-    document.getElementById('memberCount').textContent = members.length + ' members';
-    document.getElementById('rosterBody').innerHTML = members.map((m,i) => {
-      const joined   = m.join_date    ? new Date(m.join_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
-      const lastSeen = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
-      return `<tr onclick="openModal('${escHtml(m.name)}')">
-        <td style="color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.72rem;">${i+1}</td>
-        <td><span class="member-name">${escHtml(m.name)}</span></td>
-        <td><span class="ehb-val">${m.ehb.toFixed(1)}</span></td>
-        <td class="date-val">${joined}</td>
-        <td class="date-val">${lastSeen}</td>
-        <td style="color:var(--gold-dim);font-size:0.75rem;">→</td>
-      </tr>`;
-    }).join('');
-  }
+// ── ROSTER ──
+function renderRoster(members) {
+  document.getElementById('memberCount').textContent = members.length + ' members';
+  document.getElementById('rosterBody').innerHTML = members.map((m,i) => {
+    const joined   = m.join_date    ? new Date(m.join_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    const lastSeen = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    return `<tr onclick="openModal('${escHtml(m.name)}')">
+      <td class="rank-num">${i+1}</td>
+      <td><span class="member-name">${escHtml(m.name)}</span></td>
+      <td><span class="ehb-val">${m.ehb.toFixed(1)}</span></td>
+      <td class="date-val">${joined}</td>
+      <td class="date-val">${lastSeen}</td>
+      <td style="color:var(--gold-dim);font-size:0.75rem;">→</td>
+    </tr>`;
+  }).join('');
+}
 
-  function sortRoster(key, btn) {
-    if (btn) { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-    renderRoster([...allMembers].sort((a,b) => b[key] - a[key]));
-  }
+function sortRoster(key, btn) {
+  if (btn) { document.querySelectorAll('#tab-roster .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+  renderRoster([...allMembers].sort((a,b) => b[key]-a[key]));
+}
 
-  function filterRoster(rank, btn) {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderRoster(rank === 'all' ? allMembers : allMembers.filter(m => m.rank?.toLowerCase() === rank));
-  }
+function filterRoster(rank, btn) {
+  document.querySelectorAll('#tab-roster .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRoster(rank==='all' ? allMembers : allMembers.filter(m=>m.rank?.toLowerCase()===rank));
+}
 
-  function searchRoster(q) {
-    renderRoster(q ? allMembers.filter(m => m.name.toLowerCase().includes(q.toLowerCase())) : allMembers);
-  }
+function searchRoster(q) {
+  renderRoster(q ? allMembers.filter(m=>m.name.toLowerCase().includes(q.toLowerCase())) : allMembers);
+}
 
-  function openModal(name) {
-    const modal  = document.getElementById('playerModal');
-    const body   = document.getElementById('modalBody');
-    document.getElementById('modalName').textContent = name;
-    modal.classList.add('open');
-    const member = allMembers.find(m => m.name === name);
-    if (!member) { body.innerHTML = '<p style="color:var(--text-faint);">Member not found.</p>'; return; }
-    const bosses = Object.entries(member.bosses||{}).filter(([,kc])=>kc>0).sort((a,b)=>b[1]-a[1]);
-    body.innerHTML = `
-      <div class="stat-grid" style="grid-template-columns:1fr 1fr;">
-        <div class="stat-box"><span class="stat-val">${member.ehb.toFixed(1)}</span><span class="stat-label">EHB</span></div>
-        <div class="stat-box"><span class="stat-val">${bosses.reduce((s,[,kc])=>s+kc,0).toLocaleString()}</span><span class="stat-label">Total KC</span></div>
+// ── BOSS BUTTONS ──
+function buildBossButtons() {
+  const grid = document.getElementById('bossBtnGrid');
+  // Get all bosses that at least one member has KC for
+  const allBossNames = Object.keys(BOSS_ICONS);
+  grid.innerHTML = allBossNames.map(name => {
+    const hasKc = allMembers.some(m => (m.bosses[name]||0) > 0);
+    if (!hasKc) return '';
+    const icon = BOSS_ICONS[name] ? `<img src="${BOSS_ICONS[name]}" alt="" onerror="this.style.display='none'" />` : '';
+    return `<button class="boss-btn" onclick="selectBoss('${escHtml(name)}', this)">${icon}${escHtml(name)}</button>`;
+  }).join('');
+}
+
+// ── BOSS LEADERBOARD ──
+function selectBoss(bossName, btn) {
+  activeBoss = bossName;
+  document.querySelectorAll('.boss-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Sort members by KC for this boss
+  const ranked = allMembers
+    .map(m => ({ name: m.name, kc: parseInt(m.bosses[bossName]||0) }))
+    .filter(m => m.kc > 0)
+    .sort((a,b) => b.kc - a.kc);
+
+  document.getElementById('bossEmpty').style.display = 'none';
+  document.getElementById('bossView').style.display = 'block';
+
+  renderPodium(ranked, bossName);
+  renderLeaderboard(ranked);
+}
+
+function renderPodium(ranked, bossName) {
+  const icon = BOSS_ICONS[bossName] || '';
+  const medals = ['🥇','🥈','🥉'];
+  const classes = ['first','second','third'];
+  const baseClasses = ['gold','silver','bronze'];
+  const labels = ['1ST','2ND','3RD'];
+
+  const podium = document.getElementById('podium');
+  podium.innerHTML = [0,1,2].map(i => {
+    const p = ranked[i];
+    if (!p) return '';
+    return `<div class="podium-place ${classes[i]}" onclick="openModal('${escHtml(p.name)}')">
+      <div class="podium-card">
+        <div class="podium-avatar">${icon ? `<img src="${icon}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated;" onerror="this.style.display='none'" />` : medals[i]}</div>
+        <div class="podium-name">${escHtml(p.name)}</div>
+        <div class="podium-kc">${Number(p.kc).toLocaleString()}</div>
+        <div class="podium-kc-label">Kill Count</div>
       </div>
-      ${bosses.length ? `
-      <div class="boss-section-title">Boss Kill Counts</div>
-      <div class="boss-grid-modal">
-        ${bosses.map(([name,kc]) => `
-          <div class="boss-entry">
-            <img class="boss-icon" src="${BOSS_ICONS[name]||''}" alt="${name}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'⚔',style:'font-size:16px;width:24px;display:inline-block;text-align:center;'}))" />
-            <span class="boss-name-sm">${name}</span>
-            <span class="boss-kc">${Number(kc).toLocaleString()}</span>
-          </div>`).join('')}
-      </div>` : '<p style="color:var(--text-faint);font-size:0.9rem;font-style:italic;margin-top:1rem;">No boss data tracked yet.</p>'}
-      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">
-        <a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank"
-           style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none;">
-          View full profile on TempleOSRS →
-        </a>
-      </div>`;
-  }
+      <div class="podium-base ${baseClasses[i]}">${labels[i]}</div>
+    </div>`;
+  }).join('');
+}
 
-  function closeModal() { document.getElementById('playerModal').classList.remove('open'); }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-  loadRoster();
+function renderLeaderboard(ranked) {
+  const top25 = ranked.slice(0, 25);
+  document.getElementById('leaderboardBody').innerHTML = top25.map((p,i) => `
+    <tr onclick="openModal('${escHtml(p.name)}')">
+      <td class="rank-num ${i<3?'top3':''}">${i+1}</td>
+      <td><span class="member-name">${escHtml(p.name)}</span></td>
+      <td><span class="lb-kc">${Number(p.kc).toLocaleString()}</span></td>
+    </tr>`).join('');
+}
+
+// ── MODAL ──
+function openModal(name) {
+  const modal = document.getElementById('playerModal');
+  const body  = document.getElementById('modalBody');
+  document.getElementById('modalName').textContent = name;
+  modal.classList.add('open');
+  const member = allMembers.find(m => m.name === name);
+  if (!member) { body.innerHTML = '<p style="color:var(--text-faint);">Member not found.</p>'; return; }
+  const bosses = Object.entries(member.bosses||{}).filter(([,kc])=>kc>0).sort((a,b)=>b[1]-a[1]);
+  body.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><span class="stat-val">${member.ehb.toFixed(1)}</span><span class="stat-label">EHB</span></div>
+      <div class="stat-box"><span class="stat-val">${bosses.reduce((s,[,kc])=>s+kc,0).toLocaleString()}</span><span class="stat-label">Total KC</span></div>
+    </div>
+    ${bosses.length ? `
+    <div class="boss-section-title">Boss Kill Counts</div>
+    <div class="boss-grid-modal">
+      ${bosses.map(([name,kc]) => `
+        <div class="boss-entry">
+          <img class="boss-icon" src="${BOSS_ICONS[name]||''}" alt="${name}" onerror="this.style.display='none'" />
+          <span class="boss-name-sm">${name}</span>
+          <span class="boss-kc">${Number(kc).toLocaleString()}</span>
+        </div>`).join('')}
+    </div>` : '<p style="color:var(--text-faint);font-size:0.9rem;font-style:italic;margin-top:1rem;">No boss data tracked yet.</p>'}
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">
+      <a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank"
+         style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none;">
+        View full profile on TempleOSRS →
+      </a>
+    </div>`;
+}
+
+function closeModal() { document.getElementById('playerModal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+// Show empty state initially on boss tab
+document.getElementById('bossEmpty').style.display = 'block';
+
+loadAll();
 </script>
 </body>
 </html>
