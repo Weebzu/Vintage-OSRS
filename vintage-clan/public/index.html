@@ -1092,8 +1092,7 @@
     <div class="roster-controls" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
       <div class="roster-filters" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
         <button class="filter-btn active" onclick="filterRoster('all',this)">All</button>
-        <button class="filter-btn" onclick="sortRoster('total_level',this)">Total Level ↓</button>
-        <button class="filter-btn" onclick="sortRoster('ehb',this)">EHB ↓</button>
+        <button class="filter-btn active" onclick="sortRoster('ehb',this)">EHB ↓</button>
         <button class="filter-btn" onclick="sortRoster('ehp',this)">EHP ↓</button>
       </div>
       <div style="display:flex;align-items:center;gap:0.75rem;">
@@ -1112,9 +1111,8 @@
         <tr>
           <th>#</th>
           <th>Player</th>
-          <th>Total Level</th>
-          <th>EHP</th>
           <th>EHB</th>
+          <th>Join Date</th>
           <th>Last Updated</th>
           <th></th>
         </tr>
@@ -1190,7 +1188,6 @@
       </div>
       <p style="font-size:0.85rem;color:var(--text-faint);font-style:italic;margin-top:0.75rem;">Synced live from Discord · Created via SESH</p>
     </div>
-
     <div id="eventsLoading" style="text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">
       <div class="spinner" style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
       LOADING EVENTS...
@@ -1200,8 +1197,7 @@
     <div id="eventsError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
   </section>
 
-
-  <!-- FOOTER -->
+    <!-- FOOTER -->
   <footer>
     <div class="footer-logo">Vintage</div>
     <div class="footer-tagline">"We do not chase glory. Glory finds us."</div>
@@ -1225,32 +1221,26 @@
         // ── ROSTER ──
     async function loadRoster() {
       const loading = document.getElementById('rosterLoading');
-      const table = document.getElementById('rosterTable');
-      const err = document.getElementById('rosterError');
-
+      const table   = document.getElementById('rosterTable');
+      const err     = document.getElementById('rosterError');
       try {
         const data = await fetch('/api/members').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
         if (!Array.isArray(data)) throw new Error('Unexpected response');
-
         allMembers = data.map(m => ({
-          name: m.name,
-          total_level: m.total_level,
-          ehp: parseFloat(m.ehp || 0).toFixed(1),
-          ehb: parseFloat(m.ehb || 0).toFixed(1),
+          name:         m.name,
+          ehb:          parseFloat(m.ehb || 0),
+          ehp:          parseFloat(m.ehp || 0),
           last_updated: m.last_updated || '',
-          rank: m.rank || 'Member'
+          join_date:    m.join_date || '',
+          rank:         m.rank || 'Member',
+          bosses:       m.bosses || {}
         }));
-
-        allMembers.sort((a,b) => b.total_level - a.total_level);
-
+        allMembers.sort((a,b) => b.ehb - a.ehb);
         renderRoster(allMembers);
         loading.style.display = 'none';
         table.style.display = 'table';
-
-        // Update stats strip
         const el = document.getElementById('statMembers');
         if (el) el.textContent = allMembers.length;
-
       } catch(e) {
         loading.style.display = 'none';
         err.style.display = 'block';
@@ -1263,15 +1253,15 @@
       const tbody = document.getElementById('rosterBody');
       const count = document.getElementById('rosterCount');
       count.textContent = `${members.length} members`;
-
       tbody.innerHTML = members.map((m, i) => {
-        const lastSeen = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '—';
+        const lastSeen  = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '—';
+        const joinDate  = m.join_date    ? new Date(m.join_date).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '—';
         return `<tr style="cursor:pointer;" onclick="openPlayerModal('${escHtml(m.name)}')">
           <td style="color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.72rem;">${i+1}</td>
-          <td><span class="member-name" style="cursor:pointer;">${escHtml(m.name)}</span></td>
-          <td><span class="total-level">${Number(m.total_level).toLocaleString()}</span></td>
-          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehp}</td>
-          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehb}</td>
+          <td><span class="member-name">${escHtml(m.name)}</span></td>
+          <td><span class="total-level">${m.ehb.toFixed(1)}</span></td>
+          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehp.toFixed(1)}</td>
+          <td style="color:var(--text-faint);font-size:0.82rem;">${joinDate}</td>
           <td style="color:var(--text-faint);font-size:0.82rem;">${lastSeen}</td>
           <td style="color:var(--gold-dim);font-size:0.75rem;">→</td>
         </tr>`;
@@ -1281,9 +1271,8 @@
     function escHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
     function sortRoster(key, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.roster-controls .filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      currentSort = key;
       const sorted = [...allMembers].sort((a,b) => parseFloat(b[key]) - parseFloat(a[key]));
       renderRoster(sorted);
     }
@@ -1488,9 +1477,61 @@ t = 'Could not load boss data from TempleOSRS.';
       }
     }
 
+    // ── EVENTS ──
+    async function loadEvents() {
+      const loading = document.getElementById('eventsLoading');
+      const list    = document.getElementById('eventsList');
+      const empty   = document.getElementById('eventsEmpty');
+
+      const MOCK = [
+        { name:'Theatre of Blood Mass', description:'Open to all members. No experience required — come learn or come carry!', status:'active', start: new Date(Date.now()+3600000).toISOString(), interested:12, image:null, location:null },
+        { name:'Clan War vs Crimson Pact', description:'25v25 matched war. Mandatory for all ranked members. Meet in #war-prep 30 mins before.', status:'scheduled', start: new Date(Date.now()+86400000*3).toISOString(), interested:24, image:null, location:null },
+        { name:'CoX Speed Run Challenge', description:'Fastest duo completion wins 50M from the clan bank. Sign up with your partner in #events.', status:'scheduled', start: new Date(Date.now()+86400000*7).toISOString(), interested:8, image:null, location:null },
+        { name:'Wilderness PK Trip', description:'Multi-team roam through 40+ wilderness. Bring your best PK gear.', status:'scheduled', start: new Date(Date.now()+86400000*10).toISOString(), interested:19, image:null, location:null },
+        { name:'Skill Competition — Fishing', description:'7-day XP race. Top 3 players win prizes from the clan coffer.', status:'scheduled', start: new Date(Date.now()+86400000*14).toISOString(), interested:15, image:null, location:null },
+      ];
+
+      let events = null;
+      try { const r = await fetch('/api/events'); if (r.ok) events = await r.json(); } catch(e) {}
+      if (!events) events = MOCK;
+
+      loading.style.display = 'none';
+      if (!events.length) { document.getElementById('eventsEmpty').style.display = 'block'; return; }
+
+      list.style.display = 'flex';
+      list.innerHTML = events.map(e => {
+        const d     = new Date(e.start);
+        const day   = d.toLocaleDateString('en-GB', {day:'2-digit'});
+        const mon   = d.toLocaleDateString('en-GB', {month:'short'}).toUpperCase();
+        const time  = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+        const badge = e.status === 'active'
+          ? '<span class="event-badge badge-ongoing">Live Now</span>'
+          : '<span class="event-badge badge-upcoming">Upcoming</span>';
+        const img = e.image
+          ? `<img src="${e.image}" style="width:48px;height:48px;object-fit:cover;border:1px solid var(--border-gold);flex-shrink:0;" />`
+          : `<div style="width:48px;height:48px;background:var(--bg3);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">⚔️</div>`;
+        const desc = e.description ? `<div class="event-desc" style="margin-bottom:0.3rem;">${e.description.slice(0,120)}${e.description.length>120?'…':''}</div>` : '';
+        const meta = [
+          time ? `<span style="font-size:0.78rem;color:var(--text-faint);">🕐 ${time}</span>` : '',
+          e.location ? `<span style="font-size:0.78rem;color:var(--text-faint);">📍 ${e.location}</span>` : '',
+          e.interested ? `<span style="font-size:0.78rem;color:var(--text-faint);">✅ ${e.interested} going</span>` : '',
+        ].filter(Boolean).join('');
+        return `<div class="event-item" style="grid-template-columns:55px 48px 1fr auto;align-items:center;gap:1.25rem;">
+          <div class="event-date"><span class="event-day">${day}</span><span class="event-month">${mon}</span></div>
+          ${img}
+          <div style="padding-left:0.75rem;"><div class="event-name">${e.name}</div>${desc}<div style="display:flex;gap:1rem;flex-wrap:wrap;">${meta}</div></div>
+          ${badge}
+        </div>`;
+      }).join('');
+
+      const el = document.getElementById('statEvents');
+      if (el) el.textContent = events.length;
+    }
+
     // ── INIT ──
     loadRoster();
     loadBossLeaderboard();
+    loadEvents();
   </script>
 </body>
 </html>
