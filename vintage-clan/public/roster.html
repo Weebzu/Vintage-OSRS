@@ -172,10 +172,6 @@
   <!-- ROSTER PANEL -->
   <div class="tab-panel active" id="tab-roster">
     <div class="controls">
-      <div class="filter-btns">
-        <button class="filter-btn active" onclick="filterRoster('all',this)">All</button>
-        <button class="filter-btn" onclick="sortRoster('ehb',this)">EHB ↓</button>
-      </div>
       <div style="display:flex;align-items:center;gap:1rem;">
         <input class="search-box" type="text" placeholder="Search player..." oninput="searchRoster(this.value)" />
         <span class="member-count" id="memberCount"></span>
@@ -185,9 +181,12 @@
     <div id="rosterError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
     <table class="roster-table" id="rosterTable" style="display:none;">
       <thead><tr>
-        <th>#</th><th>Player</th>
-        <th onclick="sortRoster('ehb',null)">EHB ↓</th>
-        <th>Joined</th><th>Last Seen</th><th></th>
+        <th onclick="setSort('index')" id="th-index"># ↕</th>
+        <th onclick="setSort('name')" id="th-name">Player ↕</th>
+        <th onclick="setSort('rank')" id="th-rank">Rank ↕</th>
+        <th onclick="setSort('ehb')" id="th-ehb">EHB ↕</th>
+        <th onclick="setSort('join_date')" id="th-join_date">Joined ↕</th>
+        <th></th>
       </tr></thead>
       <tbody id="rosterBody"></tbody>
     </table>
@@ -244,6 +243,24 @@ function switchTab(tab, btn) {
   document.getElementById('tab-' + tab).classList.add('active');
 }
 
+// ── RANK MAP ──
+// OSRS clan ranks mapped to colors and icons from OSRS wiki
+const RANK_MAP = {
+  'owner':    { color: '#d45f20', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/owner.png' },
+  'deputy owner': { color: '#d45f20', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/deputy_owner.png' },
+  'coordinator': { color: '#e0a040', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/coordinator.png' },
+  'overseer': { color: '#e0a040', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/overseer.png' },
+  'record keeper': { color: '#9ab0d4', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/record_keeper.png' },
+  'administrator': { color: '#d46060', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/administrator.png' },
+  'general': { color: '#d4a040', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/general.png' },
+  'captain': { color: '#9ab0d4', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/captain.png' },
+  'lieutenant': { color: '#9ab0d4', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/lieutenant.png' },
+  'sergeant': { color: '#b09070', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/sergeant.png' },
+  'corporal': { color: '#b09070', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/corporal.png' },
+  'recruit': { color: '#8a7d60', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/recruit.png' },
+  'member': { color: '#9a7d60', icon: 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/group_roles/member.png' },
+};
+
 // ── LOAD DATA ──
 async function loadAll() {
   try {
@@ -279,32 +296,60 @@ async function loadAll() {
 function renderRoster(members) {
   document.getElementById('memberCount').textContent = members.length + ' members';
   document.getElementById('rosterBody').innerHTML = members.map((m,i) => {
-    const joined   = m.join_date    ? new Date(m.join_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
-    const lastSeen = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    const joined = m.join_date ? new Date(m.join_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    const rankInfo = RANK_MAP[m.rank?.toLowerCase()] || RANK_MAP['member'];
     return `<tr onclick="openModal('${escHtml(m.name)}')">
       <td class="rank-num">${i+1}</td>
       <td><span class="member-name">${escHtml(m.name)}</span></td>
+      <td><span class="rank-badge" style="color:${rankInfo.color};font-family:'Cinzel',serif;font-size:0.72rem;display:flex;align-items:center;gap:0.4rem;">
+        <img src="${rankInfo.icon}" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;" onerror="this.style.display='none'" />
+        ${escHtml(m.rank||'Member')}
+      </span></td>
       <td><span class="ehb-val">${m.ehb.toFixed(1)}</span></td>
       <td class="date-val">${joined}</td>
-      <td class="date-val">${lastSeen}</td>
       <td style="color:var(--gold-dim);font-size:0.75rem;">→</td>
     </tr>`;
   }).join('');
 }
 
-function sortRoster(key, btn) {
-  if (btn) { document.querySelectorAll('#tab-roster .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
-  renderRoster([...allMembers].sort((a,b) => b[key]-a[key]));
-}
+let currentSort = 'ehb';
+let sortDir = -1; // -1 = desc, 1 = asc
+let searchQuery = '';
 
-function filterRoster(rank, btn) {
-  document.querySelectorAll('#tab-roster .filter-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderRoster(rank==='all' ? allMembers : allMembers.filter(m=>m.rank?.toLowerCase()===rank));
+function setSort(key) {
+  if (currentSort === key) sortDir *= -1;
+  else { currentSort = key; sortDir = key === 'name' ? 1 : -1; }
+  // Update header indicators
+  document.querySelectorAll('.roster-table th[id]').forEach(th => {
+    const k = th.id.replace('th-','');
+    th.textContent = th.textContent.replace(/ [↑↓↕]/,'');
+    th.textContent += k === currentSort ? (sortDir === -1 ? ' ↓' : ' ↑') : ' ↕';
+  });
+  applyRoster();
 }
 
 function searchRoster(q) {
-  renderRoster(q ? allMembers.filter(m=>m.name.toLowerCase().includes(q.toLowerCase())) : allMembers);
+  searchQuery = q;
+  applyRoster();
+}
+
+function applyRoster() {
+  let list = [...allMembers];
+  if (searchQuery) list = list.filter(m => m.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  list.sort((a,b) => {
+    let av = a[currentSort], bv = b[currentSort];
+    if (currentSort === 'name' || currentSort === 'rank') {
+      av = (av||'').toLowerCase(); bv = (bv||'').toLowerCase();
+      return av < bv ? -sortDir : av > bv ? sortDir : 0;
+    }
+    if (currentSort === 'join_date') {
+      av = av ? new Date(av).getTime() : 0;
+      bv = bv ? new Date(bv).getTime() : 0;
+    }
+    if (currentSort === 'index') return 0;
+    return (bv - av) * sortDir * -1;
+  });
+  renderRoster(list);
 }
 
 // ── BOSS BUTTONS ──
