@@ -1,36 +1,24 @@
 const fetch = require('node-fetch');
 
 const GROUP_ID = 778;
-let cache = { data: null, timestamp: 0 };
 const CACHE_TTL = 10 * 60 * 1000;
+let cache = { data: null, timestamp: 0 };
 
-const BOSS_KEYS = {
-  'Chambers of Xeric':   'Chambers_of_Xeric',
-  'Theatre of Blood':    'Theatre_of_Blood',
-  'Tombs of Amascut':    'Tombs_of_Amascut',
-  'Nex':                 'Nex',
-  'General Graardor':    'General_Graardor',
-  'Commander Zilyana':   'Commander_Zilyana',
-  "K'ril Tsutsaroth":    'Kril_Tsutsaroth',
-  "Kree'arra":           'Kreearra',
-  'Cerberus':            'Cerberus',
-  'Abyssal Sire':        'Abyssal_Sire',
-  'Alchemical Hydra':    'Alchemical_Hydra',
-  'Zulrah':              'Zulrah',
-  'Vorkath':             'Vorkath',
-  'Corporeal Beast':     'Corporeal_Beast',
-  'Callisto':            'Callisto',
-  "Vet'ion":             'Vetion',
-  'Venenatis':           'Venenatis',
-  'Chaos Elemental':     'Chaos_Elemental',
-  'Scorpia':             'Scorpia',
-  'Kraken':              'Kraken',
-  'Grotesque Guardians': 'Grotesque_Guardians',
-  'Sarachnis':           'Sarachnis',
-  'Dagannoth Rex':       'Dagannoth_Rex',
-  'Dagannoth Prime':     'Dagannoth_Prime',
-  'Dagannoth Supreme':   'Dagannoth_Supreme',
-};
+const BOSS_NAMES = [
+  'Chambers of Xeric', 'Chambers of Xeric Challenge Mode',
+  'Theatre of Blood', 'Theatre of Blood Challenge Mode',
+  'Tombs of Amascut', 'Tombs of Amascut Expert',
+  'Nex', 'General Graardor', 'Commander Zilyana', 'Kril Tsutsaroth', 'KreeArra',
+  'Cerberus', 'Abyssal Sire', 'Alchemical Hydra', 'Zulrah', 'Vorkath',
+  'Callisto', 'Artio', 'Venenatis', 'Spindel', 'Vetion', 'Calvarion',
+  'Corporeal Beast', 'King Black Dragon', 'Kraken',
+  'Dagannoth Rex', 'Dagannoth Prime', 'Dagannoth Supreme',
+  'Sarachnis', 'Grotesque Guardians', 'Phantom Muspah',
+  'Duke Sucellus', 'The Leviathan', 'The Whisperer', 'Vardorvis',
+  'Araxxor', 'Scurrius', 'Chaos Elemental', 'Scorpia',
+  'Thermonuclear Smoke Devil', 'The Nightmare', 'Phosanis Nightmare',
+  'Skotizo', 'Barrows Chests',
+];
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -42,39 +30,37 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const url = `https://templeosrs.com/api/group_member_info.php?id=${GROUP_ID}&limit=500`;
+    const url = `https://templeosrs.com/api/group_member_info.php?id=${GROUP_ID}&limit=500&details=true&bosses=1`;
     const response = await fetch(url, {
       headers: { 'User-Agent': 'VintageClanWebsite/1.0' }
     });
 
     if (!response.ok) throw new Error(`TempleOSRS returned ${response.status}`);
 
-    const data = await response.json();
-    const members = Object.values(data.data || {});
+    const json = await response.json();
+    const memberlist = json?.data?.memberlist || json?.data || {};
+    const members = Object.values(memberlist);
 
-    const bosses = {};
+    // Aggregate boss KC across all members
+    const totals = {};
+    const leaders = {};
 
-    for (const [displayName, key] of Object.entries(BOSS_KEYS)) {
-      let clanTotal = 0, topKc = 0, topPlayer = '';
-
+    for (const bossName of BOSS_NAMES) {
+      let total = 0, topKc = 0, topPlayer = '';
       for (const m of members) {
-        const kc = parseInt(m[key] || 0);
-        clanTotal += kc;
-        if (kc > topKc) {
-          topKc = kc;
-          topPlayer = m.username || m.Username || '';
-        }
+        const kc = parseInt(m.bosses?.[bossName] || 0);
+        total += kc;
+        if (kc > topKc) { topKc = kc; topPlayer = m.player || ''; }
       }
-
-      if (clanTotal > 0) {
-        bosses[displayName] = { total: clanTotal, top_player: topPlayer, top_kc: topKc };
+      if (total > 0) {
+        totals[bossName] = total;
+        leaders[bossName] = { player: topPlayer, kc: topKc };
       }
     }
 
-    // Sort by total KC descending
-    const sorted = Object.entries(bosses)
-      .sort((a, b) => b[1].total - a[1].total)
-      .map(([name, data]) => ({ name, ...data }));
+    const sorted = Object.entries(totals)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, total]) => ({ name, total, top_player: leaders[name].player, top_kc: leaders[name].kc }));
 
     const result = {
       total_clan_kc: sorted.reduce((s, b) => s + b.total, 0),
