@@ -1077,149 +1077,6 @@
   </footer>
 
   <script>
-    // API calls go to our own backend — proxies TempleOSRS without CORS issues
-    let allMembers = [];
-    let currentSort = 'total_level';
-    let currentBossFilter = 'all';
-
-        // ── ROSTER ──
-    async function loadRoster() {
-      const loading = document.getElementById('rosterLoading');
-      const table = document.getElementById('rosterTable');
-      const err = document.getElementById('rosterError');
-
-      try {
-        const data = await fetch('/api/members').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-        if (!Array.isArray(data)) throw new Error('Unexpected response');
-
-        allMembers = data.map(m => ({
-          name: m.name,
-          total_level: m.total_level,
-          ehp: parseFloat(m.ehp || 0).toFixed(1),
-          ehb: parseFloat(m.ehb || 0).toFixed(1),
-          last_updated: m.last_updated || '',
-          rank: m.rank || 'Member'
-        }));
-
-        allMembers.sort((a,b) => b.total_level - a.total_level);
-
-        renderRoster(allMembers);
-        loading.style.display = 'none';
-        table.style.display = 'table';
-
-        // Update stats strip
-        const el = document.getElementById('statMembers');
-        if (el) el.textContent = allMembers.length;
-
-      } catch(e) {
-        loading.style.display = 'none';
-        err.style.display = 'block';
-        err.textContent = 'Could not load member data from TempleOSRS. Please try again later.';
-        console.error(e);
-      }
-    }
-
-    function renderRoster(members) {
-      const tbody = document.getElementById('rosterBody');
-      const count = document.getElementById('rosterCount');
-      count.textContent = `${members.length} members`;
-
-      tbody.innerHTML = members.map((m, i) => {
-        const lastSeen = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '—';
-        return `<tr style="cursor:pointer;" onclick="openPlayerModal('${escHtml(m.name)}')">
-          <td style="color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.72rem;">${i+1}</td>
-          <td><span class="member-name" style="cursor:pointer;">${escHtml(m.name)}</span></td>
-          <td><span class="total-level">${Number(m.total_level).toLocaleString()}</span></td>
-          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehp}</td>
-          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehb}</td>
-          <td style="color:var(--text-faint);font-size:0.82rem;">${lastSeen}</td>
-          <td style="color:var(--gold-dim);font-size:0.75rem;">→</td>
-        </tr>`;
-      }).join('');
-    }
-
-    function escHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-    function sortRoster(key, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentSort = key;
-      const sorted = [...allMembers].sort((a,b) => parseFloat(b[key]) - parseFloat(a[key]));
-      renderRoster(sorted);
-    }
-
-    function filterRoster(rank, btn) {
-      document.querySelectorAll('.roster-controls .filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderRoster(rank === 'all' ? allMembers : allMembers.filter(m => m.rank?.toLowerCase() === rank));
-    }
-
-    function searchRoster(q) {
-      const filtered = q ? allMembers.filter(m => m.name.toLowerCase().includes(q.toLowerCase())) : allMembers;
-      renderRoster(filtered);
-    }
-
-    // ── PLAYER MODAL ──
-    async function openPlayerModal(name) {
-      const modal = document.getElementById('playerModal');
-      const modalName = document.getElementById('modalPlayerName');
-      const modalBody = document.getElementById('modalBody');
-      modal.style.display = 'flex';
-      modalName.textContent = name;
-      modalBody.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-faint);font-family:\'Cinzel\',serif;font-size:0.7rem;letter-spacing:0.2em;"><div class="spinner" style="width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>LOADING...</div>';
-
-      try {
-        const data = await fetch(`/api/player?player=${encodeURIComponent(name)}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-        if (!data || !data.skills) throw new Error('No data');
-        const d = data;
-
-        const skillOrder = ['overall','attack','defence','strength','hitpoints','ranged','prayer','magic','cooking','woodcutting','fletching','fishing','firemaking','crafting','smithing','mining','herblore','agility','thieving','slayer','farming','runecrafting','hunter','construction'];
-        const skills = skillOrder.map(k => [k.charAt(0).toUpperCase()+k.slice(1), d.skills[k]?.level || 0]).filter(([,v]) => v > 0);
-        const bosses = Object.entries(d.bosses || {}).sort((a,b) => b[1]-a[1]);
-
-        modalBody.innerHTML = `
-          <div class="modal-stat-grid">
-            <div class="modal-stat"><span class="modal-stat-val">${Number(d.skills?.overall?.level||0).toLocaleString()}</span><span class="modal-stat-label">Total Level</span></div>
-            <div class="modal-stat"><span class="modal-stat-val">${parseFloat(d.ehp||0).toFixed(1)}</span><span class="modal-stat-label">EHP</span></div>
-            <div class="modal-stat"><span class="modal-stat-val">${parseFloat(d.ehb||0).toFixed(1)}</span><span class="modal-stat-label">EHB</span></div>
-            <div class="modal-stat"><span class="modal-stat-val">${Number(d.skills?.overall?.xp||0).toLocaleString()}</span><span class="modal-stat-label">Total XP</span></div>
-          </div>
-
-          <div style="margin-bottom:1.25rem;">
-            <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:0.75rem;">Skills</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0.5rem;">
-              ${skills.map(([name,lvl]) => `<div style="background:var(--surface);padding:0.5rem 0.75rem;display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:0.8rem;color:var(--text-dim);">${name}</span>
-                <span style="font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold);font-weight:700;">${lvl}</span>
-              </div>`).join('')}
-            </div>
-          </div>
-
-          ${bosses.length ? `<div>
-            <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:0.75rem;">Boss Kills</div>
-            <div style="columns:2;column-gap:1rem;">
-              ${bosses.map(([name,kc]) => `<div class="boss-row">
-                <span class="boss-row-name">${name}</span>
-                <span class="boss-row-kc">${Number(kc).toLocaleString()}</span>
-              </div>`).join('')}
-            </div>
-          </div>` : '<div style="color:var(--text-faint);font-size:0.85rem;font-style:italic;">No boss data tracked yet.</div>'}
-
-          <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">
-            <a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank" style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none;">View full profile on TempleOSRS →</a>
-          </div>`;
-      } catch(e) {
-        modalBody.innerHTML = '<div style="color:#d46060;font-family:\'Cinzel\',serif;font-size:0.75rem;text-align:center;padding:2rem;">Could not load player stats.</div>';
-      }
-    }
-
-    function closeModal() {
-      document.getElementById('playerModal').style.display = 'none';
-    }
-
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-    // ── BROADCAST TABS ──
     function switchBroadcastTab(tab) {
       var isMilestones = tab === 'milestones';
       document.getElementById('panel-milestones').style.display = isMilestones ? 'block' : 'none';
@@ -1249,28 +1106,33 @@
         document.getElementById('milestonesLoading').style.display = 'none';
         var list = document.getElementById('milestonesList');
         list.style.display = 'block';
-        var html = '';
+        var rows = '';
         for (var i = 0; i < Math.min(data.length, 30); i++) {
           var m = data[i];
           var sub;
           if (m.type === 'Pvm') { sub = Number(m.xp).toLocaleString() + ' KC'; }
           else if (m.milestone === 'Level') { sub = 'Level ' + m.xp; }
           else { sub = (m.xp >= 1000000 ? Math.floor(m.xp/1000000) + 'M' : Number(m.xp).toLocaleString()) + ' XP'; }
-          html += '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);">';
-          html += '<img src="' + (m.icon || '') + '" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;" onerror=\"this.style.display='none'\">';
-          html += '<div style="flex:1;min-width:0;">';
-          html += '<div style="font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">';
-          html += '<span style="color:#d45f20;font-weight:700;">' + m.username + '</span>';
-          html += '<span style="color:var(--text-dim);font-size:0.74rem;"> — ' + m.skill + '</span>';
-          html += '</div>';
-          html += '<div style="font-size:0.74rem;color:var(--text);">' + sub + '</div>';
-          html += '</div>';
-          html += '<div style="font-family:Cinzel,serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;">' + getTimeAgo(m.date) + '</div>';
-          html += '</div>';
+          var row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
+          var img = document.createElement('img');
+          img.src = m.icon || '';
+          img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
+          img.onerror = function() { this.style.display = 'none'; };
+          var info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:0;';
+          info.innerHTML = '<div style="font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#d45f20;font-weight:700;">' + m.username + '</span><span style="color:var(--text-dim);font-size:0.74rem;"> — ' + m.skill + '</span></div><div style="font-size:0.74rem;color:var(--text);">' + sub + '</div>';
+          var time = document.createElement('div');
+          time.style.cssText = 'font-family:Cinzel,serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;';
+          time.textContent = getTimeAgo(m.date);
+          row.appendChild(img);
+          row.appendChild(info);
+          row.appendChild(time);
+          list.appendChild(row);
         }
-        list.innerHTML = html;
       }).catch(function(e) {
         document.getElementById('milestonesLoading').textContent = 'Could not load milestones.';
+        console.error('Milestones error:', e);
       });
     }
 
@@ -1282,30 +1144,56 @@
         document.getElementById('collectionsLoading').style.display = 'none';
         var list = document.getElementById('collectionsList');
         list.style.display = 'block';
-        var html = '';
         for (var i = 0; i < Math.min(data.length, 30); i++) {
           var m = data[i];
-          var notable = m.notable ? '<span style="font-size:0.55rem;background:rgba(212,95,32,0.2);color:var(--gold);font-family:Cinzel,serif;padding:0.1rem 0.35rem;border:1px solid var(--gold-dim);margin-left:0.35rem;">NOTABLE</span>' : '';
-          html += '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);">';
-          html += '<img src="' + m.icon + '" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;" onerror=\"this.style.display='none'\">';
-          html += '<div style="flex:1;min-width:0;">';
-          html += '<div style="font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">';
-          html += '<span style="color:#d45f20;font-weight:700;">' + m.player + '</span>' + notable;
-          html += '</div>';
-          html += '<div style="font-size:0.74rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + m.name + '</div>';
-          html += '</div>';
-          html += '<div style="font-family:Cinzel,serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;">' + getTimeAgo(m.date) + '</div>';
-          html += '</div>';
+          var row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
+          var img = document.createElement('img');
+          img.src = m.icon || '';
+          img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
+          img.onerror = function() { this.style.display = 'none'; };
+          var info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:0;';
+          var notable = m.notable ? ' <span style="font-size:0.55rem;background:rgba(212,95,32,0.2);color:var(--gold);font-family:Cinzel,serif;padding:0.1rem 0.35rem;border:1px solid var(--gold-dim);">NOTABLE</span>' : '';
+          info.innerHTML = '<div style="font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#d45f20;font-weight:700;">' + m.player + '</span>' + notable + '</div><div style="font-size:0.74rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + m.name + '</div>';
+          var time = document.createElement('div');
+          time.style.cssText = 'font-family:Cinzel,serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;';
+          time.textContent = getTimeAgo(m.date);
+          row.appendChild(img);
+          row.appendChild(info);
+          row.appendChild(time);
+          list.appendChild(row);
         }
-        list.innerHTML = html;
       }).catch(function(e) {
         document.getElementById('collectionsLoading').textContent = 'Could not load collections.';
+        console.error('Collections error:', e);
       });
     }
 
-    // ── INIT ──
+    function loadEvents() {
+      fetch('/api/events').then(function(r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function(events) {
+        document.getElementById('eventsLoading').style.display = 'none';
+        if (!events.length) { document.getElementById('eventsEmpty').style.display = 'block'; return; }
+        var list = document.getElementById('eventsList');
+        list.style.display = 'flex';
+        list.innerHTML = events.map(function(e) {
+          var d = new Date(e.start_time);
+          var day = d.toLocaleDateString('en-GB',{day:'2-digit'});
+          var mon = d.toLocaleDateString('en-GB',{month:'short'}).toUpperCase();
+          return '<div class="event-item"><div class="event-date"><span class="event-day">' + day + '</span><span class="event-month">' + mon + '</span></div><div><div class="event-name">' + e.name + '</div><div class="event-desc">' + (e.description || '').slice(0,120) + '</div></div><span class="event-badge badge-upcoming">Upcoming</span></div>';
+        }).join('');
+      }).catch(function(e) {
+        document.getElementById('eventsLoading').style.display = 'none';
+        document.getElementById('eventsEmpty').style.display = 'block';
+      });
+    }
+
     loadMilestones();
     loadCollections();
+    loadEvents();
   </script>
 </body>
 </html>
