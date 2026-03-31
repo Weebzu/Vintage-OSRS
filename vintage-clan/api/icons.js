@@ -1,65 +1,104 @@
 const fetch = require('node-fetch');
 
-// Map of boss names to their Wise Old Man image paths
-const BOSS_PATHS = {
-  'chambers_of_xeric': 'chambers_of_xeric',
-  'chambers_of_xeric_challenge_mode': 'chambers_of_xeric_challenge_mode',
-  'theatre_of_blood': 'theatre_of_blood',
-  'theatre_of_blood_hard_mode': 'theatre_of_blood_hard_mode',
-  'tombs_of_amascut': 'tombs_of_amascut',
-  'tombs_of_amascut_expert_mode': 'tombs_of_amascut_expert_mode',
-  'nex': 'nex',
-  'general_graardor': 'general_graardor',
-  'commander_zilyana': 'commander_zilyana',
-  'kril_tsutsaroth': 'kril_tsutsaroth',
-  'kreearra': 'kreearra',
-  'cerberus': 'cerberus',
-  'abyssal_sire': 'abyssal_sire',
-  'alchemical_hydra': 'alchemical_hydra',
-  'zulrah': 'zulrah',
-  'vorkath': 'vorkath',
-  'callisto': 'callisto',
-  'artio': 'artio',
-  'venenatis': 'venenatis',
-  'spindel': 'spindel',
-  'vetion': 'vetion',
-  'calvarion': 'calvarion',
-  'corporeal_beast': 'corporeal_beast',
-  'king_black_dragon': 'king_black_dragon',
-  'kraken': 'kraken',
-  'dagannoth_rex': 'dagannoth_rex',
-  'dagannoth_prime': 'dagannoth_prime',
-  'dagannoth_supreme': 'dagannoth_supreme',
-  'sarachnis': 'sarachnis',
-  'grotesque_guardians': 'grotesque_guardians',
-  'phantom_muspah': 'phantom_muspah',
-  'duke_sucellus': 'duke_sucellus',
-  'the_leviathan': 'the_leviathan',
-  'the_whisperer': 'the_whisperer',
-  'vardorvis': 'vardorvis',
-  'araxxor': 'araxxor',
-  'scurrius': 'scurrius',
-  'chaos_elemental': 'chaos_elemental',
-  'scorpia': 'scorpia',
-  'thermonuclear_smoke_devil': 'thermonuclear_smoke_devil',
-  'the_nightmare': 'the_nightmare',
-  'phosanis_nightmare': 'phosanis_nightmare',
-  'skotizo': 'skotizo',
-  'barrows_chests': 'barrows_chests',
+const BASE = 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img';
+
+const PATHS = {
+  // Boss icons
+  'chambers_of_xeric':                 'metrics_small/chambers_of_xeric.png',
+  'chambers_of_xeric_challenge_mode':  'metrics_small/chambers_of_xeric_challenge_mode.png',
+  'theatre_of_blood':                  'metrics_small/theatre_of_blood.png',
+  'theatre_of_blood_hard_mode':        'metrics_small/theatre_of_blood_hard_mode.png',
+  'tombs_of_amascut':                  'metrics_small/tombs_of_amascut.png',
+  'tombs_of_amascut_expert':           'metrics_small/tombs_of_amascut_expert.png',
+  'nex':                               'metrics_small/nex.png',
+  'general_graardor':                  'metrics_small/general_graardor.png',
+  'commander_zilyana':                 'metrics_small/commander_zilyana.png',
+  'kril_tsutsaroth':                   'metrics_small/kril_tsutsaroth.png',
+  'kreearra':                          'metrics_small/kreearra.png',
+  'cerberus':                          'metrics_small/cerberus.png',
+  'abyssal_sire':                      'metrics_small/abyssal_sire.png',
+  'alchemical_hydra':                  'metrics_small/alchemical_hydra.png',
+  'zulrah':                            'metrics_small/zulrah.png',
+  'vorkath':                           'metrics_small/vorkath.png',
+  'callisto':                          'metrics_small/callisto.png',
+  'artio':                             'metrics_small/artio.png',
+  'venenatis':                         'metrics_small/venenatis.png',
+  'spindel':                           'metrics_small/spindel.png',
+  'vetion':                            'metrics_small/vetion.png',
+  'calvarion':                         'metrics_small/calvarion.png',
+  'corporeal_beast':                   'metrics_small/corporeal_beast.png',
+  'king_black_dragon':                 'metrics_small/king_black_dragon.png',
+  'kraken':                            'metrics_small/kraken.png',
+  'dagannoth_rex':                     'metrics_small/dagannoth_rex.png',
+  'dagannoth_prime':                   'metrics_small/dagannoth_prime.png',
+  'dagannoth_supreme':                 'metrics_small/dagannoth_supreme.png',
+  'sarachnis':                         'metrics_small/sarachnis.png',
+  'grotesque_guardians':               'metrics_small/grotesque_guardians.png',
+  'phantom_muspah':                    'metrics_small/phantom_muspah.png',
+  'duke_sucellus':                     'metrics_small/duke_sucellus.png',
+  'the_leviathan':                     'metrics_small/the_leviathan.png',
+  'the_whisperer':                     'metrics_small/the_whisperer.png',
+  'vardorvis':                         'metrics_small/vardorvis.png',
+  'araxxor':                           'metrics_small/araxxor.png',
+  'scurrius':                          'metrics_small/scurrius.png',
+  'chaos_elemental':                   'metrics_small/chaos_elemental.png',
+  'scorpia':                           'metrics_small/scorpia.png',
+  'thermonuclear_smoke_devil':         'metrics_small/thermonuclear_smoke_devil.png',
+  'nightmare':                         'metrics_small/nightmare.png',
+  'phosanis_nightmare':                'metrics_small/phosanis_nightmare.png',
+  'skotizo':                           'metrics_small/skotizo.png',
+  'barrows_chests':                    'metrics_small/barrows_chests.png',
+  'amoxliatl':                         'metrics_small/amoxliatl.png',
+  'bryophyta':                         'metrics_small/bryophyta.png',
+  'brutus':                            'metrics_small/brutus.png',
+  'doom_of_mokhaiotl':                 'metrics_small/doom_of_mokhaiotl.png',
+  'giant_mole':                        'metrics_small/giant_mole.png',
+  'hespori':                           'metrics_small/hespori.png',
+  'kalphite_queen':                    'metrics_small/kalphite_queen.png',
+  'lunar_chests':                      'metrics_small/lunar_chests.png',
+  'mimic':                             'metrics_small/mimic.png',
+  'obor':                              'metrics_small/obor.png',
+  'shellbane_gryphon':                 'metrics_small/shellbane_gryphon.png',
+  'sol_heredit':                       'metrics_small/sol_heredit.png',
+  'tempoross':                         'metrics_small/tempoross.png',
+  'the_gauntlet':                      'metrics_small/the_gauntlet.png',
+  'the_corrupted_gauntlet':            'metrics_small/the_corrupted_gauntlet.png',
+  'the_hueycoatl':                     'metrics_small/the_hueycoatl.png',
+  'tzkal_zuk':                         'metrics_small/tzkal_zuk.png',
+  'tztok_jad':                         'metrics_small/tztok_jad.png',
+  'wintertodt':                        'metrics_small/wintertodt.png',
+  'yama':                              'metrics_small/yama.png',
+  'zalcano':                           'metrics_small/zalcano.png',
+  // Rank icons
+  'rank_owner':                        'group_roles/owner.png',
+  'rank_deputy_owner':                 'group_roles/deputy_owner.png',
+  'rank_administrator':                'group_roles/administrator.png',
+  'rank_astral':                       'group_roles/astral.png',
+  'rank_smiter':                       'group_roles/smiter.png',
+  'rank_beast':                        'group_roles/beast.png',
+  'rank_captain':                      'group_roles/captain.png',
+  'rank_lieutenant':                   'group_roles/lieutenant.png',
+  'rank_marshal':                      'group_roles/marshal.png',
+  'rank_colonel':                      'group_roles/colonel.png',
+  'rank_sergeant':                     'group_roles/sergeant.png',
+  'rank_corporal':                     'group_roles/corporal.png',
+  'rank_minion':                       'group_roles/minion.png',
+  'rank_recruit':                      'group_roles/recruit.png',
+  'rank_helper':                       'group_roles/helper.png',
+  'rank_member':                       'group_roles/member.png',
 };
 
 const imageCache = new Map();
 
 module.exports = async (req, res) => {
-  const { boss } = req.query;
+  const { id } = req.query;
 
-  if (!boss || !BOSS_PATHS[boss]) {
+  if (!id || !PATHS[id]) {
     return res.status(404).send('Not found');
   }
 
-  // Return cached image
-  if (imageCache.has(boss)) {
-    const { buffer, contentType } = imageCache.get(boss);
+  if (imageCache.has(id)) {
+    const { buffer, contentType } = imageCache.get(id);
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -67,23 +106,17 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const url = `https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img/bosses/${BOSS_PATHS[boss]}.png`;
+    const url = `${BASE}/${PATHS[id]}`;
     const response = await fetch(url);
-
     if (!response.ok) throw new Error(`Failed: ${response.status}`);
-
     const buffer = await response.buffer();
     const contentType = response.headers.get('content-type') || 'image/png';
-
-    imageCache.set(boss, { buffer, contentType });
-
+    imageCache.set(id, { buffer, contentType });
     res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'public, max-age=86400');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.send(buffer);
-
   } catch (err) {
-    console.error('Icon fetch error:', err.message);
     res.status(502).send('Could not fetch icon');
   }
 };
