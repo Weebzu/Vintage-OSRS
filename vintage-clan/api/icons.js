@@ -1,7 +1,7 @@
 const fetch = require('node-fetch');
 
 const BASE = 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img';
- 
+
 const PATHS = {
   // Boss icons
   'chambers_of_xeric':                 'metrics_small/chambers_of_xeric.png',
@@ -44,7 +44,9 @@ const PATHS = {
   'chaos_elemental':                   'metrics_small/chaos_elemental.png',
   'chaos_fanatic':                     'metrics_small/chaos_fanatic.png',
   'crazy_archeologist':                'metrics_small/crazy_archeologist.png',
+  'crazy_archaeologist':               'metrics_small/crazy_archeologist.png',
   'deranged_archeologist':             'metrics_small/deranged_archeologist.png',
+  'deranged_archaeologist':            'metrics_small/deranged_archeologist.png',
   'scorpia':                           'metrics_small/scorpia.png',
   'thermonuclear_smoke_devil':         'metrics_small/thermonuclear_smoke_devil.png',
   'nightmare':                         'metrics_small/nightmare.png',
