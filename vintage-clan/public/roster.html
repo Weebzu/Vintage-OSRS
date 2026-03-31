@@ -3,17 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vintage — OSRS Clan</title>
+  <title>Vintage — Roster</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --gold: #d45f20;
       --gold-light: #e8845a;
       --gold-dim: #8a3a18;
-      --accent-pink: #d4604a;
-      --accent-blue: #2a4a8a;
-      --accent-teal: #2a7a7a;
-      --accent-purple: #6a3a9a;
       --bg: #0d0806;
       --bg2: #120a06;
       --bg3: #1a0e08;
@@ -23,16 +19,13 @@
       --border-gold: #3d2010;
       --text: #e0cdb8;
       --text-dim: #9a7d60;
+      --text-muted: #7a6048;
       --text-faint: #4a3020;
-      --red: #8b2020;
-      --red-light: #c43030;
-      --green: #2a6b3a;
       --green-light: #4a9b5a;
       --discord: #5865f2;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -44,7 +37,6 @@
       overflow-x: hidden;
     }
 
-    /* Noise texture overlay */
     body::before {
       content: '';
       position: fixed;
@@ -55,7 +47,6 @@
       opacity: 0.4;
     }
 
-    /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
@@ -105,7 +96,7 @@
       transition: color 0.2s;
     }
 
-    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
 
     .nav-discord {
       display: flex;
@@ -127,222 +118,15 @@
 
     .nav-discord:hover { opacity: 0.85; transform: translateY(-1px); }
 
-    /* ─── HERO ─── */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      position: relative;
-      padding: 6rem 2rem 4rem;
-      overflow: hidden;
-    }
-
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(212,95,32,0.07) 0%, transparent 70%),
-        radial-gradient(ellipse 80% 40% at 50% 100%, rgba(26,58,122,0.1) 0%, transparent 60%),
-        linear-gradient(180deg, #0d0806 0%, #150a04 50%, #0d0806 100%);
-    }
-
-    /* Decorative grid lines */
-    .hero-bg::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
-      background-size: 60px 60px;
-    }
-
-    .hero-ornament {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: fadeUp 0.8s ease 0.2s forwards;
-    }
-
-    .ornament-line {
-      width: 80px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-dim));
-    }
-
-    .ornament-line.right {
-      background: linear-gradient(90deg, var(--gold-dim), transparent);
-    }
-
-    .ornament-diamond {
-      width: 6px; height: 6px;
-      background: var(--gold);
-      transform: rotate(45deg);
-      box-shadow: 0 0 10px rgba(201,168,76,0.6);
-    }
-
-    .hero-eyebrow {
-      font-family: 'Cinzel', serif;
-      font-size: 0.65rem;
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      color: var(--gold-dim);
-    }
-
-    .hero-title {
-      position: relative;
-      z-index: 2;
-      font-family: 'Libre Baskerville', serif;
-      font-size: clamp(3.5rem, 10vw, 7rem);
-      font-weight: 700;
-      background: linear-gradient(90deg, #d45f20 0%, #e07040 35%, #d4604a 65%, #e08070 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      line-height: 1.05;
-      letter-spacing: 0.12em;
-      filter: drop-shadow(3px 4px 0px #1a3a7a) drop-shadow(0 0 50px rgba(212,95,32,0.3));
-      opacity: 0;
-      animation: fadeUp 0.9s ease 0.4s forwards;
-      margin-bottom: 0.5rem;
-      text-transform: uppercase;
-    }
-
-    .hero-subtitle {
-      position: relative;
-      z-index: 2;
-      font-family: 'Cinzel', serif;
-      font-size: 0.75rem;
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      opacity: 0;
-      animation: fadeUp 0.9s ease 0.6s forwards;
-      margin-bottom: 2.5rem;
-    }
-
-    .hero-desc {
-      position: relative;
-      z-index: 2;
-      max-width: 520px;
-      font-size: 1.1rem;
-      color: var(--text-dim);
-      font-style: italic;
-      opacity: 0;
-      animation: fadeUp 0.9s ease 0.8s forwards;
-      margin-bottom: 3rem;
-    }
-
-    .hero-buttons {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      opacity: 0;
-      animation: fadeUp 0.9s ease 1s forwards;
-    }
-
-    .btn-primary {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
-      color: var(--bg);
-      font-family: 'Cinzel', serif;
-      font-size: 0.72rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      font-weight: 700;
-      border: none;
-      padding: 0.9rem 2rem;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.25s;
-      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(201,168,76,0.3);
-    }
-
-    .btn-secondary {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: transparent;
-      color: var(--gold);
-      font-family: 'Cinzel', serif;
-      font-size: 0.72rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      border: 1px solid var(--gold-dim);
-      padding: 0.9rem 2rem;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.25s;
-      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(201,168,76,0.08);
-      border-color: var(--gold);
-      transform: translateY(-2px);
-    }
-
-    /* scroll indicator */
-    .hero-scroll {
-      position: absolute;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      opacity: 0;
-      animation: fadeIn 1s ease 1.5s forwards;
-    }
-
-    .hero-scroll span {
-      font-family: 'Cinzel', serif;
-      font-size: 0.55rem;
-      letter-spacing: 0.3em;
-      color: var(--text-faint);
-      text-transform: uppercase;
-    }
-
-    .scroll-line {
-      width: 1px;
-      height: 40px;
-      background: linear-gradient(180deg, var(--gold-dim), transparent);
-      animation: scrollPulse 2s ease-in-out infinite;
-    }
-
-    /* ─── SECTIONS ─── */
-    section {
-      padding: 5rem 2rem;
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+      padding: 6rem 2rem 3rem;
       max-width: 1200px;
       margin: 0 auto;
-    }
-
-    .section-header {
       text-align: center;
-      margin-bottom: 3.5rem;
     }
 
-    .section-label {
+    .page-label {
       font-family: 'Cinzel', serif;
       font-size: 0.62rem;
       letter-spacing: 0.35em;
@@ -352,7 +136,7 @@
       margin-bottom: 0.75rem;
     }
 
-    .section-title {
+    .page-title {
       font-family: 'Cinzel', serif;
       font-size: clamp(1.5rem, 3vw, 2.2rem);
       font-weight: 700;
@@ -364,7 +148,7 @@
       margin-bottom: 1rem;
     }
 
-    .section-divider {
+    .page-divider {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -372,102 +156,75 @@
       margin-top: 1rem;
     }
 
-    .div-line {
-      width: 60px; height: 1px;
-      background: var(--border-gold);
+    .div-line { width: 60px; height: 1px; background: var(--border-gold); }
+    .div-rune { font-size: 0.8rem; color: var(--gold-dim); }
+
+    /* ─── MAIN TABS ─── */
+    .main-tabs {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
     }
 
-    .div-rune {
-      font-size: 0.8rem;
-      color: var(--gold-dim);
-    }
-
-    /* ─── ANNOUNCEMENTS ─── */
-    .announcements-grid {
-      display: grid;
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-    }
-
-    .announcement {
-      background: var(--surface);
-      padding: 1.75rem 2rem;
-      transition: background 0.2s;
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    .announcement:hover { background: var(--surface2); }
-
-    .ann-icon {
-      width: 42px; height: 42px;
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border-gold);
       background: var(--bg3);
-      border: 1px solid var(--border-gold);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-      margin-top: 2px;
+      margin-bottom: 0;
     }
 
-    .ann-tag {
-      display: inline-block;
+    .tab-btn {
       font-family: 'Cinzel', serif;
-      font-size: 0.58rem;
+      font-size: 0.72rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      padding: 0.2rem 0.6rem;
-      margin-bottom: 0.4rem;
-      border-radius: 2px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 1rem 2rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      margin-bottom: -1px;
     }
 
-    .tag-event { background: rgba(201,168,76,0.12); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .tag-update { background: rgba(90,130,200,0.12); color: #7a9fd4; border: 1px solid rgba(90,130,200,0.3); }
-    .tag-war { background: rgba(139,32,32,0.2); color: #d46060; border: 1px solid rgba(139,32,32,0.4); }
-
-    .ann-title {
-      font-family: 'Cinzel', serif;
-      font-size: 0.9rem;
-      color: var(--text);
-      letter-spacing: 0.05em;
-      margin-bottom: 0.4rem;
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom: 2px solid var(--gold);
     }
 
-    .ann-body {
-      font-size: 0.92rem;
-      color: var(--text-dim);
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ─── MEMBERS PANEL ─── */
+    .members-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
     }
 
-    .ann-meta {
-      font-family: 'Cinzel', serif;
-      font-size: 0.58rem;
-      letter-spacing: 0.1em;
-      color: var(--text-faint);
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .ann-author { color: var(--gold-dim); }
-
-    /* ─── MEMBER ROSTER ─── */
-    .roster-filters {
+    .filter-group {
       display: flex;
       gap: 0.5rem;
       flex-wrap: wrap;
-      margin-bottom: 1.5rem;
     }
 
     .filter-btn {
       font-family: 'Cinzel', serif;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       letter-spacing: 0.15em;
       text-transform: uppercase;
       background: var(--surface);
-      color: var(--text-dim);
+      color: var(--text-muted);
       border: 1px solid var(--border);
-      padding: 0.4rem 0.9rem;
+      padding: 0.35rem 0.85rem;
       cursor: pointer;
       transition: all 0.2s;
     }
@@ -478,15 +235,26 @@
       border-color: var(--gold-dim);
     }
 
+    .member-count {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+
+    .member-count span {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* ─── ROSTER TABLE ─── */
     .roster-table {
       width: 100%;
       border-collapse: collapse;
       border: 1px solid var(--border);
     }
 
-    .roster-table thead {
-      background: var(--bg3);
-    }
+    .roster-table thead { background: var(--bg3); }
 
     .roster-table th {
       font-family: 'Cinzel', serif;
@@ -497,74 +265,32 @@
       padding: 0.85rem 1.25rem;
       text-align: left;
       border-bottom: 1px solid var(--border-gold);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
     }
 
+    .roster-table th:hover { color: var(--gold); }
+
+    .sort-indicator {
+      display: inline-block;
+      margin-left: 0.3rem;
+      opacity: 0.4;
+      font-size: 0.65rem;
+    }
+
+    .sort-indicator.active { opacity: 1; color: var(--gold); }
+
     .roster-table td {
-      padding: 0.9rem 1.25rem;
+      padding: 0.85rem 1.25rem;
       border-bottom: 1px solid var(--border);
       font-size: 0.95rem;
       vertical-align: middle;
     }
 
     .roster-table tr:last-child td { border-bottom: none; }
-    .roster-table tbody tr { background: var(--surface); transition: background 0.15s; }
+    .roster-table tbody tr { background: var(--surface); transition: background 0.15s; cursor: pointer; }
     .roster-table tbody tr:hover { background: var(--surface2); }
-
-    .member-rank {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-family: 'Cinzel', serif;
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
-    }
-
-    .rank-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .rank-owner .rank-dot { background: var(--gold); box-shadow: 0 0 6px rgba(201,168,76,0.7); }
-    .rank-admin .rank-dot { background: #d46060; box-shadow: 0 0 6px rgba(212,96,96,0.5); }
-    .rank-veteran .rank-dot { background: #7a9fd4; box-shadow: 0 0 6px rgba(122,159,212,0.5); }
-    .rank-member .rank-dot { background: var(--text-faint); }
-
-    .rank-owner { color: var(--gold); }
-    .rank-admin { color: #d46060; }
-    .rank-veteran { color: #7a9fd4; }
-    .rank-member { color: var(--text-dim); }
-
-    .total-level {
-      font-family: 'Cinzel', serif;
-      font-size: 0.8rem;
-      color: var(--gold-light);
-      font-weight: 600;
-    }
-
-    .status-online {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      color: var(--green-light);
-    }
-
-    .status-offline {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      color: var(--text-faint);
-    }
-
-    .status-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-    }
-
-    .status-online .status-dot { background: var(--green-light); box-shadow: 0 0 5px rgba(74,155,90,0.7); }
-    .status-offline .status-dot { background: var(--text-faint); }
 
     .member-name {
       font-family: 'Cinzel', serif;
@@ -573,311 +299,323 @@
       color: var(--text);
     }
 
-    /* ─── BOSS TRACKER ─── */
-    .boss-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
+    .rank-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    .boss-card {
+    .rank-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .rank-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+    }
+
+    .rank-leader .rank-label { color: #ffd700; }
+    .rank-senior-staff .rank-label { color: #e8845a; }
+    .rank-staff .rank-label { color: #d46060; }
+    .rank-champion .rank-label { color: #c9a84c; }
+    .rank-master .rank-label { color: #a07840; }
+    .rank-event-winner .rank-label { color: #7a9fd4; }
+    .rank-elder .rank-label { color: #9a7fd4; }
+    .rank-veteran .rank-label { color: #7a9fd4; }
+    .rank-senior-member .rank-label { color: var(--text); }
+    .rank-full-member .rank-label { color: var(--text-dim); }
+    .rank-new-member .rank-label { color: var(--text-muted); }
+    .rank-trial-member .rank-label { color: var(--text-faint); }
+
+    .total-level {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .joined-date {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── PODIUM ─── */
+    .podium-section {
+      margin-bottom: 3rem;
+    }
+
+    .podium-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .podium-place {
+      flex: 1;
+      max-width: 220px;
+      text-align: center;
+      position: relative;
+    }
+
+    .podium-place.first { order: 2; }
+    .podium-place.second { order: 1; }
+    .podium-place.third { order: 3; }
+
+    .podium-card {
       background: var(--surface);
-      padding: 1.5rem;
-      transition: background 0.2s;
+      border: 1px solid var(--border);
+      padding: 1.25rem 1rem 1rem;
       position: relative;
       overflow: hidden;
     }
 
-    .boss-card:hover { background: var(--surface2); }
-
-    .boss-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 3px;
-      height: 100%;
-      background: var(--gold-dim);
-      opacity: 0;
-      transition: opacity 0.2s;
+    .podium-place.first .podium-card {
+      border-color: #ffd700;
+      background: linear-gradient(180deg, rgba(255,215,0,0.06) 0%, var(--surface) 100%);
     }
 
-    .boss-card:hover::before { opacity: 1; }
-
-    .boss-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 1rem;
+    .podium-place.second .podium-card {
+      border-color: #c0c0c0;
+      background: linear-gradient(180deg, rgba(192,192,192,0.04) 0%, var(--surface) 100%);
     }
 
-    .boss-icon {
+    .podium-place.third .podium-card {
+      border-color: #cd7f32;
+      background: linear-gradient(180deg, rgba(205,127,50,0.04) 0%, var(--surface) 100%);
+    }
+
+    .podium-medal {
       font-size: 1.8rem;
+      display: block;
+      margin-bottom: 0.5rem;
       line-height: 1;
     }
 
-    .boss-kc {
-      text-align: right;
-    }
-
-    .boss-kc-num {
+    .podium-rank-num {
       font-family: 'Cinzel', serif;
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--gold);
-      line-height: 1;
-    }
-
-    .boss-kc-label {
-      font-family: 'Cinzel', serif;
-      font-size: 0.55rem;
-      letter-spacing: 0.2em;
-      color: var(--text-faint);
+      font-size: 0.58rem;
+      letter-spacing: 0.25em;
       text-transform: uppercase;
+      margin-bottom: 0.5rem;
     }
 
-    .boss-name {
+    .podium-place.first .podium-rank-num { color: #ffd700; }
+    .podium-place.second .podium-rank-num { color: #c0c0c0; }
+    .podium-place.third .podium-rank-num { color: #cd7f32; }
+
+    .podium-name {
       font-family: 'Cinzel', serif;
       font-size: 0.85rem;
       color: var(--text);
       letter-spacing: 0.05em;
-      margin-bottom: 0.3rem;
-    }
-
-    .boss-pb {
-      font-size: 0.8rem;
-      color: var(--text-dim);
-    }
-
-    .boss-pb span {
-      color: var(--gold-dim);
-      font-style: italic;
-    }
-
-    .boss-progress {
-      margin-top: 1rem;
-      height: 2px;
-      background: var(--border);
-      position: relative;
-    }
-
-    .boss-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-      transition: width 1s ease;
-    }
-
-    /* ─── STATS STRIP ─── */
-    .stats-strip {
-      background: var(--bg2);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 3rem 2rem;
-    }
-
-    .stats-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 2rem;
-      text-align: center;
-    }
-
-    .stat-item { position: relative; }
-
-    .stat-item::after {
-      content: '';
-      position: absolute;
-      right: 0; top: 50%;
-      transform: translateY(-50%);
-      width: 1px; height: 40px;
-      background: var(--border);
-    }
-
-    .stat-item:last-child::after { display: none; }
-
-    .stat-num {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 2.2rem;
-      color: var(--gold);
-      display: block;
-      line-height: 1;
       margin-bottom: 0.4rem;
-      text-shadow: 0 0 20px rgba(201,168,76,0.3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .stat-label {
+    .podium-score {
       font-family: 'Cinzel', serif;
-      font-size: 0.6rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: var(--text-faint);
-    }
-
-    /* ─── EVENTS ─── */
-    .events-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-    }
-
-    .event-item {
-      background: var(--surface);
-      padding: 1.25rem 1.75rem;
-      display: grid;
-      grid-template-columns: 60px 1fr auto;
-      align-items: center;
-      gap: 1.5rem;
-      transition: background 0.2s;
-    }
-
-    .event-item:hover { background: var(--surface2); }
-
-    .event-date {
-      text-align: center;
-    }
-
-    .event-day {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
       color: var(--gold);
-      line-height: 1;
+    }
+
+    .podium-score-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      color: var(--text-faint);
+      text-transform: uppercase;
       display: block;
     }
 
-    .event-month {
-      font-family: 'Cinzel', serif;
-      font-size: 0.58rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-faint);
+    .podium-stand {
+      height: 8px;
+      margin-top: -1px;
     }
 
-    .event-name {
-      font-family: 'Cinzel', serif;
-      font-size: 0.9rem;
-      color: var(--text);
-      letter-spacing: 0.04em;
-      margin-bottom: 0.25rem;
-    }
+    .podium-place.first .podium-stand { background: #ffd700; opacity: 0.4; }
+    .podium-place.second .podium-stand { background: #c0c0c0; opacity: 0.3; }
+    .podium-place.third .podium-stand { background: #cd7f32; opacity: 0.3; }
 
-    .event-desc {
-      font-size: 0.88rem;
-      color: var(--text-dim);
-    }
-
-    .event-badge {
-      font-family: 'Cinzel', serif;
-      font-size: 0.58rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      padding: 0.3rem 0.7rem;
-      border-radius: 2px;
-      white-space: nowrap;
-    }
-
-    .badge-upcoming { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .badge-ongoing { background: rgba(74,155,90,0.12); color: var(--green-light); border: 1px solid rgba(74,155,90,0.3); }
-    .badge-ended { background: rgba(50,40,30,0.5); color: var(--text-faint); border: 1px solid var(--border); }
-
-    /* ─── FOOTER ─── */
-    footer {
-      background: var(--bg2);
-      border-top: 1px solid var(--border-gold);
-      padding: 3rem 2rem;
-      text-align: center;
-    }
-
-    .footer-logo {
-      font-family: 'Libre Baskerville', serif;
-      font-weight: 700;
-      font-size: 1.6rem;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #d45f20 0%, #d4604a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      filter: drop-shadow(1px 2px 0px #1a3a7a);
-      margin-bottom: 0.5rem;
-    }
-
-    .footer-tagline {
-      font-size: 0.9rem;
-      font-style: italic;
-      color: var(--text-faint);
-      margin-bottom: 2rem;
-    }
-
-    .footer-links {
+    /* ─── BOSS LEADERBOARD ─── */
+    .boss-select-bar {
       display: flex;
-      justify-content: center;
-      gap: 2rem;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
       flex-wrap: wrap;
-      margin-bottom: 2rem;
     }
 
-    .footer-links a {
+    .boss-select-label {
       font-family: 'Cinzel', serif;
       font-size: 0.62rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--text-faint);
-      text-decoration: none;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .boss-select {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-gold);
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      outline: none;
+      min-width: 200px;
+    }
+
+    .boss-select option { background: var(--bg2); }
+
+    .boss-lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+    }
+
+    .boss-lb-table thead { background: var(--bg3); }
+
+    .boss-lb-table th {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      padding: 0.85rem 1.25rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .boss-lb-table td {
+      padding: 0.8rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+
+    .boss-lb-table tr:last-child td { border-bottom: none; }
+    .boss-lb-table tbody tr { background: var(--surface); transition: background 0.15s; }
+    .boss-lb-table tbody tr:hover { background: var(--surface2); }
+
+    .lb-pos {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      width: 40px;
+    }
+
+    .lb-pos.gold { color: #ffd700; font-weight: 700; }
+    .lb-pos.silver { color: #c0c0c0; font-weight: 700; }
+    .lb-pos.bronze { color: #cd7f32; font-weight: 700; }
+
+    .lb-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .lb-kc {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      color: var(--gold);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .lb-rank-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ─── PLAYER MODAL ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-box {
+      position: relative;
+      z-index: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border-gold);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-player-name {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #d45f20, #e08070);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.05em;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+      line-height: 1;
       transition: color 0.2s;
     }
 
-    .footer-links a:hover { color: var(--gold); }
+    .modal-close:hover { color: var(--text); }
 
-    .footer-copy {
-      font-size: 0.78rem;
-      color: var(--text-faint);
-    }
-
-    /* ─── ANIMATIONS ─── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes scrollPulse {
-      0%, 100% { opacity: 0.3; transform: scaleY(1); }
-      50% { opacity: 1; transform: scaleY(1.1); }
-    }
-
-    /* ─── SECTION SEPARATOR ─── */
-    .sep {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      gap: 1rem;
-    }
-
-    .sep-line {
-      flex: 1;
-      max-width: 300px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border));
-    }
-
-    .sep-line.right {
-      background: linear-gradient(90deg, var(--border), transparent);
-    }
-
-    .sep-icon { color: var(--gold-dim); font-size: 1rem; }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    .modal-body { padding: 1.75rem; }
 
     .modal-stat-grid {
       display: grid;
@@ -906,14 +644,23 @@
       font-size: 0.55rem;
       letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--text-faint);
+      color: var(--text-muted);
+    }
+
+    .modal-section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 0.75rem;
     }
 
     .boss-row {
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: center;
-      padding: 0.6rem 0;
+      padding: 0.5rem 0;
       border-bottom: 1px solid var(--border);
     }
 
@@ -932,19 +679,83 @@
       color: var(--gold);
       font-weight: 700;
     }
+
+    /* ─── LOADING / EMPTY ─── */
+    .loading-block {
+      padding: 3rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg2);
+      border-top: 1px solid var(--border-gold);
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-top: 4rem;
+    }
+
+    .footer-logo {
+      font-family: 'Libre Baskerville', serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #d45f20 0%, #d4604a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(1px 2px 0px #1a3a7a);
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .footer-links a {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy { font-size: 0.78rem; color: var(--text-faint); }
+
     @media (max-width: 768px) {
       nav { padding: 0 1.25rem; }
       .nav-links { display: none; }
-      section { padding: 3.5rem 1.25rem; }
-      .announcement { grid-template-columns: 1fr; }
-      .ann-icon { display: none; }
-      .ann-meta { text-align: left; }
-      .event-item { grid-template-columns: 50px 1fr; }
-      .event-badge { display: none; }
+      .main-tabs { padding: 0 1rem; }
       .roster-table th:nth-child(3),
       .roster-table td:nth-child(3),
-      .roster-table th:nth-child(5),
-      .roster-table td:nth-child(5) { display: none; }
+      .roster-table th:nth-child(4),
+      .roster-table td:nth-child(4) { display: none; }
+      .podium { flex-direction: column; align-items: center; }
+      .podium-place { max-width: 100%; width: 100%; }
+      .podium-place.first, .podium-place.second, .podium-place.third { order: unset; }
     }
   </style>
 </head>
@@ -952,248 +763,497 @@
 
   <!-- NAVBAR -->
   <nav>
-    <a href="#" class="nav-logo" style="display:flex;align-items:center;gap:0.6rem;">
+    <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:0.6rem;">
       <img src="/Logo_Export_Outline_2k.png" alt="Vintage Logo" style="height:36px;width:36px;object-fit:contain;" />
       Vintage
     </a>
     <ul class="nav-links">
-      <li><a href="#announcements">News</a></li>
-      <li><a href="#roster">Roster</a></li>
-      <li><a href="#bosses">Bosses</a></li>
-      <li><a href="#events">Events</a></li>
+      <li><a href="/#announcements">News</a></li>
+      <li><a href="/roster" class="active">Roster</a></li>
+      <li><a href="/#events">Events</a></li>
     </ul>
-    <a href="#" class="nav-discord">
+    <a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener" class="nav-discord">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.082.114 18.1.128 18.11a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-      Login with Discord
+      Discord
     </a>
   </nav>
 
-  <!-- HERO -->
-  <section class="hero" style="max-width: 100%; padding-top: 64px;">
-    <div class="hero-bg"></div>
-
-    <img src="/Logo_Export_Outline_2k.png" alt="Vintage Logo" style="width:clamp(160px,20vw,240px);margin-bottom:1.8rem;opacity:0;animation:fadeUp 0.8s ease 0.1s forwards;position:relative;z-index:2;filter:drop-shadow(0 0 40px rgba(212,95,32,0.5)) drop-shadow(0 0 80px rgba(212,95,32,0.2));" />
-
-    <div class="hero-ornament">
-      <div class="ornament-line"></div>
-      <span class="hero-eyebrow">OSRS PVM Clan</span>
-      <div class="ornament-line right"></div>
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <span class="page-label">The Clan</span>
+    <h1 class="page-title">Member Roster</h1>
+    <div class="page-divider">
+      <div class="div-line"></div>
+      <span class="div-rune">&#9876;</span>
+      <div class="div-line"></div>
     </div>
-
-    <h1 class="hero-title">Vintage</h1>
-
-
-    <div class="hero-scroll">
-      <div class="scroll-line"></div>
-      <span>Scroll</span>
-    </div>
-  </section>
-
-
-
-  <!-- ANNOUNCEMENTS -->
-  <section id="announcements">
-    <div class="section-header">
-      <h2 class="section-title">Broadcasts</h2>
-      <div class="section-divider">
-        <div class="div-line"></div>
-        <span class="div-rune">⚔</span>
-        <div class="div-line"></div>
-      </div>
-    </div>
-    <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">Recent Achievements</div>
-    <div style="display:flex;border-bottom:1px solid var(--border-gold);background:var(--bg3);">
-      <button id="tab-milestones-btn" onclick="switchBroadcastTab('milestones')" style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--gold);padding:0.85rem 1.75rem;cursor:pointer;border-bottom:2px solid #d45f20;transition:color 0.2s;">⚔ Milestones</button>
-      <button id="tab-collections-btn" onclick="switchBroadcastTab('collections')" style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--text-dim);padding:0.85rem 1.75rem;cursor:pointer;border-bottom:2px solid transparent;transition:color 0.2s;">📦 Collections</button>
-    </div>
-    <div style="border:1px solid var(--border);border-top:none;background:var(--bg2);">
-      <div id="panel-milestones">
-        <div id="milestonesLoading" style="padding:2.5rem;text-align:center;color:var(--text-dim);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;">Loading...</div>
-        <div id="milestonesList" style="display:none;max-height:520px;overflow-y:auto;"></div>
-      </div>
-      <div id="panel-collections" style="display:none;">
-        <div id="collectionsLoading" style="padding:2.5rem;text-align:center;color:var(--text-dim);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;">Loading...</div>
-        <div id="collectionsList" style="display:none;max-height:520px;overflow-y:auto;"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="sep">
-    <div class="sep-line"></div>
-    <span class="sep-icon">✦</span>
-    <div class="sep-line right"></div>
   </div>
 
-  <!-- MEMBER ROSTER -->
-  
+  <!-- MAIN CONTENT -->
+  <div class="main-tabs">
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('members')">&#128100; Members</button>
+      <button class="tab-btn" onclick="switchTab('bosses')">&#9876; Boss Leaderboard</button>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div id="tab-members" class="tab-panel active" style="padding-top:1.5rem;">
+      <div class="members-controls">
+        <div class="filter-group" id="rankFilters">
+          <button class="filter-btn active" onclick="filterRank('all', this)">All</button>
+          <button class="filter-btn" onclick="filterRank('Leader', this)">Leader</button>
+          <button class="filter-btn" onclick="filterRank('Staff', this)">Staff</button>
+          <button class="filter-btn" onclick="filterRank('Veteran', this)">Veteran</button>
+          <button class="filter-btn" onclick="filterRank('Member', this)">Member</button>
+        </div>
+        <div class="member-count">Showing <span id="memberCountNum">–</span> members</div>
+      </div>
+
+      <div id="membersLoading" class="loading-block">
+        <div class="spinner"></div>
+        LOADING MEMBERS...
+      </div>
+
+      <table class="roster-table" id="rosterTable" style="display:none;">
+        <thead>
+          <tr>
+            <th onclick="sortTable('username')">Player <span class="sort-indicator" id="sort-username">&#9660;</span></th>
+            <th onclick="sortTable('rank')">Rank <span class="sort-indicator" id="sort-rank">&#9660;</span></th>
+            <th onclick="sortTable('exp')">Total XP <span class="sort-indicator" id="sort-exp">&#9660;</span></th>
+            <th onclick="sortTable('joined')">Joined <span class="sort-indicator" id="sort-joined">&#9660;</span></th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+
+    <!-- BOSS LEADERBOARD TAB -->
+    <div id="tab-bosses" class="tab-panel" style="padding-top:1.5rem;">
+
+      <!-- PODIUM -->
+      <div class="podium-section">
+        <span class="podium-label">Top Performers</span>
+        <div class="podium" id="podium">
+          <div class="podium-place second">
+            <div class="podium-card" id="podium-2">
+              <span class="podium-medal">&#129352;</span>
+              <div class="podium-rank-num">2nd Place</div>
+              <div class="podium-name" id="podium-2-name">–</div>
+              <div class="podium-score" id="podium-2-score">–</div>
+              <span class="podium-score-label">Kill Count</span>
+            </div>
+            <div class="podium-stand"></div>
+          </div>
+          <div class="podium-place first">
+            <div class="podium-card" id="podium-1">
+              <span class="podium-medal">&#129351;</span>
+              <div class="podium-rank-num">1st Place</div>
+              <div class="podium-name" id="podium-1-name">–</div>
+              <div class="podium-score" id="podium-1-score">–</div>
+              <span class="podium-score-label">Kill Count</span>
+            </div>
+            <div class="podium-stand"></div>
+          </div>
+          <div class="podium-place third">
+            <div class="podium-card" id="podium-3">
+              <span class="podium-medal">&#129353;</span>
+              <div class="podium-rank-num">3rd Place</div>
+              <div class="podium-name" id="podium-3-name">–</div>
+              <div class="podium-score" id="podium-3-score">–</div>
+              <span class="podium-score-label">Kill Count</span>
+            </div>
+            <div class="podium-stand"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOSS SELECT -->
+      <div class="boss-select-bar">
+        <span class="boss-select-label">Boss:</span>
+        <select class="boss-select" id="bossSelect" onchange="renderBossLb()">
+          <option value="">Loading bosses...</option>
+        </select>
+      </div>
+
+      <div id="bossLbLoading" class="loading-block">
+        <div class="spinner"></div>
+        LOADING LEADERBOARD...
+      </div>
+
+      <table class="boss-lb-table" id="bossLbTable" style="display:none;">
+        <thead>
+          <tr>
+            <th style="width:50px;">#</th>
+            <th>Player</th>
+            <th>Rank</th>
+            <th style="text-align:right;">Kill Count</th>
+          </tr>
+        </thead>
+        <tbody id="bossLbBody"></tbody>
+      </table>
+    </div>
+
+  </div>
 
   <!-- PLAYER MODAL -->
-  <div id="playerModal" style="display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:1rem;">
-    <div id="modalBackdrop" onclick="closeModal()" style="position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);"></div>
-    <div id="modalContent" style="position:relative;z-index:1;background:var(--bg2);border:1px solid var(--border-gold);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;border-bottom:1px solid var(--border);">
-        <span id="modalPlayerName" style="font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,#d45f20,#e08070);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.05em;"></span>
-        <button onclick="closeModal()" style="background:none;border:none;color:var(--text-faint);font-size:1.3rem;cursor:pointer;line-height:1;">✕</button>
+  <div class="modal-overlay" id="playerModal">
+    <div class="modal-backdrop" onclick="closeModal()"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-player-name" id="modalPlayerName"></span>
+        <button class="modal-close" onclick="closeModal()">&#x2715;</button>
       </div>
-      <div id="modalBody" style="padding:1.75rem;"></div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
-
-  <!-- EVENTS -->
-  <section id="events">
-    <div class="section-header">
-      <span class="section-label">The Calendar</span>
-      <h2 class="section-title">Upcoming Events</h2>
-      <div class="section-divider">
-        <div class="div-line"></div>
-        <span class="div-rune">⚔</span>
-        <div class="div-line"></div>
-      </div>
-      <p style="font-size:0.85rem;color:var(--text-faint);font-style:italic;margin-top:0.75rem;">Synced live from Discord · Created via SESH</p>
-    </div>
-
-    <div id="eventsLoading" style="text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">
-      <div class="spinner" style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
-      LOADING EVENTS...
-    </div>
-    <div id="eventsList" class="events-list" style="display:none;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);"></div>
-    <div id="eventsEmpty" style="display:none;text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;border:1px solid var(--border);">NO UPCOMING EVENTS SCHEDULED</div>
-    <div id="eventsError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
-  </section>
-
 
   <!-- FOOTER -->
   <footer>
     <div class="footer-logo">Vintage</div>
     <div class="footer-links">
-      <a href="#">Home</a>
-      <a href="#announcements">News</a>
-      <a href="#roster">Roster</a>
-      <a href="#bosses">Bosses</a>
-      <a href="#events">Events</a>
-      <a href="#">Discord</a>
+      <a href="/">Home</a>
+      <a href="/#announcements">News</a>
+      <a href="/roster">Roster</a>
+      <a href="/#events">Events</a>
+      <a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener">Discord</a>
     </div>
-    <div class="footer-copy">© 2026 Vintage · OSRS PVM Clan · All Rights Reserved</div>
+    <div class="footer-copy">&copy; 2026 Vintage &middot; OSRS PVM Clan &middot; All Rights Reserved</div>
   </footer>
 
   <script>
-    function switchBroadcastTab(tab) {
-      var isMilestones = tab === 'milestones';
-      document.getElementById('panel-milestones').style.display = isMilestones ? 'block' : 'none';
-      document.getElementById('panel-collections').style.display = isMilestones ? 'none' : 'block';
-      document.getElementById('tab-milestones-btn').style.color = isMilestones ? 'var(--gold)' : 'var(--text-dim)';
-      document.getElementById('tab-collections-btn').style.color = isMilestones ? 'var(--text-dim)' : 'var(--gold)';
-      document.getElementById('tab-milestones-btn').style.borderBottom = isMilestones ? '2px solid #d45f20' : '2px solid transparent';
-      document.getElementById('tab-collections-btn').style.borderBottom = isMilestones ? '2px solid transparent' : '2px solid #d45f20';
+    // ─── CONSTANTS ───
+    var WOM_GROUP = 5313;
+    var WOM_BASE = 'https://api.wiseoldman.net/v2';
+    var ICON_BASE = '/api/icons?id=';
+
+    var RANK_MAP = {
+      owner: 'Leader',
+      deputy_owner: 'Senior Staff',
+      administrator: 'Staff',
+      captain: 'Champion',
+      beast: 'Master',
+      smiter: 'Event Winner',
+      lieutenant: 'Elder',
+      marshal: 'Veteran',
+      colonel: 'Senior Member',
+      sergeant: 'Full Member',
+      corporal: 'New Member',
+      recruit: 'Trial Member'
+    };
+
+    var RANK_ORDER = [
+      'owner','deputy_owner','administrator','captain','beast',
+      'smiter','lieutenant','marshal','colonel','sergeant','corporal','recruit'
+    ];
+
+    var RANK_FILTER_MAP = {
+      'Leader': ['owner'],
+      'Staff': ['deputy_owner','administrator'],
+      'Veteran': ['captain','beast','smiter','lieutenant','marshal'],
+      'Member': ['colonel','sergeant','corporal','recruit']
+    };
+
+    // ─── STATE ───
+    var allMembers = [];
+    var allHiscores = [];
+    var currentSort = { col: 'rank', dir: 'asc' };
+    var currentFilter = 'all';
+    var currentBoss = '';
+
+    // ─── TAB SWITCHING ───
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      document.getElementById('tab-' + tab).classList.add('active');
+      event.target.classList.add('active');
     }
 
-    function getTimeAgo(dateStr) {
-      if (!dateStr) return '';
-      var diff = Date.now() - new Date(dateStr).getTime();
-      var mins = Math.floor(diff/60000);
-      var hrs = Math.floor(diff/3600000);
-      var days = Math.floor(diff/86400000);
-      if (mins < 60) return mins + 'm ago';
-      if (hrs < 24) return hrs + 'h ago';
-      return days + 'd ago';
+    // ─── RANK FILTER ───
+    function filterRank(rank, btn) {
+      currentFilter = rank;
+      document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderMembers();
     }
 
-    function loadMilestones() {
-      fetch('/api/milestones').then(function(r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function(data) {
-        document.getElementById('milestonesLoading').style.display = 'none';
-        var list = document.getElementById('milestonesList');
-        list.style.display = 'block';
-        var rows = '';
-        for (var i = 0; i < Math.min(data.length, 30); i++) {
-          var m = data[i];
-          var sub;
-          if (m.type === 'Pvm') { sub = Number(m.xp).toLocaleString() + ' KC'; }
-          else if (m.milestone === 'Level') { sub = 'Level ' + m.xp; }
-          else { sub = (m.xp >= 1000000 ? Math.floor(m.xp/1000000) + 'M' : Number(m.xp).toLocaleString()) + ' XP'; }
-          var row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
-          var img = document.createElement('img');
-          img.src = m.icon || '';
-          img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
-          img.onerror = function() { this.style.display = 'none'; };
-          var info = document.createElement('div');
-          info.style.cssText = 'flex:1;min-width:0;';
-          info.innerHTML = '<div style="font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#d45f20;font-weight:700;">' + m.username + '</span><span style="color:var(--text-dim);font-size:0.74rem;"> — ' + m.skill + '</span></div><div style="font-size:0.74rem;color:var(--text);">' + sub + '</div>';
-          var time = document.createElement('div');
-          time.style.cssText = 'font-family:Cinzel,serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;';
-          time.textContent = getTimeAgo(m.date);
-          row.appendChild(img);
-          row.appendChild(info);
-          row.appendChild(time);
-          list.appendChild(row);
+    // ─── SORT ───
+    function sortTable(col) {
+      if (currentSort.col === col) {
+        currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.col = col;
+        currentSort.dir = col === 'exp' ? 'desc' : 'asc';
+      }
+      document.querySelectorAll('.sort-indicator').forEach(function(el) { el.classList.remove('active'); });
+      var ind = document.getElementById('sort-' + col);
+      if (ind) {
+        ind.classList.add('active');
+        ind.textContent = currentSort.dir === 'asc' ? '\u25B2' : '\u25BC';
+      }
+      renderMembers();
+    }
+
+    // ─── RANK ICON URL ───
+    function rankIconUrl(roleId) {
+      return ICON_BASE + roleId;
+    }
+
+    // ─── RENDER MEMBERS ───
+    function renderMembers() {
+      var filtered = allMembers.filter(function(m) {
+        if (currentFilter === 'all') return true;
+        var allowed = RANK_FILTER_MAP[currentFilter] || [];
+        return allowed.indexOf(m.role) !== -1;
+      });
+
+      filtered.sort(function(a, b) {
+        var dir = currentSort.dir === 'asc' ? 1 : -1;
+        if (currentSort.col === 'rank') {
+          return dir * (RANK_ORDER.indexOf(a.role) - RANK_ORDER.indexOf(b.role));
         }
-      }).catch(function(e) {
-        document.getElementById('milestonesLoading').textContent = 'Could not load milestones.';
-        console.error('Milestones error:', e);
-      });
-    }
-
-    function loadCollections() {
-      fetch('/api/collections').then(function(r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function(data) {
-        document.getElementById('collectionsLoading').style.display = 'none';
-        var list = document.getElementById('collectionsList');
-        list.style.display = 'block';
-        for (var i = 0; i < Math.min(data.length, 30); i++) {
-          var m = data[i];
-          var row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
-          var img = document.createElement('img');
-          img.src = m.icon || '';
-          img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
-          img.onerror = function() { this.style.display = 'none'; };
-          var info = document.createElement('div');
-          info.style.cssText = 'flex:1;min-width:0;';
-          var notable = m.notable ? ' <span style="font-size:0.55rem;background:rgba(212,95,32,0.2);color:var(--gold);font-family:Cinzel,serif;padding:0.1rem 0.35rem;border:1px solid var(--gold-dim);">NOTABLE</span>' : '';
-          info.innerHTML = '<div style="font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#d45f20;font-weight:700;">' + m.player + '</span>' + notable + '</div><div style="font-size:0.74rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + m.name + '</div>';
-          var time = document.createElement('div');
-          time.style.cssText = 'font-family:Cinzel,serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;';
-          time.textContent = getTimeAgo(m.date);
-          row.appendChild(img);
-          row.appendChild(info);
-          row.appendChild(time);
-          list.appendChild(row);
+        if (currentSort.col === 'username') {
+          return dir * a.player.username.localeCompare(b.player.username);
         }
-      }).catch(function(e) {
-        document.getElementById('collectionsLoading').textContent = 'Could not load collections.';
-        console.error('Collections error:', e);
+        if (currentSort.col === 'exp') {
+          return dir * ((a.player.exp || 0) - (b.player.exp || 0));
+        }
+        if (currentSort.col === 'joined') {
+          return dir * (new Date(a.createdAt) - new Date(b.createdAt));
+        }
+        return 0;
       });
+
+      document.getElementById('memberCountNum').textContent = filtered.length;
+
+      var tbody = document.getElementById('rosterBody');
+      tbody.innerHTML = '';
+
+      filtered.forEach(function(m) {
+        var rankName = RANK_MAP[m.role] || m.role;
+        var rankClass = 'rank-' + rankName.toLowerCase().replace(/\s+/g, '-');
+        var exp = m.player.exp ? (m.player.exp >= 1000000000 ? (m.player.exp / 1000000000).toFixed(2) + 'B' : m.player.exp >= 1000000 ? Math.floor(m.player.exp / 1000000) + 'M' : Number(m.player.exp).toLocaleString()) : '–';
+        var joined = m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}) : '–';
+
+        var tr = document.createElement('tr');
+        tr.onclick = function() { openModal(m); };
+
+        var tdName = document.createElement('td');
+        tdName.innerHTML = '<span class="member-name">' + m.player.username + '</span>';
+
+        var tdRank = document.createElement('td');
+        var rankCell = document.createElement('div');
+        rankCell.className = 'rank-cell ' + rankClass;
+        var rankImg = document.createElement('img');
+        rankImg.src = rankIconUrl(m.role);
+        rankImg.className = 'rank-icon';
+        rankImg.alt = rankName;
+        rankImg.onerror = function() { this.style.display = 'none'; };
+        var rankLbl = document.createElement('span');
+        rankLbl.className = 'rank-label';
+        rankLbl.textContent = rankName;
+        rankCell.appendChild(rankImg);
+        rankCell.appendChild(rankLbl);
+        tdRank.appendChild(rankCell);
+
+        var tdExp = document.createElement('td');
+        tdExp.innerHTML = '<span class="total-level">' + exp + '</span>';
+
+        var tdJoined = document.createElement('td');
+        tdJoined.innerHTML = '<span class="joined-date">' + joined + '</span>';
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdRank);
+        tr.appendChild(tdExp);
+        tr.appendChild(tdJoined);
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('membersLoading').style.display = 'none';
+      document.getElementById('rosterTable').style.display = 'table';
     }
 
-    function loadEvents() {
-      fetch('/api/events').then(function(r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function(events) {
-        document.getElementById('eventsLoading').style.display = 'none';
-        if (!events.length) { document.getElementById('eventsEmpty').style.display = 'block'; return; }
-        var list = document.getElementById('eventsList');
-        list.style.display = 'flex';
-        list.innerHTML = events.map(function(e) {
-          var d = new Date(e.start_time);
-          var day = d.toLocaleDateString('en-GB',{day:'2-digit'});
-          var mon = d.toLocaleDateString('en-GB',{month:'short'}).toUpperCase();
-          return '<div class="event-item"><div class="event-date"><span class="event-day">' + day + '</span><span class="event-month">' + mon + '</span></div><div><div class="event-name">' + e.name + '</div><div class="event-desc">' + (e.description || '').slice(0,120) + '</div></div><span class="event-badge badge-upcoming">Upcoming</span></div>';
-        }).join('');
-      }).catch(function(e) {
-        document.getElementById('eventsLoading').style.display = 'none';
-        document.getElementById('eventsEmpty').style.display = 'block';
+    // ─── OPEN MODAL ───
+    function openModal(m) {
+      document.getElementById('modalPlayerName').textContent = m.player.username;
+      var body = document.getElementById('modalBody');
+      body.innerHTML = '';
+
+      var rankName = RANK_MAP[m.role] || m.role;
+      var exp = m.player.exp ? Number(m.player.exp).toLocaleString() : '–';
+      var joined = m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}) : '–';
+
+      var grid = document.createElement('div');
+      grid.className = 'modal-stat-grid';
+      var stats = [
+        { val: rankName, label: 'Rank' },
+        { val: exp, label: 'Total XP' },
+        { val: joined, label: 'Member Since' }
+      ];
+      stats.forEach(function(s) {
+        var cell = document.createElement('div');
+        cell.className = 'modal-stat';
+        cell.innerHTML = '<span class="modal-stat-val">' + s.val + '</span><span class="modal-stat-label">' + s.label + '</span>';
+        grid.appendChild(cell);
       });
+      body.appendChild(grid);
+
+      // Boss KC section - pull from hiscores if available
+      var playerHiscores = allHiscores.filter(function(h) {
+        return h.player && h.player.username && h.player.username.toLowerCase() === m.player.username.toLowerCase();
+      });
+
+      if (playerHiscores.length > 0) {
+        var bossTitle = document.createElement('div');
+        bossTitle.className = 'modal-section-title';
+        bossTitle.textContent = 'Boss Kill Counts';
+        body.appendChild(bossTitle);
+
+        var bossContainer = document.createElement('div');
+        playerHiscores.slice(0, 15).forEach(function(h) {
+          var row = document.createElement('div');
+          row.className = 'boss-row';
+          var nameEl = document.createElement('div');
+          nameEl.className = 'boss-row-name';
+          nameEl.textContent = h.metric ? h.metric.replace(/_/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); }) : '–';
+          var kcEl = document.createElement('div');
+          kcEl.className = 'boss-row-kc';
+          kcEl.textContent = h.kills ? Number(h.kills).toLocaleString() : '–';
+          row.appendChild(nameEl);
+          row.appendChild(kcEl);
+          bossContainer.appendChild(row);
+        });
+        body.appendChild(bossContainer);
+      }
+
+      var womLink = document.createElement('div');
+      womLink.style.cssText = 'margin-top:1.25rem;text-align:center;';
+      womLink.innerHTML = '<a href="https://wiseoldman.net/players/' + encodeURIComponent(m.player.username) + '" target="_blank" rel="noopener" style="font-family:Cinzel,serif;font-size:0.65rem;letter-spacing:0.15em;color:var(--gold-dim);text-decoration:none;border-bottom:1px solid var(--border-gold);padding-bottom:0.2rem;">View on Wise Old Man &#8599;</a>';
+      body.appendChild(womLink);
+
+      document.getElementById('playerModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
     }
 
-    loadMilestones();
-    loadCollections();
-    loadEvents();
+    function closeModal() {
+      document.getElementById('playerModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ─── BOSS LEADERBOARD ───
+    var bossData = {};
+
+    function renderBossLb() {
+      var boss = document.getElementById('bossSelect').value;
+      currentBoss = boss;
+      var entries = bossData[boss] || [];
+
+      // Update podium
+      for (var i = 1; i <= 3; i++) {
+        var entry = entries[i - 1];
+        document.getElementById('podium-' + i + '-name').textContent = entry ? entry.player.username : '–';
+        document.getElementById('podium-' + i + '-score').textContent = entry ? Number(entry.kills).toLocaleString() : '–';
+      }
+
+      var tbody = document.getElementById('bossLbBody');
+      tbody.innerHTML = '';
+
+      entries.forEach(function(e, idx) {
+        var tr = document.createElement('tr');
+        var posClass = idx === 0 ? 'lb-pos gold' : idx === 1 ? 'lb-pos silver' : idx === 2 ? 'lb-pos bronze' : 'lb-pos';
+        var posText = idx === 0 ? '&#129351;' : idx === 1 ? '&#129352;' : idx === 2 ? '&#129353;' : (idx + 1);
+
+        var rankName = RANK_MAP[e.player.role] || e.player.role || '';
+
+        var tdPos = document.createElement('td');
+        tdPos.className = posClass;
+        tdPos.innerHTML = posText;
+
+        var tdName = document.createElement('td');
+        tdName.innerHTML = '<span class="lb-name">' + e.player.username + '</span>';
+
+        var tdRank = document.createElement('td');
+        if (rankName) {
+          tdRank.innerHTML = '<span class="lb-rank-cell"><span style="font-family:Cinzel,serif;font-size:0.68rem;color:var(--text-muted);">' + rankName + '</span></span>';
+        }
+
+        var tdKc = document.createElement('td');
+        tdKc.className = 'lb-kc';
+        tdKc.textContent = Number(e.kills).toLocaleString();
+
+        tr.appendChild(tdPos);
+        tr.appendChild(tdName);
+        tr.appendChild(tdRank);
+        tr.appendChild(tdKc);
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('bossLbLoading').style.display = 'none';
+      document.getElementById('bossLbTable').style.display = 'table';
+    }
+
+    // ─── LOAD DATA ───
+    function loadMembers() {
+      fetch(WOM_BASE + '/groups/' + WOM_GROUP + '/memberships?limit=100')
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(data) {
+          allMembers = data;
+          renderMembers();
+        })
+        .catch(function(e) {
+          document.getElementById('membersLoading').textContent = 'Could not load members.';
+          console.error('Members error:', e);
+        });
+    }
+
+    function loadBossLb() {
+      fetch(WOM_BASE + '/groups/' + WOM_GROUP + '/hiscores?metric=boss&limit=200')
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(data) {
+          // Group by metric/boss
+          var grouped = {};
+          var bossNames = [];
+          data.forEach(function(entry) {
+            var boss = entry.metric;
+            if (!grouped[boss]) {
+              grouped[boss] = [];
+              bossNames.push(boss);
+            }
+            grouped[boss].push(entry);
+          });
+
+          bossData = grouped;
+
+          // Populate select
+          var sel = document.getElementById('bossSelect');
+          sel.innerHTML = '';
+          bossNames.sort().forEach(function(b) {
+            var opt = document.createElement('option');
+            opt.value = b;
+            opt.textContent = b.replace(/_/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+            sel.appendChild(opt);
+          });
+
+          if (bossNames.length > 0) {
+            sel.value = bossNames[0];
+            renderBossLb();
+          }
+        })
+        .catch(function(e) {
+          document.getElementById('bossLbLoading').textContent = 'Could not load boss leaderboard.';
+          console.error('Boss LB error:', e);
+        });
+    }
+
+    // ─── KEYBOARD CLOSE ───
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // ─── INIT ───
+    loadMembers();
+    loadBossLb();
   </script>
 </body>
 </html>
