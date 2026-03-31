@@ -1025,52 +1025,7 @@
   </div>
 
   <!-- MEMBER ROSTER -->
-  <section id="roster">
-    <div class="section-header">
-      <span class="section-label">The Fellowship</span>
-      <h2 class="section-title">Clan Roster</h2>
-      <div class="section-divider">
-        <div class="div-line"></div>
-        <span class="div-rune">⚔</span>
-        <div class="div-line"></div>
-      </div>
-    </div>
-
-    <div class="roster-controls" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
-      <div class="roster-filters" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <button class="filter-btn active" onclick="filterRoster('all',this)">All</button>
-        <button class="filter-btn" onclick="sortRoster('total_level',this)">Total Level ↓</button>
-        <button class="filter-btn" onclick="sortRoster('ehb',this)">EHB ↓</button>
-        <button class="filter-btn" onclick="sortRoster('ehp',this)">EHP ↓</button>
-      </div>
-      <div style="display:flex;align-items:center;gap:0.75rem;">
-        <input id="rosterSearch" type="text" placeholder="Search player..." oninput="searchRoster(this.value)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.1em;padding:0.45rem 0.9rem;outline:none;width:180px;" />
-        <span id="rosterCount" style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.15em;color:var(--text-faint);white-space:nowrap;"></span>
-      </div>
-    </div>
-
-    <div id="rosterLoading" style="text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">
-      <div class="spinner" style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
-      LOADING MEMBERS...
-    </div>
-
-    <table class="roster-table" id="rosterTable" style="display:none;">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Player</th>
-          <th>Total Level</th>
-          <th>EHP</th>
-          <th>EHB</th>
-          <th>Last Updated</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="rosterBody"></tbody>
-    </table>
-
-    <div id="rosterError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
-  </section>
+  
 
   <!-- PLAYER MODAL -->
   <div id="playerModal" style="display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:1rem;">
