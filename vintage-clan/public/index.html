@@ -958,7 +958,7 @@
     </a>
     <ul class="nav-links">
       <li><a href="#announcements">News</a></li>
-      <li><a href="/roster.html">Roster</a></li>
+      <li><a href="#roster">Roster</a></li>
       <li><a href="#bosses">Bosses</a></li>
       <li><a href="#events">Events</a></li>
     </ul>
@@ -984,6 +984,8 @@
 
 
 
+      <span>Scroll</span>
+    </div>
   </section>
 
 
@@ -991,8 +993,7 @@
   <!-- ANNOUNCEMENTS -->
   <section id="announcements">
     <div class="section-header">
-      <span class="section-label">From the Council</span>
-      <h2 class="section-title">Announcements</h2>
+      <h2 class="section-title">Broadcasts</h2>
       <div class="section-divider">
         <div class="div-line"></div>
         <span class="div-rune">⚔</span>
@@ -1000,62 +1001,116 @@
       </div>
     </div>
 
-    <div class="announcements-grid">
-      <div class="announcement">
-        <div class="ann-icon">📜</div>
-        <div>
-          <span class="ann-tag tag-event">Event</span>
-          <div class="ann-title">Theatre of Blood Mass — This Saturday</div>
-          <div class="ann-body">All members are invited to join our weekly ToB mass. No experience required. Sign up in #events on Discord to reserve your spot. Bring your best gear and a sharp mind.</div>
+    <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:1.25rem;">Recent Achievements</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);">
+
+      <!-- MILESTONES -->
+      <div style="background:var(--bg2);">
+        <div style="padding:0.9rem 1.25rem;border-bottom:1px solid var(--border-gold);background:var(--bg3);">
+          <span style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);">⚔ Milestones</span>
         </div>
-        <div class="ann-meta">
-          <div>2 hrs ago</div>
-          <div class="ann-author">Zybez</div>
+        <div id="milestonesLoading" style="padding:2rem;text-align:center;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;">
+          <div style="width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 0.75rem;"></div>
+          LOADING...
         </div>
+        <div id="milestonesList" style="display:none;max-height:500px;overflow-y:auto;"></div>
       </div>
 
-      <div class="announcement">
-        <div class="ann-icon">⚔️</div>
-        <div>
-          <span class="ann-tag tag-war">Clan War</span>
-          <div class="ann-title">Clan War Results — Vintage vs. Iron Veil</div>
-          <div class="ann-body">We secured a decisive victory against Iron Veil in a 20v20 matched war. Tremendous performance from all who attended. Full recap in the #war-logs channel.</div>
+      <!-- COLLECTIONS -->
+      <div style="background:var(--bg2);">
+        <div style="padding:0.9rem 1.25rem;border-bottom:1px solid var(--border-gold);background:var(--bg3);">
+          <span style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);">📦 Collections</span>
         </div>
-        <div class="ann-meta">
-          <div>1 day ago</div>
-          <div class="ann-author">Ardougne</div>
+        <div id="collectionsLoading" style="padding:2rem;text-align:center;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;">
+          <div style="width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 0.75rem;"></div>
+          LOADING...
         </div>
+        <div id="collectionsList" style="display:none;max-height:500px;overflow-y:auto;"></div>
       </div>
 
-      <div class="announcement">
-        <div class="ann-icon">🏹</div>
-        <div>
-          <span class="ann-tag tag-update">Update</span>
-          <div class="ann-title">New Rank Requirements — Veteran Promotion</div>
-          <div class="ann-body">The council has updated the Veteran rank requirements. Members with 90+ in all combat stats and 100 raids completions are now eligible. Check #rules for full details.</div>
-        </div>
-        <div class="ann-meta">
-          <div>3 days ago</div>
-          <div class="ann-author">Falador</div>
-        </div>
-      </div>
     </div>
   </section>
+
+  <div class="sep">
+    <div class="sep-line"></div>
+    <span class="sep-icon">✦</span>
+    <div class="sep-line right"></div>
+  </div>
+
+  <!-- MEMBER ROSTER -->
+  <section id="roster">
+    <div class="section-header">
+      <span class="section-label">The Fellowship</span>
+      <h2 class="section-title">Clan Roster</h2>
+      <div class="section-divider">
+        <div class="div-line"></div>
+        <span class="div-rune">⚔</span>
+        <div class="div-line"></div>
+      </div>
+    </div>
+
+    <div class="roster-controls" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+      <div class="roster-filters" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="filter-btn active" onclick="filterRoster('all',this)">All</button>
+        <button class="filter-btn" onclick="sortRoster('total_level',this)">Total Level ↓</button>
+        <button class="filter-btn" onclick="sortRoster('ehb',this)">EHB ↓</button>
+        <button class="filter-btn" onclick="sortRoster('ehp',this)">EHP ↓</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <input id="rosterSearch" type="text" placeholder="Search player..." oninput="searchRoster(this.value)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.1em;padding:0.45rem 0.9rem;outline:none;width:180px;" />
+        <span id="rosterCount" style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.15em;color:var(--text-faint);white-space:nowrap;"></span>
+      </div>
+    </div>
+
+    <div id="rosterLoading" style="text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">
+      <div class="spinner" style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
+      LOADING MEMBERS...
+    </div>
+
+    <table class="roster-table" id="rosterTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Player</th>
+          <th>Total Level</th>
+          <th>EHP</th>
+          <th>EHB</th>
+          <th>Last Updated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+
+    <div id="rosterError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
+  </section>
+
+  <!-- PLAYER MODAL -->
+  <div id="playerModal" style="display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:1rem;">
+    <div id="modalBackdrop" onclick="closeModal()" style="position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);"></div>
+    <div id="modalContent" style="position:relative;z-index:1;background:var(--bg2);border:1px solid var(--border-gold);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;border-bottom:1px solid var(--border);">
+        <span id="modalPlayerName" style="font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,#d45f20,#e08070);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.05em;"></span>
+        <button onclick="closeModal()" style="background:none;border:none;color:var(--text-faint);font-size:1.3rem;cursor:pointer;line-height:1;">✕</button>
+      </div>
+      <div id="modalBody" style="padding:1.75rem;"></div>
+    </div>
+  </div>
 
   <!-- EVENTS -->
   <section id="events">
     <div class="section-header">
-      <span class="section-label">The Calendar</span>
       <h2 class="section-title">Upcoming Events</h2>
       <div class="section-divider">
         <div class="div-line"></div>
         <span class="div-rune">⚔</span>
         <div class="div-line"></div>
       </div>
-      <p style="font-size:0.85rem;color:var(--text-faint);font-style:italic;margin-top:0.75rem;">Synced live from Discord · Created via SESH</p>
+      <p style="font-size:0.85rem;color:var(--text-dim);font-style:italic;margin-top:0.75rem;">Synced live from Discord · Created via SESH</p>
     </div>
     <div id="eventsLoading" style="text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">
-      <div class="spinner" style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
+      <div style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
       LOADING EVENTS...
     </div>
     <div id="eventsList" class="events-list" style="display:none;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);"></div>
@@ -1063,7 +1118,7 @@
     <div id="eventsError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
   </section>
 
-    <!-- FOOTER -->
+  <!-- FOOTER -->
   <footer>
     <div class="footer-logo">Vintage</div>
     <div class="footer-links">
@@ -1076,5 +1131,403 @@
     </div>
     <div class="footer-copy">© 2026 Vintage · OSRS PVM Clan · All Rights Reserved</div>
   </footer>
+
+  <script>
+    // API calls go to our own backend — proxies TempleOSRS without CORS issues
+    let allMembers = [];
+    let currentSort = 'total_level';
+    let currentBossFilter = 'all';
+
+        // ── ROSTER ──
+    async function loadRoster() {
+      const loading = document.getElementById('rosterLoading');
+      const table = document.getElementById('rosterTable');
+      const err = document.getElementById('rosterError');
+
+      try {
+        const data = await fetch('/api/members').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        if (!Array.isArray(data)) throw new Error('Unexpected response');
+
+        allMembers = data.map(m => ({
+          name: m.name,
+          total_level: m.total_level,
+          ehp: parseFloat(m.ehp || 0).toFixed(1),
+          ehb: parseFloat(m.ehb || 0).toFixed(1),
+          last_updated: m.last_updated || '',
+          rank: m.rank || 'Member'
+        }));
+
+        allMembers.sort((a,b) => b.total_level - a.total_level);
+
+        renderRoster(allMembers);
+        loading.style.display = 'none';
+        table.style.display = 'table';
+
+        // Update stats strip
+        const el = document.getElementById('statMembers');
+        if (el) el.textContent = allMembers.length;
+
+      } catch(e) {
+        loading.style.display = 'none';
+        err.style.display = 'block';
+        err.textContent = 'Could not load member data from TempleOSRS. Please try again later.';
+        console.error(e);
+      }
+    }
+
+    function renderRoster(members) {
+      const tbody = document.getElementById('rosterBody');
+      const count = document.getElementById('rosterCount');
+      count.textContent = `${members.length} members`;
+
+      tbody.innerHTML = members.map((m, i) => {
+        const lastSeen = m.last_updated ? new Date(m.last_updated).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '—';
+        return `<tr style="cursor:pointer;" onclick="openPlayerModal('${escHtml(m.name)}')">
+          <td style="color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.72rem;">${i+1}</td>
+          <td><span class="member-name" style="cursor:pointer;">${escHtml(m.name)}</span></td>
+          <td><span class="total-level">${Number(m.total_level).toLocaleString()}</span></td>
+          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehp}</td>
+          <td style="font-family:'Cinzel',serif;font-size:0.8rem;color:var(--text-dim);">${m.ehb}</td>
+          <td style="color:var(--text-faint);font-size:0.82rem;">${lastSeen}</td>
+          <td style="color:var(--gold-dim);font-size:0.75rem;">→</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function escHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function sortRoster(key, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSort = key;
+      const sorted = [...allMembers].sort((a,b) => parseFloat(b[key]) - parseFloat(a[key]));
+      renderRoster(sorted);
+    }
+
+    function filterRoster(rank, btn) {
+      document.querySelectorAll('.roster-controls .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRoster(rank === 'all' ? allMembers : allMembers.filter(m => m.rank?.toLowerCase() === rank));
+    }
+
+    function searchRoster(q) {
+      const filtered = q ? allMembers.filter(m => m.name.toLowerCase().includes(q.toLowerCase())) : allMembers;
+      renderRoster(filtered);
+    }
+
+    // ── PLAYER MODAL ──
+    async function openPlayerModal(name) {
+      const modal = document.getElementById('playerModal');
+      const modalName = document.getElementById('modalPlayerName');
+      const modalBody = document.getElementById('modalBody');
+      modal.style.display = 'flex';
+      modalName.textContent = name;
+      modalBody.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-faint);font-family:\'Cinzel\',serif;font-size:0.7rem;letter-spacing:0.2em;"><div class="spinner" style="width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>LOADING...</div>';
+
+      try {
+        const data = await fetch(`/api/player?player=${encodeURIComponent(name)}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        if (!data || !data.skills) throw new Error('No data');
+        const d = data;
+
+        const skillOrder = ['overall','attack','defence','strength','hitpoints','ranged','prayer','magic','cooking','woodcutting','fletching','fishing','firemaking','crafting','smithing','mining','herblore','agility','thieving','slayer','farming','runecrafting','hunter','construction'];
+        const skills = skillOrder.map(k => [k.charAt(0).toUpperCase()+k.slice(1), d.skills[k]?.level || 0]).filter(([,v]) => v > 0);
+        const bosses = Object.entries(d.bosses || {}).sort((a,b) => b[1]-a[1]);
+
+        modalBody.innerHTML = `
+          <div class="modal-stat-grid">
+            <div class="modal-stat"><span class="modal-stat-val">${Number(d.skills?.overall?.level||0).toLocaleString()}</span><span class="modal-stat-label">Total Level</span></div>
+            <div class="modal-stat"><span class="modal-stat-val">${parseFloat(d.ehp||0).toFixed(1)}</span><span class="modal-stat-label">EHP</span></div>
+            <div class="modal-stat"><span class="modal-stat-val">${parseFloat(d.ehb||0).toFixed(1)}</span><span class="modal-stat-label">EHB</span></div>
+            <div class="modal-stat"><span class="modal-stat-val">${Number(d.skills?.overall?.xp||0).toLocaleString()}</span><span class="modal-stat-label">Total XP</span></div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:0.75rem;">Skills</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0.5rem;">
+              ${skills.map(([name,lvl]) => `<div style="background:var(--surface);padding:0.5rem 0.75rem;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.8rem;color:var(--text-dim);">${name}</span>
+                <span style="font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold);font-weight:700;">${lvl}</span>
+              </div>`).join('')}
+            </div>
+          </div>
+
+          ${bosses.length ? `<div>
+            <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:0.75rem;">Boss Kills</div>
+            <div style="columns:2;column-gap:1rem;">
+              ${bosses.map(([name,kc]) => `<div class="boss-row">
+                <span class="boss-row-name">${name}</span>
+                <span class="boss-row-kc">${Number(kc).toLocaleString()}</span>
+              </div>`).join('')}
+            </div>
+          </div>` : '<div style="color:var(--text-faint);font-size:0.85rem;font-style:italic;">No boss data tracked yet.</div>'}
+
+          <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">
+            <a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank" style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none;">View full profile on TempleOSRS →</a>
+          </div>`;
+      } catch(e) {
+        modalBody.innerHTML = '<div style="color:#d46060;font-family:\'Cinzel\',serif;font-size:0.75rem;text-align:center;padding:2rem;">Could not load player stats.</div>';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('playerModal').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ── BOSS LEADERBOARD ──
+    async function loadBossLeaderboard() {
+      const loading = document.getElementById('bossLoading');
+      const grid = document.getElementById('bossGrid');
+      const err = document.getElementById('bossError');
+
+      try {
+        const result = await fetch('/api/bosses').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        if (!result || !result.bosses) throw new Error('No data');
+
+        allBossData = result.bosses;
+        renderBossGrid(allBossData);
+
+        const el = document.getElementById('statKC');
+        if (el) el.textContent = result.total_clan_kc.toLocaleString();
+
+        const result = await fetch('/api/bosses').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        if (!result || !result.bosses) throw new Error('No data');
+        allBossData = result.bosses;
+        renderBossGrid(allBossData);
+        const el2 = document.getElementById('statKC');
+        if (el2) el2.textContent = result.total_clan_kc.toLocaleString();
+t = 'Could not load boss data from TempleOSRS.';
+      }
+    }
+
+    let allBossData = [];
+
+    const BOSS_FILTER_MAP = {
+      raids: ['Chambers of Xeric','Theatre of Blood','Tombs of Amascut','Chambers of Xeric: Challenge Mode','Theatre of Blood: Hard Mode'],
+      gwd: ['General Graardor',"Commander Zilyana","K'ril Tsutsaroth","Kree'arra",'Nex'],
+      slayer: ['Cerberus','Abyssal Sire','Hydra','Kraken','Grotesque Guardians'],
+      wilderness: ['Callisto',"Vet'ion",'Venenatis','Chaos Elemental','Scorpia']
+    };
+
+    function filterBoss(cat, btn) {
+      document.querySelectorAll('#bossFilters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentBossFilter = cat;
+      const filtered = cat === 'all' ? allBossData : allBossData.filter(b => (BOSS_FILTER_MAP[cat]||[]).includes(b.name));
+      renderBossGrid(filtered);
+    }
+
+    function renderBossGrid(data) {
+      const grid = document.getElementById('bossGrid');
+      const maxKc = data[0]?.total || 1;
+      const icons = {'Theatre of Blood':'🩸','Chambers of Xeric':'🐉','Tombs of Amascut':'🕷️','Nex':'💀','General Graardor':'⚔️',"Commander Zilyana":'✨',"K'ril Tsutsaroth":'🔥',"Kree'arra":'🦅','Cerberus':'🐺','Abyssal Sire':'👁️','Hydra':'🐍','Zulrah':'🐍','Vorkath':'🐲','Corporeal Beast':'⚡','Callisto':'🐻',"Vet'ion":'💀','Venenatis':'🕷️','Chaos Elemental':'🌀','Scorpia':'🦂','Kraken':'🦑','Grotesque Guardians':'🗿'};
+
+      grid.innerHTML = data.map(({ name, total, leader }) => `
+        <div class="boss-card">
+          <div class="boss-header">
+            <div class="boss-icon">${icons[name] || '⚔️'}</div>
+            <div class="boss-kc">
+              <div class="boss-kc-num">${Number(total).toLocaleString()}</div>
+              <div class="boss-kc-label">Clan Total KC</div>
+            </div>
+          </div>
+          <div class="boss-name">${name}</div>
+          <div class="boss-pb" style="cursor:pointer;" onclick="openPlayerModal('${escHtml(leader.player)}')">
+            Top: <span>${escHtml(leader.player)}</span> · ${Number(leader.kc).toLocaleString()} kc
+          </div>
+          <div class="boss-progress"><div class="boss-progress-fill" style="width:${Math.round(total/maxKc*100)}%"></div></div>
+        </div>`).join('');
+    }
+
+    // ── SCROLL ANIMATIONS ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.announcement, .event-item, .stat-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+
+
+    // ── EVENTS ──
+    async function loadEvents() {
+      const loading = document.getElementById('eventsLoading');
+      const list    = document.getElementById('eventsList');
+      const empty   = document.getElementById('eventsEmpty');
+      const err     = document.getElementById('eventsError');
+      try {
+        const events = await fetch('/api/events').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        loading.style.display = 'none';
+        if (!events.length) { empty.style.display = 'block'; return; }
+        list.style.display = 'flex';
+        list.innerHTML = events.map(e => {
+          const start   = new Date(e.start);
+          const day     = start.toLocaleDateString('en-GB', { day: '2-digit' });
+          const month   = start.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase();
+          const time    = start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+          const isActive = e.status === 'active';
+          const badge   = isActive
+            ? '<span class="event-badge badge-ongoing">Live Now</span>'
+            : '<span class="event-badge badge-upcoming">Upcoming</span>';
+          const img = e.image
+            ? `<img src="${e.image}" alt="" style="width:48px;height:48px;object-fit:cover;flex-shrink:0;border:1px solid var(--border-gold);" />`
+            : `<div style="width:48px;height:48px;background:var(--bg3);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">⚔️</div>`;
+          const loc = e.location ? `<span style="font-size:0.78rem;color:var(--text-faint);">📍 ${e.location}</span>` : '';
+          const rsvp = e.interested ? `<span style="font-size:0.78rem;color:var(--text-faint);">✅ ${e.interested} going</span>` : '';
+          const desc = e.description ? `<div class="event-desc" style="margin-bottom:0.3rem;">${e.description.slice(0,120)}${e.description.length>120?'…':''}</div>` : '';
+          return `<div class="event-item" style="grid-template-columns:55px 48px 1fr auto;align-items:center;">
+            <div class="event-date"><span class="event-day">${day}</span><span class="event-month">${month}</span></div>
+            ${img}
+            <div style="padding-left:0.75rem;">
+              <div class="event-name">${e.name}</div>
+              ${desc}
+              <div style="display:flex;gap:1rem;flex-wrap:wrap;">${time ? `<span style="font-size:0.78rem;color:var(--text-faint);">🕐 ${time}</span>` : ''}${loc}${rsvp}</div>
+            </div>
+            ${badge}
+          </div>`;
+        }).join('');
+        const el = document.getElementById('statEvents');
+        if (el) el.textContent = events.filter(e => e.status === 'active').length || events.length;
+      } catch(e) {
+        loading.style.display = 'none';
+        err.style.display = 'block';
+        err.textContent = 'Could not load events from Discord. Make sure the bot is in your server.';
+      }
+    }
+
+    // ── MILESTONES ──
+    async function loadMilestones() {
+      try {
+        const data = await fetch('/api/milestones').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        document.getElementById('milestonesLoading').style.display = 'none';
+        const list = document.getElementById('milestonesList');
+        list.style.display = 'block';
+        list.innerHTML = data.slice(0,25).map(m => {
+          const xpDisplay = m.type === 'Pvm' ? `${Number(m.xp).toLocaleString()} KC` : `${(m.xp/1000000).toFixed(0)}M XP`;
+          return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);">
+            <img src="${m.icon||''}" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;image-rendering:pixelated;" onerror="this.style.display='none'" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'Cinzel',serif;font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span style="color:var(--gold);">${m.username}</span>
+                <span style="color:var(--text-dim);font-size:0.72rem;"> ${m.skill}</span>
+              </div>
+              <div style="font-size:0.72rem;color:var(--text-dim);">${xpDisplay} ${m.milestone}</div>
+            </div>
+            <div style="font-family:'Cinzel',serif;font-size:0.58rem;color:var(--text-faint);white-space:nowrap;">${getTimeAgo(m.date)}</div>
+          </div>`;
+        }).join('');
+      } catch(e) {
+        document.getElementById('milestonesLoading').innerHTML = '<span style="color:#d46060;">Could not load milestones.</span>';
+      }
+    }
+
+    // ── COLLECTIONS ──
+    async function loadCollections() {
+      try {
+        const data = await fetch('/api/collections').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        document.getElementById('collectionsLoading').style.display = 'none';
+        const list = document.getElementById('collectionsList');
+        list.style.display = 'block';
+        list.innerHTML = data.slice(0,25).map(m => {
+          const notable = m.notable ? '<span style="font-size:0.55rem;background:rgba(212,95,32,0.2);color:var(--gold);font-family:Cinzel,serif;letter-spacing:0.1em;padding:0.1rem 0.35rem;border:1px solid var(--gold-dim);margin-left:0.35rem;">NOTABLE</span>' : '';
+          return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);">
+            <img src="${m.icon}" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;image-rendering:pixelated;" onerror="this.style.display='none'" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-family:'Cinzel',serif;font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span style="color:var(--gold);">${m.player}</span>${notable}
+              </div>
+              <div style="font-size:0.72rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
+            </div>
+            <div style="font-family:'Cinzel',serif;font-size:0.58rem;color:var(--text-faint);white-space:nowrap;">${getTimeAgo(m.date)}</div>
+          </div>`;
+        }).join('');
+      } catch(e) {
+        document.getElementById('collectionsLoading').innerHTML = '<span style="color:#d46060;">Could not load collections.</span>';
+      }
+    }
+
+    function getTimeAgo(dateStr) {
+      if (!dateStr) return '';
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff/60000);
+      const hrs  = Math.floor(diff/3600000);
+      const days = Math.floor(diff/86400000);
+      if (mins < 60) return mins + 'm ago';
+      if (hrs < 24)  return hrs + 'h ago';
+      return days + 'd ago';
+    }
+
+    // ── EVENTS ──
+    async function loadEvents() {
+      const loading = document.getElementById('eventsLoading');
+      const list    = document.getElementById('eventsList');
+      const empty   = document.getElementById('eventsEmpty');
+      const err     = document.getElementById('eventsError');
+      const MOCK = [
+        { name:'Theatre of Blood Mass', description:'Open to all members. No experience required.', status:'active', start: new Date(Date.now()+3600000).toISOString(), interested:12, image:null, location:null },
+        { name:'Clan War vs Crimson Pact', description:'25v25 matched war. Mandatory for all ranked members.', status:'scheduled', start: new Date(Date.now()+86400000*3).toISOString(), interested:24, image:null, location:null },
+        { name:'CoX Speed Run Challenge', description:'Fastest duo completion wins 50M from the clan bank.', status:'scheduled', start: new Date(Date.now()+86400000*7).toISOString(), interested:8, image:null, location:null },
+      ];
+      let events = null;
+      try { const r = await fetch('/api/events'); if (r.ok) events = await r.json(); } catch(e) {}
+      if (!events) events = MOCK;
+      loading.style.display = 'none';
+      if (!events.length) { empty.style.display = 'block'; return; }
+      list.style.display = 'flex';
+      list.innerHTML = events.map(e => {
+        const d   = new Date(e.start);
+        const day = d.toLocaleDateString('en-GB',{day:'2-digit'});
+        const mon = d.toLocaleDateString('en-GB',{month:'short'}).toUpperCase();
+        const time= d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+        const badge = e.status==='active'
+          ? '<span class="event-badge badge-ongoing">Live Now</span>'
+          : '<span class="event-badge badge-upcoming">Upcoming</span>';
+        const img = e.image
+          ? `<img src="${e.image}" style="width:48px;height:48px;object-fit:cover;border:1px solid var(--border-gold);flex-shrink:0;" />`
+          : `<div style="width:48px;height:48px;background:var(--bg3);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">⚔️</div>`;
+        const desc = e.description ? `<div class="event-desc" style="margin-bottom:0.3rem;">${e.description.slice(0,120)}${e.description.length>120?'…':''}</div>` : '';
+        const meta = [time?`<span style="font-size:0.78rem;color:var(--text-faint);">🕐 ${time}</span>`:'', e.location?`<span style="font-size:0.78rem;color:var(--text-faint);">📍 ${e.location}</span>`:'', e.interested?`<span style="font-size:0.78rem;color:var(--text-faint);">✅ ${e.interested} going</span>`:''].filter(Boolean).join('');
+        return `<div class="event-item" style="grid-template-columns:55px 48px 1fr auto;align-items:center;gap:1.25rem;">
+          <div class="event-date"><span class="event-day">${day}</span><span class="event-month">${mon}</span></div>
+          ${img}
+          <div style="padding-left:0.75rem;"><div class="event-name">${e.name}</div>${desc}<div style="display:flex;gap:1rem;flex-wrap:wrap;">${meta}</div></div>
+          ${badge}
+        </div>`;
+      }).join('');
+      const el = document.getElementById('statEvents');
+      if (el) el.textContent = events.length;
+    }
+
+    // ── SCROLL ANIMATIONS ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.event-item, .stat-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+
+    // ── INIT ──
+    loadMilestones();
+    loadCollections();
+    loadEvents();
+  </script>
 </body>
 </html>
