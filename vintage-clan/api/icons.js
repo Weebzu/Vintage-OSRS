@@ -1,7 +1,7 @@
 const fetch = require('node-fetch');
 
 const BASE = 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img';
-
+ 
 const PATHS = {
   // Boss icons
   'chambers_of_xeric':                 'metrics_small/chambers_of_xeric.png',
