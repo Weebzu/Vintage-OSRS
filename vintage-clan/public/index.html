@@ -1001,16 +1001,16 @@
       </div>
     </div>
 
-    <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:1.25rem;">Recent Achievements</div>
+    <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem;">Recent Achievements</div>
 
     <!-- TAB BAR -->
     <div style="display:flex;border-bottom:1px solid var(--border-gold);margin-bottom:0;background:var(--bg3);">
       <button id="tab-milestones-btn" onclick="switchBroadcastTab('milestones')"
-        style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--gold);padding:0.85rem 1.75rem;cursor:pointer;position:relative;border-bottom:2px solid var(--orange);">
+        style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--gold);padding:0.85rem 1.75rem;cursor:pointer;position:relative;border-bottom:2px solid #d45f20;transition:color 0.2s;">
         ⚔ Milestones
       </button>
       <button id="tab-collections-btn" onclick="switchBroadcastTab('collections')"
-        style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--text-dim);padding:0.85rem 1.75rem;cursor:pointer;position:relative;border-bottom:2px solid transparent;">
+        style="font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--text-dim);padding:0.85rem 1.75rem;cursor:pointer;position:relative;border-bottom:2px solid transparent;transition:color 0.2s;">
         📦 Collections
       </button>
     </div>
@@ -1429,19 +1429,24 @@
         list.style.display = 'block';
         if (!data.length) { list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-faint);font-size:0.85rem;">No milestones found.</div>'; return; }
         list.innerHTML = data.slice(0,30).map(m => {
-          const xpDisplay = m.type === 'Pvm'
-            ? Number(m.xp).toLocaleString() + ' KC'
-            : (m.xp >= 1000000 ? (m.xp/1000000).toFixed(0) + 'M XP' : Number(m.xp).toLocaleString() + ' XP');
+          let xpDisplay;
+          if (m.type === 'Pvm') {
+            xpDisplay = Number(m.xp).toLocaleString() + ' KC';
+          } else if (m.milestone === 'Level') {
+            xpDisplay = 'Level ' + m.xp;
+          } else {
+            xpDisplay = m.xp >= 1000000 ? (m.xp/1000000).toFixed(0) + 'M XP' : Number(m.xp).toLocaleString() + ' XP';
+          }
+          const milestoneLabel = m.milestone === 'Level' ? '' : m.milestone;
           return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);">
             ${m.icon ? `<img src="${m.icon}" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;image-rendering:pixelated;" onerror="this.style.display='none'" />` : '<div style="width:22px;flex-shrink:0;"></div>'}
             <div style="flex:1;min-width:0;">
               <div style="font-family:'Cinzel',serif;font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                <span style="color:var(--gold);">${m.username}</span>
-                <span style="color:var(--text-dim);font-size:0.72rem;"> — ${m.skill}</span>
+                <span style="color:#d45f20;font-weight:700;">${m.username}</span><span style="color:var(--text-dim);font-size:0.74rem;"> — ${m.skill}</span>
               </div>
-              <div style="font-size:0.72rem;color:var(--text-dim);">${xpDisplay} ${m.milestone}</div>
+              <div style="font-size:0.74rem;color:var(--text);">${xpDisplay}${milestoneLabel ? ' ' + milestoneLabel : ''}</div>
             </div>
-            <div style="font-family:'Cinzel',serif;font-size:0.58rem;color:var(--text-faint);white-space:nowrap;padding-left:0.5rem;">${getTimeAgo(m.date)}</div>
+            <div style="font-family:'Cinzel',serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;padding-left:0.5rem;">${getTimeAgo(m.date)}</div>
           </div>`;
         }).join('');
       } catch(e) {
@@ -1466,11 +1471,11 @@
             <img src="${m.icon}" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;image-rendering:pixelated;" onerror="this.style.display='none'" />
             <div style="flex:1;min-width:0;">
               <div style="font-family:'Cinzel',serif;font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                <span style="color:var(--gold);">${m.player}</span>${notable}
+                <span style="color:#d45f20;font-weight:700;">${m.player}</span>${notable}
               </div>
-              <div style="font-size:0.72rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
+              <div style="font-size:0.74rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
             </div>
-            <div style="font-family:'Cinzel',serif;font-size:0.58rem;color:var(--text-faint);white-space:nowrap;padding-left:0.5rem;">${getTimeAgo(m.date)}</div>
+            <div style="font-family:'Cinzel',serif;font-size:0.62rem;color:var(--text-dim);white-space:nowrap;padding-left:0.5rem;">${getTimeAgo(m.date)}</div>
           </div>`;
         }).join('');
       } catch(e) {
@@ -1552,7 +1557,7 @@
                 <span style="color:var(--gold);">${m.username}</span>
                 <span style="color:var(--text-dim);font-size:0.72rem;"> ${m.skill}</span>
               </div>
-              <div style="font-size:0.72rem;color:var(--text-dim);">${xpDisplay} ${m.milestone}</div>
+              <div style="font-size:0.74rem;color:var(--text);">${xpDisplay}${milestoneLabel ? ' ' + milestoneLabel : ''}</div>
             </div>
             <div style="font-family:'Cinzel',serif;font-size:0.58rem;color:var(--text-faint);white-space:nowrap;">${getTimeAgo(m.date)}</div>
           </div>`;
@@ -1575,9 +1580,9 @@
             <img src="${m.icon}" style="width:22px;height:22px;object-fit:contain;flex-shrink:0;image-rendering:pixelated;" onerror="this.style.display='none'" />
             <div style="flex:1;min-width:0;">
               <div style="font-family:'Cinzel',serif;font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                <span style="color:var(--gold);">${m.player}</span>${notable}
+                <span style="color:#d45f20;font-weight:700;">${m.player}</span>${notable}
               </div>
-              <div style="font-size:0.72rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
+              <div style="font-size:0.74rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
             </div>
             <div style="font-family:'Cinzel',serif;font-size:0.58rem;color:var(--text-faint);white-space:nowrap;">${getTimeAgo(m.date)}</div>
           </div>`;
