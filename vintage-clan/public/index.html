@@ -1299,7 +1299,8 @@
         if (el) el.textContent = result.total_clan_kc.toLocaleString();
         const el2 = document.getElementById('statKC');
         if (el2) el2.textContent = result.total_clan_kc.toLocaleString();
-t = 'Could not load boss data from TempleOSRS.';
+      } catch(e) {
+        console.error('Boss loader error:', e);
       }
     }
 
