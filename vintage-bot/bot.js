@@ -14,7 +14,6 @@ const CLAN_CHANNEL_ID = process.env.CLAN_CHANNEL_ID;
 const API_BASE        = process.env.VERCEL_URL || 'https://vintage-chi.vercel.app';
 const BOT_SECRET      = process.env.BOT_SECRET;
 
-// Jan 1 2024 00:00:00 UTC
 const BACKFILL_FROM = new Date('2024-01-01T00:00:00Z').getTime();
 
 function isDropMessage(content) {
@@ -54,11 +53,9 @@ async function backfill(channel) {
     const messages = await channel.messages.fetch(options);
     if (messages.size === 0) break;
 
-    // Sort oldest first so we process in chronological order
     const sorted = [...messages.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
 
     for (const msg of sorted) {
-      // Stop if we've gone past our cutoff
       if (msg.createdTimestamp < BACKFILL_FROM) {
         console.log('[backfill] Reached Jan 1 2024 cutoff, stopping.');
         done = true;
@@ -67,7 +64,10 @@ async function backfill(channel) {
 
       const content = msg.content;
       if (!content) continue;
-      if (!msg.author.bot && !msg.webhookId) continue;
+
+      // DEBUG — log everything so we can see raw message format
+      console.log('[backfill-raw]', JSON.stringify(content).slice(0, 300));
+      console.log('[backfill-author] bot:', msg.author.bot, 'webhook:', msg.webhookId);
 
       if (isDropMessage(content)) {
         await postToApi('log-drop', content, msg.id, msg.createdAt.toISOString());
@@ -77,14 +77,10 @@ async function backfill(channel) {
         totalProcessed++;
       }
 
-      // Small delay to avoid rate limiting
       await new Promise(r => setTimeout(r, 100));
     }
 
-    // Move cursor to oldest message in this batch
     lastId = sorted[0].id;
-
-    // If the oldest message in this batch is before our cutoff, we're done
     if (sorted[0].createdTimestamp < BACKFILL_FROM) done = true;
   }
 
@@ -106,9 +102,9 @@ client.on('messageCreate', async (message) => {
   const content = message.content;
   if (!content) return;
 
-  // DEBUG — remove once working
-  console.log('[raw]', JSON.stringify(content).slice(0, 200));
-  console.log('[author]', message.author.id, 'bot:', message.author.bot, 'webhook:', message.webhookId);
+  // DEBUG — log everything
+  console.log('[live-raw]', JSON.stringify(content).slice(0, 300));
+  console.log('[live-author] bot:', message.author.bot, 'webhook:', message.webhookId);
 
   if (isDropMessage(content)) {
     await postToApi('log-drop', content, message.id, message.createdAt.toISOString());
