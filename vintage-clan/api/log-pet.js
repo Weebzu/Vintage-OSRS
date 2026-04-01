@@ -5,7 +5,15 @@ const supabase = createClient(
   process.env.SUPABASE_ANON_KEY
 );
 
-function parsePetMessage(content) {
+function stripEscapes(str) {
+  // Remove Discord custom emoji prefix e.g. <:Guideprices:1147702301298016349>
+  str = str.replace(/^<:[^:]+:\d+>/, '').trim();
+  // Remove backslash escaping
+  return str.replace(/\\([:()\[\].*_~`>|])/g, '$1');
+}
+
+function parsePetMessage(raw) {
+  const content = stripEscapes(raw);
   const m = content.match(
     /(.+?) has a funny feeling like \w+ (?:would have been|(?:is|are) being) followed: (.+?) at ([\d,]+) killcount from (.+?)\./
   );
@@ -27,7 +35,7 @@ module.exports = async (req, res) => {
   if (!content) return res.status(400).json({ error: 'No content' });
 
   const pet = parsePetMessage(content);
-  if (!pet) return res.status(200).json({ skipped: true });
+  if (!pet) return res.status(200).json({ skipped: true, reason: 'no match' });
 
   const record = { ...pet };
   if (message_id) record.message_id = message_id;
