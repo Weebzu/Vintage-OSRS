@@ -107,6 +107,9 @@ client.on('messageCreate', async (message) => {
   const content = message.content;
   if (!content) return;
 
+  // DEBUG — remove once working
+  console.log('[raw]', JSON.stringify(content).slice(0, 200));
+
   if (isDropMessage(content)) {
     await postToApi('log-drop', content, message.id, message.createdAt.toISOString());
   } else if (isPetMessage(content)) {
