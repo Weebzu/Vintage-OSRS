@@ -52,25 +52,40 @@ const ITEM_SOURCE_MAP = {
   'mokhaiotl cloth': 'delve',
 };
 
-function parseDropMessage(content) {
-  let m = content.match(/💰 (.+?) received special loot from a raid: (.+?) \(([\d,]+) coins\)\./);
+function stripEscapes(str) {
+  // Remove Discord custom emoji prefix e.g. <:Guideprices:1147702301298016349>
+  str = str.replace(/^<:[^:]+:\d+>/, '').trim();
+  // Remove backslash escaping
+  return str.replace(/\\([:()\[\].*_~`>|])/g, '$1');
+}
+
+function parseDropMessage(raw) {
+  const content = stripEscapes(raw);
+
+  // Format 1: raids
+  let m = content.match(/(.+?) received special loot from a raid: (.+?) \(([\d,]+) coins\)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
     return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
-  m = content.match(/💰 (.+?) received a drop: (.+?) \(([\d,]+) coins\) from (.+?)\./);
+
+  // Format 2: drop with source
+  m = content.match(/(.+?) received a drop: (.+?) \(([\d,]+) coins\) from (.+?)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
     return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
-  m = content.match(/💰 (.+?) received a drop: (.+?) \(([\d,]+) coins\)\./);
+
+  // Format 3: drop no source
+  m = content.match(/(.+?) received a drop: (.+?) \(([\d,]+) coins\)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
     return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
+
   return null;
 }
 
@@ -84,14 +99,12 @@ module.exports = async (req, res) => {
   const drop = parseDropMessage(content);
   if (!drop || drop.source === 'unknown') return res.status(200).json({ skipped: true, reason: 'not a tracked item' });
 
-  // Add message_id and custom timestamp if provided (for backfill)
   const record = { ...drop };
   if (message_id) record.message_id = message_id;
   if (timestamp) record.timestamp = timestamp;
 
   const { error } = await supabase.from('drops').insert([record]);
 
-  // If duplicate (unique constraint on message_id), silently skip
   if (error) {
     if (error.code === '23505') return res.status(200).json({ skipped: true, reason: 'duplicate' });
     return res.status(500).json({ error: error.message });
