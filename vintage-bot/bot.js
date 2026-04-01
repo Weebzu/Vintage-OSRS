@@ -103,12 +103,12 @@ client.once('ready', async () => {
 
 client.on('messageCreate', async (message) => {
   if (message.channelId !== CLAN_CHANNEL_ID) return;
-  if (!message.author.bot && !message.webhookId) return;
   const content = message.content;
   if (!content) return;
 
   // DEBUG — remove once working
   console.log('[raw]', JSON.stringify(content).slice(0, 200));
+  console.log('[author]', message.author.id, 'bot:', message.author.bot, 'webhook:', message.webhookId);
 
   if (isDropMessage(content)) {
     await postToApi('log-drop', content, message.id, message.createdAt.toISOString());
