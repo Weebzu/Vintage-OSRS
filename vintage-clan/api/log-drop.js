@@ -6,7 +6,6 @@ const supabase = createClient(
 );
 
 const ITEM_SOURCE_MAP = {
-  // Theatre of Blood
   'scythe of vitur (uncharged)': 'tob',
   'scythe of vitur': 'tob',
   'ghrazi rapier': 'tob',
@@ -16,7 +15,6 @@ const ITEM_SOURCE_MAP = {
   'justiciar chestguard': 'tob',
   'justiciar legguards': 'tob',
   'avernic defender hilt': 'tob',
-  // Chambers of Xeric
   'twisted bow': 'cox',
   'kodai insignia': 'cox',
   'elder maul': 'cox',
@@ -29,7 +27,6 @@ const ITEM_SOURCE_MAP = {
   "dinh's bulwark": 'cox',
   'dragon hunter crossbow': 'cox',
   'twisted buckler': 'cox',
-  // Tombs of Amascut
   "tumeken's shadow (uncharged)": 'toa',
   "tumeken's shadow": 'toa',
   "elidinis' ward": 'toa',
@@ -42,7 +39,6 @@ const ITEM_SOURCE_MAP = {
   'eye of the corruptor': 'toa',
   'jewel of the sun': 'toa',
   'cursed phalanx': 'toa',
-  // Nex
   'zaryte crossbow': 'nex',
   'torva full helm (damaged)': 'nex',
   'torva platebody (damaged)': 'nex',
@@ -50,7 +46,6 @@ const ITEM_SOURCE_MAP = {
   'nihil horn': 'nex',
   'nihil vambraces': 'nex',
   'ancient hilt': 'nex',
-  // Delve
   'eye of ayak (uncharged)': 'delve',
   'eye of ayak': 'delve',
   'avernic treads': 'delve',
@@ -58,26 +53,23 @@ const ITEM_SOURCE_MAP = {
 };
 
 function parseDropMessage(content) {
-  // Raids: "💰 Player received special loot from a raid: Item (value coins)."
   let m = content.match(/💰 (.+?) received special loot from a raid: (.+?) \(([\d,]+) coins\)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g,'')), source };
+    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
-  // Nex/Delve with source: "💰 Player received a drop: Item (value coins) from Source."
   m = content.match(/💰 (.+?) received a drop: (.+?) \(([\d,]+) coins\) from (.+?)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g,'')), source };
+    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
-  // Nex/Delve no source: "💰 Player received a drop: Item (value coins)."
   m = content.match(/💰 (.+?) received a drop: (.+?) \(([\d,]+) coins\)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g,'')), source };
+    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
   return null;
 }
@@ -85,11 +77,25 @@ function parseDropMessage(content) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (req.headers['x-bot-secret'] !== process.env.BOT_SECRET) return res.status(401).json({ error: 'Unauthorized' });
-  const { content } = req.body;
+
+  const { content, message_id, timestamp } = req.body;
   if (!content) return res.status(400).json({ error: 'No content' });
+
   const drop = parseDropMessage(content);
-  if (!drop || drop.source === 'unknown') return res.status(200).json({ skipped: true });
-  const { error } = await supabase.from('drops').insert([drop]);
-  if (error) return res.status(500).json({ error: error.message });
-  return res.status(200).json({ success: true, drop });
+  if (!drop || drop.source === 'unknown') return res.status(200).json({ skipped: true, reason: 'not a tracked item' });
+
+  // Add message_id and custom timestamp if provided (for backfill)
+  const record = { ...drop };
+  if (message_id) record.message_id = message_id;
+  if (timestamp) record.timestamp = timestamp;
+
+  const { error } = await supabase.from('drops').insert([record]);
+
+  // If duplicate (unique constraint on message_id), silently skip
+  if (error) {
+    if (error.code === '23505') return res.status(200).json({ skipped: true, reason: 'duplicate' });
+    return res.status(500).json({ error: error.message });
+  }
+
+  return res.status(200).json({ success: true, drop: record });
 };
