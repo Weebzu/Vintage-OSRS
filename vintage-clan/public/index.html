@@ -107,10 +107,10 @@
     .loot-drop-count { font-family: 'Cinzel', serif; font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; }
     .loot-columns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); }
     .loot-col { background: var(--surface); display: flex; flex-direction: column; }
-    .loot-col-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; border-bottom: 2px solid var(--border-gold); background: var(--bg3); }
+    .loot-col-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1rem; border-bottom: 2px solid var(--gold); background: var(--bg2); }
     .loot-col-icon { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
-    .loot-col-title { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); line-height: 1.2; }
-    .loot-col-subtitle { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.1em; color: var(--text-faint); text-transform: uppercase; }
+    .loot-col-title { font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-light); line-height: 1.2; font-weight: 700; }
+    .loot-col-subtitle { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; }
     .loot-item-list { display: flex; flex-direction: column; flex: 1; }
     .loot-item-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1rem; border-bottom: 1px solid var(--border); transition: background 0.15s; }
     .loot-item-row:last-child { border-bottom: none; }
@@ -173,7 +173,6 @@
     <ul class="nav-links">
       <li><a href="#announcements">News</a></li>
       <li><a href="/roster.html">Roster</a></li>
-      <li><a href="#loot">Loot</a></li>
       <li><a href="#events">Events</a></li>
     </ul>
     <a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener" class="nav-discord">
@@ -311,7 +310,6 @@
       <a href="/">Home</a>
       <a href="#announcements">News</a>
       <a href="/roster.html">Roster</a>
-      <a href="#loot">Loot</a>
       <a href="#events">Events</a>
       <a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener">Discord</a>
     </div>
@@ -439,7 +437,7 @@
       var SOURCES = [
         { key:'tob', label:'Theatre of Blood', short:'ToB', icon:'/api/icons?id=theatre_of_blood' },
         { key:'cox', label:'Chambers of Xeric', short:'CoX', icon:'/api/icons?id=chambers_of_xeric' },
-        { key:'toa', label:'Tombs of Amascut', short:'ToA', icon:'/api/icons?id=tombs_of_amascut' },
+        { key:'toa', label:'Tombs of Amascut', short:'ToA', icon:'/api/icons?id=tombs_of_amascut_expert' },
         { key:'nex', label:'Nex', short:'Nex', icon:'/api/icons?id=nex' },
         { key:'delve', label:'Doom of Mokhaiotl', short:'Delve', icon:'/api/icons?id=doom_of_mokhaiotl' },
       ];
