@@ -6,8 +6,6 @@ const supabase = createClient(
 );
 
 function parsePetMessage(content) {
-  // "Player has a funny feeling like he/she/they is/are being followed: Pet at 1,234 killcount from Source."
-  // "Player has a funny feeling like he/she/they would have been followed: Pet at 1,234 killcount from Source."
   const m = content.match(
     /(.+?) has a funny feeling like \w+ (?:would have been|(?:is|are) being) followed: (.+?) at ([\d,]+) killcount from (.+?)\./
   );
@@ -24,11 +22,23 @@ function parsePetMessage(content) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (req.headers['x-bot-secret'] !== process.env.BOT_SECRET) return res.status(401).json({ error: 'Unauthorized' });
-  const { content } = req.body;
+
+  const { content, message_id, timestamp } = req.body;
   if (!content) return res.status(400).json({ error: 'No content' });
+
   const pet = parsePetMessage(content);
   if (!pet) return res.status(200).json({ skipped: true });
-  const { error } = await supabase.from('pets').insert([pet]);
-  if (error) return res.status(500).json({ error: error.message });
-  return res.status(200).json({ success: true, pet });
+
+  const record = { ...pet };
+  if (message_id) record.message_id = message_id;
+  if (timestamp) record.timestamp = timestamp;
+
+  const { error } = await supabase.from('pets').insert([record]);
+
+  if (error) {
+    if (error.code === '23505') return res.status(200).json({ skipped: true, reason: 'duplicate' });
+    return res.status(500).json({ error: error.message });
+  }
+
+  return res.status(200).json({ success: true, pet: record });
 };
