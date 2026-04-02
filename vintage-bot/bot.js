@@ -16,6 +16,7 @@ const BOT_SECRET      = process.env.BOT_SECRET;
 
 const BACKFILL_FROM = new Date('2024-01-01T00:00:00Z').getTime();
 
+// Fast pre-filters — only process messages containing these strings
 function isDropMessage(content) {
   return content.includes('received special loot from a raid') || content.includes('received a drop');
 }
@@ -43,7 +44,8 @@ async function postToApi(endpoint, content, messageId, timestamp) {
 async function backfill(channel) {
   console.log('[backfill] Starting — fetching history from Jan 1 2024...');
   let lastId = null;
-  let totalProcessed = 0;
+  let totalLogged = 0;
+  let totalBatches = 0;
   let done = false;
 
   while (!done) {
@@ -53,38 +55,46 @@ async function backfill(channel) {
     const messages = await channel.messages.fetch(options);
     if (messages.size === 0) break;
 
+    totalBatches++;
     const sorted = [...messages.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
 
+    // Collect only relevant messages from this batch
+    const relevant = [];
     for (const msg of sorted) {
       if (msg.createdTimestamp < BACKFILL_FROM) {
-        console.log('[backfill] Reached Jan 1 2024 cutoff, stopping.');
         done = true;
         break;
       }
-
       const content = msg.content;
       if (!content) continue;
-
-      // DEBUG — log everything so we can see raw message format
-      console.log('[backfill-raw]', JSON.stringify(content).slice(0, 300));
-      console.log('[backfill-author] bot:', msg.author.bot, 'webhook:', msg.webhookId);
-
-      if (isDropMessage(content)) {
-        await postToApi('log-drop', content, msg.id, msg.createdAt.toISOString());
-        totalProcessed++;
-      } else if (isPetMessage(content)) {
-        await postToApi('log-pet', content, msg.id, msg.createdAt.toISOString());
-        totalProcessed++;
+      if (isDropMessage(content) || isPetMessage(content)) {
+        relevant.push(msg);
       }
+    }
 
-      await new Promise(r => setTimeout(r, 100));
+    console.log(`[backfill] Batch ${totalBatches}: ${messages.size} messages, ${relevant.length} relevant`);
+
+    // Process relevant messages in parallel (max 5 at a time)
+    for (let i = 0; i < relevant.length; i += 5) {
+      const chunk = relevant.slice(i, i + 5);
+      await Promise.all(chunk.map(msg => {
+        const content = msg.content;
+        if (isDropMessage(content)) {
+          return postToApi('log-drop', content, msg.id, msg.createdAt.toISOString()).then(() => { totalLogged++; });
+        } else {
+          return postToApi('log-pet', content, msg.id, msg.createdAt.toISOString()).then(() => { totalLogged++; });
+        }
+      }));
     }
 
     lastId = sorted[0].id;
     if (sorted[0].createdTimestamp < BACKFILL_FROM) done = true;
+
+    // Only delay between batches, not individual messages
+    await new Promise(r => setTimeout(r, 500));
   }
 
-  console.log(`[backfill] Complete. Processed ${totalProcessed} messages.`);
+  console.log(`[backfill] Complete. Logged ${totalLogged} messages across ${totalBatches} batches.`);
 }
 
 client.once('ready', async () => {
@@ -101,10 +111,6 @@ client.on('messageCreate', async (message) => {
   if (message.channelId !== CLAN_CHANNEL_ID) return;
   const content = message.content;
   if (!content) return;
-
-  // DEBUG — log everything
-  console.log('[live-raw]', JSON.stringify(content).slice(0, 300));
-  console.log('[live-author] bot:', message.author.bot, 'webhook:', message.webhookId);
 
   if (isDropMessage(content)) {
     await postToApi('log-drop', content, message.id, message.createdAt.toISOString());
