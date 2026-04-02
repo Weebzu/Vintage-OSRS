@@ -62,7 +62,9 @@ function stripEscapes(str) {
 function parseDropMessage(raw) {
   const content = stripEscapes(raw);
 
-  // Format 1: raids
+  // ── FORMAT WITH VALUE ──
+
+  // Raids with value: "Player received special loot from a raid: Item (value coins)."
   let m = content.match(/(.+?) received special loot from a raid: (.+?) \(([\d,]+) coins\)\./);
   if (m) {
     const item = m[2].trim();
@@ -70,7 +72,7 @@ function parseDropMessage(raw) {
     return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
 
-  // Format 2: drop with source
+  // Drop with source and value: "Player received a drop: Item (value coins) from Source."
   m = content.match(/(.+?) received a drop: (.+?) \(([\d,]+) coins\) from (.+?)\./);
   if (m) {
     const item = m[2].trim();
@@ -78,12 +80,38 @@ function parseDropMessage(raw) {
     return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
   }
 
-  // Format 3: drop no source
+  // Drop no source with value: "Player received a drop: Item (value coins)."
   m = content.match(/(.+?) received a drop: (.+?) \(([\d,]+) coins\)\./);
   if (m) {
     const item = m[2].trim();
     const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
     return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
+  }
+
+  // ── FORMAT WITHOUT VALUE ──
+
+  // Raids no value: "Player received special loot from a raid: Item."
+  m = content.match(/(.+?) received special loot from a raid: (.+?)\./);
+  if (m) {
+    const item = m[2].trim();
+    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
+    return { player: m[1].trim(), item, value: 0, source };
+  }
+
+  // Drop with source no value: "Player received a drop: Item from Source."
+  m = content.match(/(.+?) received a drop: (.+?) from (.+?)\./);
+  if (m) {
+    const item = m[2].trim();
+    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
+    return { player: m[1].trim(), item, value: 0, source };
+  }
+
+  // Drop no source no value: "Player received a drop: Item."
+  m = content.match(/(.+?) received a drop: (.+?)\./);
+  if (m) {
+    const item = m[2].trim();
+    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
+    return { player: m[1].trim(), item, value: 0, source };
   }
 
   return null;
