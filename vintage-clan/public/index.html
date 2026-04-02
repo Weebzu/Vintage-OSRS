@@ -441,6 +441,7 @@
         { key:'nex', label:'Nex', short:'Nex', icon:'/api/icons?id=nex' },
         { key:'delve', label:'Doom of Mokhaiotl', short:'Delve', icon:'/api/icons?id=doom_of_mokhaiotl' },
       ];
+
       var ITEM_DISPLAY = {
         'scythe of vitur (uncharged)':'Scythe of Vitur','scythe of vitur':'Scythe of Vitur',
         'ghrazi rapier':'Ghrazi Rapier','sanguinesti staff (uncharged)':'Sanguinesti Staff','sanguinesti staff':'Sanguinesti Staff',
@@ -452,14 +453,14 @@
         "dinh's bulwark":"Dinh's Bulwark",'dragon hunter crossbow':'Dragon Hunter Crossbow','twisted buckler':'Twisted Buckler',
         "tumeken's shadow (uncharged)":"Tumeken's Shadow","tumeken's shadow":"Tumeken's Shadow",
         "elidinis' ward":"Elidinis' Ward",'masori mask':'Masori Mask','masori body':'Masori Body','masori chaps':'Masori Chaps',
-        "osmumten's fang":"Osmumten's Fang",'lightbearer':'Lightbearer','breach of the scarab':'Breach of the Scarab',
-        'eye of the corruptor':'Eye of the Corruptor','jewel of the sun':'Jewel of the Sun','cursed phalanx':'Cursed Phalanx',
+        "osmumten's fang":"Osmumten's Fang",'lightbearer':'Lightbearer','cursed phalanx':'Cursed Phalanx',
         'zaryte crossbow':'Zaryte Crossbow','torva full helm (damaged)':'Torva Full Helm',
         'torva platebody (damaged)':'Torva Platebody','torva platelegs (damaged)':'Torva Platelegs',
         'nihil horn':'Nihil Horn','nihil vambraces':'Nihil Vambraces','ancient hilt':'Ancient Hilt',
         'eye of ayak (uncharged)':'Eye of Ayak','eye of ayak':'Eye of Ayak',
         'avernic treads':'Avernic Treads','mokhaiotl cloth':'Mokhaiotl Cloth',
       };
+
       var ITEM_ICONS = {
         'scythe of vitur':'/api/icons?id=scythe_of_vitur','ghrazi rapier':'/api/icons?id=ghrazi_rapier',
         'sanguinesti staff':'/api/icons?id=sanguinesti_staff','justiciar faceguard':'/api/icons?id=justiciar_faceguard',
@@ -483,7 +484,9 @@
       var yearSelect = document.getElementById('lootYearSelect');
       var monthSelect = document.getElementById('lootMonthSelect');
       var curYear = new Date().getFullYear();
-      for (var y = curYear; y >= 2024; y--) { var o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o); }
+      for (var y = curYear; y >= 2024; y--) {
+        var o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o);
+      }
       monthSelect.value = new Date().getMonth() + 1;
 
       window.setLootFilter = function(filter, btn) {
@@ -499,7 +502,7 @@
         if (val >= 1000000000) return (val/1000000000).toFixed(2)+'B';
         if (val >= 1000000) return (val/1000000).toFixed(1)+'M';
         if (val >= 1000) return (val/1000).toFixed(0)+'K';
-        return val.toLocaleString();
+        return Number(val).toLocaleString();
       }
 
       window.loadLoot = function() {
@@ -508,17 +511,24 @@
         var url = '/api/drops?filter=' + lootFilter;
         if (lootFilter === 'year' || lootFilter === 'month') url += '&year=' + yearSelect.value;
         if (lootFilter === 'month') url += '&month=' + monthSelect.value;
+
         fetch(url).then(function(r) { return r.json(); }).then(function(drops) {
-          var totalGp = drops.reduce(function(s,d) { return s+(d.value||0); }, 0);
+          // drops is now [{item, source, count, total_value}, ...]
+          var totalGp = drops.reduce(function(s, d) { return s + (Number(d.total_value) || 0); }, 0);
+          var totalDrops = drops.reduce(function(s, d) { return s + (Number(d.count) || 0); }, 0);
           document.getElementById('lootGpTotal').textContent = formatGp(totalGp) + ' GP';
-          document.getElementById('lootDropCount').textContent = drops.length + ' unique drops tracked';
+          document.getElementById('lootDropCount').textContent = totalDrops.toLocaleString() + ' unique drops tracked';
+
+          // Group by source
           var bySource = {};
-          SOURCES.forEach(function(s) { bySource[s.key] = {}; });
+          SOURCES.forEach(function(s) { bySource[s.key] = []; });
           drops.forEach(function(d) {
-            if (!bySource[d.source]) return;
-            var k = d.item.toLowerCase();
-            bySource[d.source][k] = (bySource[d.source][k]||0) + 1;
+            if (bySource[d.source]) {
+              bySource[d.source].push(d);
+            }
           });
+          // Each source array is already sorted by count desc from the API
+
           var container = document.getElementById('lootColumns');
           container.innerHTML = '';
           SOURCES.forEach(function(src) {
@@ -526,25 +536,26 @@
             var hdr = document.createElement('div'); hdr.className = 'loot-col-header';
             hdr.innerHTML = '<img class="loot-col-icon" src="'+src.icon+'" alt="" onerror="this.style.display=\'none\'"/><div><div class="loot-col-title">'+src.short+'</div><div class="loot-col-subtitle">'+src.label+'</div></div>';
             col.appendChild(hdr);
-            var items = Object.entries(bySource[src.key]).sort(function(a,b){return b[1]-a[1];});
+            var items = bySource[src.key];
             var list = document.createElement('div'); list.className = 'loot-item-list';
             if (!items.length) {
               list.innerHTML = '<div class="loot-empty">No drops yet</div>';
             } else {
-              items.forEach(function(entry) {
-                var ik = entry[0]; var cnt = entry[1];
+              items.forEach(function(d) {
+                var ik = d.item.toLowerCase();
                 var row = document.createElement('div'); row.className = 'loot-item-row';
                 var iconKey = ik.replace(' (uncharged)','').replace(' (damaged)','');
-                var iconSrc = ITEM_ICONS[iconKey]||ITEM_ICONS[ik]||'';
-                var dn = ITEM_DISPLAY[ik]||ik;
-                row.innerHTML = (iconSrc?'<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>':"") +
-                  '<span class="loot-item-name">'+dn+'</span><span class="loot-item-count">'+cnt+'</span>';
+                var iconSrc = ITEM_ICONS[iconKey] || ITEM_ICONS[ik] || '';
+                var dn = ITEM_DISPLAY[ik] || d.item;
+                row.innerHTML = (iconSrc ? '<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>' : '') +
+                  '<span class="loot-item-name">'+dn+'</span><span class="loot-item-count">'+Number(d.count).toLocaleString()+'</span>';
                 list.appendChild(row);
               });
             }
             col.appendChild(list);
             container.appendChild(col);
           });
+
           document.getElementById('lootLoading').style.display = 'none';
           container.style.display = 'grid';
         }).catch(function() { document.getElementById('lootLoading').textContent = 'Could not load loot data.'; });
