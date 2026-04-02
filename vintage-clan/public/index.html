@@ -94,6 +94,18 @@
     .badge-ongoing { background: rgba(74,155,90,0.12); color: var(--green-light); border: 1px solid rgba(74,155,90,0.3); }
     .badge-ended { background: rgba(50,40,30,0.5); color: var(--text-faint); border: 1px solid var(--border); }
 
+    /* PLAYER LINK */
+    .player-link { color: #d45f20; font-weight: 700; cursor: pointer; text-decoration: none; background: none; border: none; font-family: inherit; font-size: inherit; padding: 0; }
+    .player-link:hover { text-decoration: underline; color: var(--gold-light); }
+
+    /* ROSTER POPUP */
+    .roster-popup { position: fixed; z-index: 3000; background: var(--bg2); border: 1px solid var(--border-gold); padding: 1rem 1.25rem; display: none; flex-direction: column; gap: 0.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.6); min-width: 200px; }
+    .roster-popup.open { display: flex; }
+    .roster-popup-name { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--gold-light); font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+    .roster-popup-btn { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(212,95,32,0.12); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.45rem 0.75rem; cursor: pointer; text-align: center; text-decoration: none; transition: all 0.2s; display: block; }
+    .roster-popup-btn:hover { background: rgba(212,95,32,0.25); border-color: var(--gold); }
+    .roster-popup-close { position: absolute; top: 0.5rem; right: 0.6rem; background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 0.9rem; line-height: 1; }
+
     /* LOOT TRACKER */
     .loot-filter-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .loot-filter-btn { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; background: var(--surface); color: var(--text-dim); border: 1px solid var(--border); padding: 0.4rem 0.9rem; cursor: pointer; transition: all 0.2s; }
@@ -149,10 +161,6 @@
     .modal-stat { background: var(--surface); padding: 0.9rem 1rem; text-align: center; }
     .modal-stat-val { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); display: block; font-weight: 700; }
     .modal-stat-label { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-faint); }
-    .boss-row { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
-    .boss-row:last-child { border-bottom: none; }
-    .boss-row-name { font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.05em; }
-    .boss-row-kc { font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold); font-weight: 700; }
 
     @media (max-width: 768px) {
       nav { padding: 0 1.25rem; }
@@ -164,6 +172,13 @@
   </style>
 </head>
 <body>
+
+  <!-- ROSTER PLAYER POPUP -->
+  <div class="roster-popup" id="rosterPopup">
+    <button class="roster-popup-close" onclick="closeRosterPopup()">✕</button>
+    <div class="roster-popup-name" id="rosterPopupName"></div>
+    <a class="roster-popup-btn" id="rosterPopupLink" href="#" target="_blank">View in Roster →</a>
+  </div>
 
   <nav>
     <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:0.6rem;">
@@ -271,18 +286,6 @@
     <div class="sep-line right"></div>
   </div>
 
-  <!-- PLAYER MODAL -->
-  <div id="playerModal" style="display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:1rem;">
-    <div id="modalBackdrop" onclick="closeModal()" style="position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);"></div>
-    <div id="modalContent" style="position:relative;z-index:1;background:var(--bg2);border:1px solid var(--border-gold);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;border-bottom:1px solid var(--border);">
-        <span id="modalPlayerName" style="font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,#d45f20,#e08070);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.05em;"></span>
-        <button onclick="closeModal()" style="background:none;border:none;color:var(--text-faint);font-size:1.3rem;cursor:pointer;line-height:1;">&#x2715;</button>
-      </div>
-      <div id="modalBody" style="padding:1.75rem;"></div>
-    </div>
-  </div>
-
   <!-- EVENTS -->
   <section id="events">
     <div class="section-header">
@@ -317,6 +320,33 @@
   </footer>
 
   <script>
+    // ── ROSTER POPUP ──
+    var rosterPopup = document.getElementById('rosterPopup');
+    var rosterPopupName = document.getElementById('rosterPopupName');
+    var rosterPopupLink = document.getElementById('rosterPopupLink');
+
+    function showRosterPopup(name, event) {
+      event.stopPropagation();
+      rosterPopupName.textContent = name;
+      rosterPopupLink.href = '/roster.html?player=' + encodeURIComponent(name);
+      // Position near click
+      var x = event.clientX, y = event.clientY;
+      var pw = 210;
+      if (x + pw > window.innerWidth) x = window.innerWidth - pw - 10;
+      rosterPopup.style.left = x + 'px';
+      rosterPopup.style.top = (y + 12) + 'px';
+      rosterPopup.classList.add('open');
+    }
+
+    function closeRosterPopup() {
+      rosterPopup.classList.remove('open');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!rosterPopup.contains(e.target)) closeRosterPopup();
+    });
+
+    // ── BROADCASTS ──
     function switchBroadcastTab(tab) {
       var isMilestones = tab === 'milestones';
       document.getElementById('panel-milestones').style.display = isMilestones ? 'block' : 'none';
@@ -326,8 +356,6 @@
       document.getElementById('tab-milestones-btn').style.borderBottom = isMilestones ? '2px solid #d45f20' : '2px solid transparent';
       document.getElementById('tab-collections-btn').style.borderBottom = isMilestones ? '2px solid transparent' : '2px solid #d45f20';
     }
-
-    function closeModal() { document.getElementById('playerModal').style.display = 'none'; }
 
     function getTimeAgo(dateStr) {
       if (!dateStr) return '';
@@ -340,6 +368,30 @@
       return days + 'd ago';
     }
 
+    // Work out what to show for the milestone value
+    function getMilestoneLabel(m) {
+      var skill = m.skill || '';
+      var skillLower = skill.toLowerCase();
+      // EHP
+      if (skillLower === 'ehp') {
+        return Number(m.xp).toLocaleString() + ' EHP';
+      }
+      // EHB
+      if (skillLower === 'ehb') {
+        return Number(m.xp).toLocaleString() + ' EHB';
+      }
+      // PVM boss KC
+      if (m.type === 'Pvm') {
+        return Number(m.xp).toLocaleString() + ' KC';
+      }
+      // Level milestone
+      if (m.milestone === 'Level') {
+        return 'Level ' + m.xp;
+      }
+      // Regular XP
+      return (m.xp >= 1000000 ? Math.floor(m.xp / 1000000) + 'M' : Number(m.xp).toLocaleString()) + ' XP';
+    }
+
     function loadMilestones() {
       fetch('/api/milestones').then(function(r) {
         if (!r.ok) throw new Error(r.status);
@@ -350,19 +402,22 @@
         list.style.display = 'block';
         for (var i = 0; i < Math.min(data.length, 30); i++) {
           var m = data[i];
-          var sub;
-          if (m.type === 'Pvm') { sub = Number(m.xp).toLocaleString() + ' KC'; }
-          else if (m.milestone === 'Level') { sub = 'Level ' + m.xp; }
-          else { sub = (m.xp >= 1000000 ? Math.floor(m.xp / 1000000) + 'M' : Number(m.xp).toLocaleString()) + ' XP'; }
+          var sub = getMilestoneLabel(m);
           var row = document.createElement('div');
           row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
           var img = document.createElement('img');
           img.src = m.icon || ''; img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
           img.onerror = function() { this.style.display = 'none'; };
           var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
-          var nameSpan = document.createElement('span'); nameSpan.style.cssText = 'color:#d45f20;font-weight:700;'; nameSpan.textContent = m.username;
-          var skillSpan = document.createElement('span'); skillSpan.style.cssText = 'color:var(--text-dim);font-size:0.74rem;'; skillSpan.textContent = ' — ' + m.skill;
-          var nameRow = document.createElement('div'); nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+          // Clickable name
+          var nameSpan = document.createElement('button');
+          nameSpan.className = 'player-link';
+          nameSpan.textContent = m.username;
+          nameSpan.onclick = (function(name) { return function(e) { showRosterPopup(name, e); }; })(m.username);
+          var skillSpan = document.createElement('span');
+          skillSpan.style.cssText = 'color:var(--text-dim);font-size:0.74rem;'; skillSpan.textContent = ' — ' + m.skill;
+          var nameRow = document.createElement('div');
+          nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
           nameRow.appendChild(nameSpan); nameRow.appendChild(skillSpan);
           var subRow = document.createElement('div'); subRow.style.cssText = 'font-size:0.74rem;color:var(--text);'; subRow.textContent = sub;
           info.appendChild(nameRow); info.appendChild(subRow);
@@ -388,7 +443,11 @@
           img.onerror = function() { this.style.display = 'none'; };
           var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
           var nameRow = document.createElement('div'); nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-          var playerSpan = document.createElement('span'); playerSpan.style.cssText = 'color:#d45f20;font-weight:700;'; playerSpan.textContent = m.player;
+          // Clickable name
+          var playerSpan = document.createElement('button');
+          playerSpan.className = 'player-link';
+          playerSpan.textContent = m.player;
+          playerSpan.onclick = (function(name) { return function(e) { showRosterPopup(name, e); }; })(m.player);
           nameRow.appendChild(playerSpan);
           if (m.notable) {
             var badge = document.createElement('span'); badge.style.cssText = 'font-size:0.55rem;background:rgba(212,95,32,0.2);color:var(--gold);font-family:Cinzel,serif;padding:0.1rem 0.35rem;border:1px solid var(--gold-dim);margin-left:0.4rem;'; badge.textContent = 'NOTABLE'; nameRow.appendChild(badge);
@@ -441,7 +500,6 @@
         { key:'nex', label:'Nex', short:'Nex', icon:'/api/icons?id=nex' },
         { key:'delve', label:'Doom of Mokhaiotl', short:'Delve', icon:'/api/icons?id=doom_of_mokhaiotl' },
       ];
-
       var ITEM_DISPLAY = {
         'scythe of vitur (uncharged)':'Scythe of Vitur','scythe of vitur':'Scythe of Vitur',
         'ghrazi rapier':'Ghrazi Rapier','sanguinesti staff (uncharged)':'Sanguinesti Staff','sanguinesti staff':'Sanguinesti Staff',
@@ -460,7 +518,6 @@
         'eye of ayak (uncharged)':'Eye of Ayak','eye of ayak':'Eye of Ayak',
         'avernic treads':'Avernic Treads','mokhaiotl cloth':'Mokhaiotl Cloth',
       };
-
       var ITEM_ICONS = {
         'scythe of vitur':'/api/icons?id=scythe_of_vitur','ghrazi rapier':'/api/icons?id=ghrazi_rapier',
         'sanguinesti staff':'/api/icons?id=sanguinesti_staff','justiciar faceguard':'/api/icons?id=justiciar_faceguard',
@@ -484,7 +541,7 @@
       var yearSelect = document.getElementById('lootYearSelect');
       var monthSelect = document.getElementById('lootMonthSelect');
       var curYear = new Date().getFullYear();
-      for (var y = curYear; y >= 2024; y--) {
+      for (var y = curYear; y >= 2020; y--) {
         var o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o);
       }
       monthSelect.value = new Date().getMonth() + 1;
@@ -511,24 +568,14 @@
         var url = '/api/drops?filter=' + lootFilter;
         if (lootFilter === 'year' || lootFilter === 'month') url += '&year=' + yearSelect.value;
         if (lootFilter === 'month') url += '&month=' + monthSelect.value;
-
         fetch(url).then(function(r) { return r.json(); }).then(function(drops) {
-          // drops is now [{item, source, count, total_value}, ...]
           var totalGp = drops.reduce(function(s, d) { return s + (Number(d.total_value) || 0); }, 0);
           var totalDrops = drops.reduce(function(s, d) { return s + (Number(d.count) || 0); }, 0);
           document.getElementById('lootGpTotal').textContent = formatGp(totalGp) + ' GP';
           document.getElementById('lootDropCount').textContent = totalDrops.toLocaleString() + ' unique drops tracked';
-
-          // Group by source
           var bySource = {};
           SOURCES.forEach(function(s) { bySource[s.key] = []; });
-          drops.forEach(function(d) {
-            if (bySource[d.source]) {
-              bySource[d.source].push(d);
-            }
-          });
-          // Each source array is already sorted by count desc from the API
-
+          drops.forEach(function(d) { if (bySource[d.source]) bySource[d.source].push(d); });
           var container = document.getElementById('lootColumns');
           container.innerHTML = '';
           SOURCES.forEach(function(src) {
@@ -555,7 +602,6 @@
             col.appendChild(list);
             container.appendChild(col);
           });
-
           document.getElementById('lootLoading').style.display = 'none';
           container.style.display = 'grid';
         }).catch(function() { document.getElementById('lootLoading').textContent = 'Could not load loot data.'; });
