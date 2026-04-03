@@ -541,7 +541,7 @@
       var yearSelect = document.getElementById('lootYearSelect');
       var monthSelect = document.getElementById('lootMonthSelect');
       var curYear = new Date().getFullYear();
-      for (var y = curYear; y >= 2020; y--) {
+      for (var y = curYear; y >= 2022; y--) {
         var o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o);
       }
       monthSelect.value = new Date().getMonth() + 1;
