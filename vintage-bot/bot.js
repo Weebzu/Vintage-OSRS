@@ -15,7 +15,7 @@ const API_BASE        = process.env.VERCEL_URL || 'https://vintage-chi.vercel.ap
 const BOT_SECRET      = process.env.BOT_SECRET;
 
 // Go back to Jan 1 2020
-const BACKFILL_FROM = new Date('2020-01-01T00:00:00Z').getTime();
+const BACKFILL_FROM = new Date('2022-01-01T00:00:00Z').getTime();
 
 function isDropMessage(content) {
   return content.includes('received special loot from a raid') || content.includes('received a drop');
