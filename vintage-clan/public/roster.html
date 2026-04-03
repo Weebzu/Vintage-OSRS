@@ -18,27 +18,19 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:'Crimson Text',Georgia,serif;font-size:17px;overflow-x:hidden}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:3px}
-
-/* NAV */
 nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:64px;background:rgba(10,8,5,0.97);border-bottom:1px solid var(--border-gold);backdrop-filter:blur(12px)}
 .nav-logo{font-family:'Libre Baskerville',serif;font-weight:700;font-size:1.3rem;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.08em;text-decoration:none;text-transform:uppercase;filter:drop-shadow(1px 2px 0 #1a3a7a);display:flex;align-items:center;gap:0.6rem}
 .nav-logo img{height:36px;width:36px;object-fit:contain}
 .nav-links{display:flex;gap:2rem;list-style:none}
 .nav-links a{font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color 0.2s}
 .nav-links a:hover,.nav-links a.active{color:var(--gold)}
-
-/* PAGE */
 .page{max-width:1200px;margin:0 auto;padding:6rem 2rem 4rem}
-
-/* TITLE */
 .page-title{font-family:'Libre Baskerville',serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:700;text-transform:uppercase;line-height:0.9;margin-bottom:0.5rem}
 .page-title .R{font-size:1.6em;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(2px 3px 0 #1a3a7a)}
 .page-title .rest{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(2px 3px 0 #1a3a7a)}
 .page-divider{display:flex;align-items:center;gap:0.75rem;margin:0.75rem 0 2rem}
 .div-line{width:60px;height:1px;background:var(--border-gold)}
 .div-rune{font-size:0.8rem;color:var(--gold-dim)}
-
-/* TABS */
 .tab-bar{display:flex;margin-bottom:2rem;border-bottom:1px solid var(--border-gold)}
 .tab-btn{font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--text-dim);padding:0.85rem 2rem;cursor:pointer;position:relative;transition:color 0.2s}
 .tab-btn::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--grad);transform:scaleX(0);transition:transform 0.2s}
@@ -46,16 +38,12 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
 .tab-btn.active::after{transform:scaleX(1)}
 .tab-panel{display:none}
 .tab-panel.active{display:block}
-
-/* CONTROLS */
 .controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
 .filter-btns{display:flex;gap:0.5rem;flex-wrap:wrap}
 .filter-btn{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;background:var(--surface);color:var(--text-dim);border:1px solid var(--border);padding:0.4rem 0.9rem;cursor:pointer;transition:all 0.2s}
 .filter-btn:hover,.filter-btn.active{background:var(--surface2);color:var(--gold);border-color:var(--gold-dim)}
 .search-box{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.1em;padding:0.45rem 0.9rem;outline:none;width:200px}
 .member-count{font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.15em;color:var(--text-dim)}
-
-/* SHARED TABLE BASE */
 .roster-table,.leaderboard-table{width:100%;border-collapse:collapse;border:1px solid var(--border)}
 .roster-table thead,.leaderboard-table thead{background:var(--bg3)}
 .roster-table th,.leaderboard-table th{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);text-align:left;border-bottom:1px solid var(--border-gold)}
@@ -72,8 +60,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
 .date-val{color:var(--text-dim);font-size:0.85rem}
 .rank-num{font-family:'Cinzel',serif;font-size:0.72rem;color:var(--text-dim);width:40px}
 .rank-num.top3{color:var(--orange);font-weight:700}
-
-/* BOSS SELECTOR */
 .boss-selector{margin-bottom:2rem}
 .boss-selector-label{font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;display:block}
 .boss-btn-grid{display:flex;flex-wrap:wrap;gap:0.4rem}
@@ -81,8 +67,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
 .boss-btn img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated}
 .boss-btn:hover{background:var(--surface2);color:var(--gold);border-color:var(--gold-dim)}
 .boss-btn.active{background:rgba(212,95,32,0.15);color:var(--gold);border-color:var(--orange)}
-
-/* PODIUM */
 .podium-section{margin-bottom:2.5rem}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin-bottom:2rem;height:220px}
 .podium-place{display:flex;flex-direction:column;align-items:center;flex:1;max-width:220px;cursor:pointer}
@@ -104,8 +88,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
 .first{order:2}.second{order:1}.third{order:3}
 .second .podium-place{padding-bottom:30px}
 .third .podium-place{padding-bottom:60px}
-
-/* MODAL */
 .modal{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:1rem}
 .modal.open{display:flex}
 .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px)}
@@ -125,12 +107,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
 .boss-icon{width:24px;height:24px;object-fit:contain;flex-shrink:0;image-rendering:pixelated}
 .boss-name-sm{font-size:0.82rem;color:var(--text);flex:1}
 .boss-kc{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--orange);font-weight:700}
-
-/* SPINNER */
 @keyframes spin{to{transform:rotate(360deg)}}
 .spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem}
 .loading-msg{text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em}
-
 @media(max-width:768px){
   nav{padding:0 1.25rem}.nav-links{display:none}
   .page{padding:5rem 1.25rem 3rem}
@@ -141,7 +120,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
 </style>
 </head>
 <body>
-
 <nav>
   <a href="index.html" class="nav-logo">
     <img src="/Logo_Export_Outline_2k.png" alt="Vintage"/>
@@ -153,14 +131,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
     <li><a href="/#events">Events</a></li>
   </ul>
 </nav>
-
 <div class="page">
   <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('roster',this)">Members</button>
     <button class="tab-btn" onclick="switchTab('bosses',this)">Boss Leaderboard</button>
   </div>
-
-  <!-- ROSTER PANEL -->
   <div class="tab-panel active" id="tab-roster">
     <div class="controls">
       <div style="display:flex;align-items:center;gap:1rem">
@@ -182,8 +157,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
       <tbody id="rosterBody"></tbody>
     </table>
   </div>
-
-  <!-- BOSS LEADERBOARD PANEL -->
   <div class="tab-panel" id="tab-bosses">
     <div class="boss-selector">
       <span class="boss-selector-label">Select a boss</span>
@@ -200,8 +173,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
     <div id="bossEmpty" style="display:none;text-align:center;padding:4rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em">SELECT A BOSS TO VIEW THE LEADERBOARD</div>
   </div>
 </div>
-
-<!-- PLAYER MODAL -->
 <div class="modal" id="playerModal">
   <div class="modal-backdrop" onclick="closeModal()"></div>
   <div class="modal-box">
@@ -212,7 +183,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:cen
     <div class="modal-body" id="modalBody"></div>
   </div>
 </div>
-
 <script>
 const BOSS_ICONS={"Abyssal Sire":"/api/icons?id=abyssal_sire","Alchemical Hydra":"/api/icons?id=alchemical_hydra","Amoxliatl":"/api/icons?id=amoxliatl","Araxxor":"/api/icons?id=araxxor","Artio":"/api/icons?id=artio","Barrows Chests":"/api/icons?id=barrows_chests","Bryophyta":"/api/icons?id=bryophyta","Brutus":"/api/icons?id=brutus","Callisto":"/api/icons?id=callisto","Calvarion":"/api/icons?id=calvarion","Cerberus":"/api/icons?id=cerberus","Chambers of Xeric":"/api/icons?id=chambers_of_xeric","Chambers of Xeric Challenge Mode":"/api/icons?id=chambers_of_xeric_challenge_mode","Chaos Elemental":"/api/icons?id=chaos_elemental","Chaos Fanatic":"/api/icons?id=chaos_fanatic","Commander Zilyana":"/api/icons?id=commander_zilyana","Corporeal Beast":"/api/icons?id=corporeal_beast","Crazy Archaeologist":"/api/icons?id=crazy_archeologist","Dagannoth Prime":"/api/icons?id=dagannoth_prime","Dagannoth Rex":"/api/icons?id=dagannoth_rex","Dagannoth Supreme":"/api/icons?id=dagannoth_supreme","Deranged Archaeologist":"/api/icons?id=deranged_archeologist","Doom of Mokhaiotl":"/api/icons?id=doom_of_mokhaiotl","Duke Sucellus":"/api/icons?id=duke_sucellus","General Graardor":"/api/icons?id=general_graardor","Giant Mole":"/api/icons?id=giant_mole","Grotesque Guardians":"/api/icons?id=grotesque_guardians","Hespori":"/api/icons?id=hespori","Kalphite Queen":"/api/icons?id=kalphite_queen","King Black Dragon":"/api/icons?id=king_black_dragon","Kraken":"/api/icons?id=kraken","KreeArra":"/api/icons?id=kreearra","Kril Tsutsaroth":"/api/icons?id=kril_tsutsaroth","Lunar Chests":"/api/icons?id=lunar_chests","Mimic":"/api/icons?id=mimic","Nex":"/api/icons?id=nex","The Nightmare":"/api/icons?id=nightmare","Phosanis Nightmare":"/api/icons?id=phosanis_nightmare","Obor":"/api/icons?id=obor","Phantom Muspah":"/api/icons?id=phantom_muspah","Sarachnis":"/api/icons?id=sarachnis","Scorpia":"/api/icons?id=scorpia","Scurrius":"/api/icons?id=scurrius","Shellbane Gryphon":"/api/icons?id=shellbane_gryphon","Skotizo":"/api/icons?id=skotizo","Sol Heredit":"/api/icons?id=sol_heredit","Spindel":"/api/icons?id=spindel","Tempoross":"/api/icons?id=tempoross","The Gauntlet":"/api/icons?id=the_gauntlet","The Corrupted Gauntlet":"/api/icons?id=the_corrupted_gauntlet","The Hueycoatl":"/api/icons?id=the_hueycoatl","The Leviathan":"/api/icons?id=the_leviathan","The Whisperer":"/api/icons?id=the_whisperer","Theatre of Blood":"/api/icons?id=theatre_of_blood","Theatre of Blood Challenge Mode":"/api/icons?id=theatre_of_blood_hard_mode","Thermonuclear Smoke Devil":"/api/icons?id=thermonuclear_smoke_devil","Tombs of Amascut":"/api/icons?id=tombs_of_amascut","Tombs of Amascut Expert":"/api/icons?id=tombs_of_amascut_expert","TzKal-Zuk":"/api/icons?id=tzkal_zuk","TzTok-Jad":"/api/icons?id=tztok_jad","Vardorvis":"/api/icons?id=vardorvis","Venenatis":"/api/icons?id=venenatis","Vetion":"/api/icons?id=vetion","Vorkath":"/api/icons?id=vorkath","Wintertodt":"/api/icons?id=wintertodt","Yama":"/api/icons?id=yama","Zalcano":"/api/icons?id=zalcano","Zulrah":"/api/icons?id=zulrah"};
 
@@ -264,6 +234,15 @@ async function loadAll(){
     document.getElementById('rosterTable').style.display='table';
     renderRoster(allMembers);
     buildBossButtons();
+
+    // Auto-open modal if ?player= param is present
+    const urlParams=new URLSearchParams(window.location.search);
+    const playerParam=urlParams.get('player');
+    if(playerParam){
+      // Find case-insensitive match
+      const match=allMembers.find(m=>m.name.toLowerCase()===playerParam.toLowerCase());
+      if(match) openModal(match.name);
+    }
   }catch(e){
     document.getElementById('rosterLoading').style.display='none';
     const err=document.getElementById('rosterError');
