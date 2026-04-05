@@ -1,0 +1,17 @@
+{
+  "description": "Edit this file to update the Hard Diary times on the website. Columns are Medium, Hard, Elite, Master. Use empty string to leave a cell blank.",
+  "columns": ["Medium", "Hard", "Elite", "Master"],
+  "rows": [
+    { "label": "ToB Duo",       "times": ["21:45", "21:15", "20:45", "20:15"] },
+    { "label": "ToB Trio",      "times": ["15:30", "15:00", "14:45", "14:30"] },
+    { "label": "ToB 4s",        "times": ["13:45", "13:20", "13:00", "12:40"] },
+    { "label": "ToB 5s",        "times": ["13:00", "12:30", "12:15", "12:00"] },
+    { "label": "CM Solo",       "times": ["28:30", "27:30", "26:30", "25:30"] },
+    { "label": "CM Trio",       "times": ["20:00", "19:30", "19:00", "18:15"] },
+    { "label": "CM 5s",         "times": ["18:30", "18:00", "17:30", "17:00"] },
+    { "label": "ToA 300 Solo",  "times": ["19:45", "19:15", "18:45", "18:15"] },
+    { "label": "Fight Caves",   "times": ["23:00", "22:30", "21:15", "20:15"] },
+    { "label": "Inferno",       "times": ["56:00", "52:00", "48:00", "44:00"] },
+    { "label": "Colosseum",     "times": ["18:00", "17:15", "16:30", "15:45"] }
+  ]
+}
