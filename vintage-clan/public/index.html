@@ -181,18 +181,18 @@
     .div-rune { font-size: 0.8rem; color: var(--gold-dim); }
 
     /* EVENTS */
-    .events-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
-    .event-item { background: var(--surface); padding: 1.25rem 1.75rem; display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 1.5rem; transition: background 0.2s; }
+    
+    
     .event-item:hover { background: var(--surface2); }
-    .event-date { text-align: center; }
-    .event-day { font-family: 'Cinzel Decorative', serif; font-size: 1.5rem; color: var(--gold); line-height: 1; display: block; }
-    .event-month { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); }
-    .event-name { font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--text); letter-spacing: 0.04em; margin-bottom: 0.25rem; }
-    .event-desc { font-size: 0.88rem; color: var(--text-dim); }
-    .event-badge { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.3rem 0.7rem; border-radius: 2px; white-space: nowrap; }
-    .badge-upcoming { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid var(--gold-dim); }
-    .badge-ongoing { background: rgba(74,155,90,0.12); color: var(--green-light); border: 1px solid rgba(74,155,90,0.3); }
-    .badge-ended { background: rgba(50,40,30,0.5); color: var(--text-faint); border: 1px solid var(--border); }
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* PLAYER LINK */
     .player-link { color: #d45f20; font-weight: 700; cursor: pointer; text-decoration: none; background: none; border: none; font-family: inherit; font-size: inherit; padding: 0; }
@@ -261,8 +261,8 @@
       nav { padding: 0 1.25rem; }
       .nav-links { display: none; }
       section { padding: 3.5rem 1.25rem; }
-      .event-item { grid-template-columns: 50px 1fr; }
-      .event-badge { display: none; }
+      
+      
       .req-panel-inner { padding: 1.5rem; }
       .gear-grid { grid-template-columns: repeat(4, 48px); }
     }
@@ -285,7 +285,7 @@
     <ul class="nav-links">
       <li><a href="#announcements">News</a></li>
       <li><a href="/roster.html">Roster</a></li>
-      <li><a href="#events">Events</a></li>
+      <li><a href="/events.html">Events</a></li>
     </ul>
 
   </nav>
@@ -483,32 +483,6 @@
     <div class="loot-columns" id="lootColumns" style="display:none;"></div>
   </section>
 
-  <div class="sep">
-    <div class="sep-line"></div>
-    <span class="sep-icon">&#10022;</span>
-    <div class="sep-line right"></div>
-  </div>
-
-  <!-- EVENTS -->
-  <section id="events">
-    <div class="section-header">
-      <span class="section-label">The Calendar</span>
-      <h2 class="section-title">Upcoming Events</h2>
-      <div class="section-divider">
-        <div class="div-line"></div>
-        <span class="div-rune">⚔</span>
-        <div class="div-line"></div>
-      </div>
-      <p style="font-size:0.85rem;color:var(--text-faint);font-style:italic;margin-top:0.75rem;">Synced live from Discord · Created via SESH</p>
-    </div>
-    <div id="eventsLoading" style="text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;">
-      <div style="width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
-      LOADING EVENTS...
-    </div>
-    <div id="eventsList" class="events-list" style="display:none;"></div>
-    <div id="eventsEmpty" style="display:none;text-align:center;padding:3rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;border:1px solid var(--border);">NO UPCOMING EVENTS SCHEDULED</div>
-    <div id="eventsError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05);"></div>
-  </section>
 
   <footer>
     <a href="#" aria-label="Back to top">
@@ -771,35 +745,6 @@
       }).catch(function() { document.getElementById('collectionsLoading').textContent = 'Could not load collections.'; });
     }
 
-    function loadEvents() {
-      fetch('/api/events').then(function(r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function(events) {
-        document.getElementById('eventsLoading').style.display = 'none';
-        if (!events.length) { document.getElementById('eventsEmpty').style.display = 'block'; return; }
-        var list = document.getElementById('eventsList');
-        list.style.display = 'flex';
-        for (var i = 0; i < events.length; i++) {
-          var e = events[i];
-          var d = new Date(e.start_time);
-          var day = d.toLocaleDateString('en-GB', {day: '2-digit'});
-          var mon = d.toLocaleDateString('en-GB', {month: 'short'}).toUpperCase();
-          var item = document.createElement('div'); item.className = 'event-item';
-          var dateDiv = document.createElement('div'); dateDiv.className = 'event-date';
-          var daySpan = document.createElement('span'); daySpan.className = 'event-day'; daySpan.textContent = day;
-          var monSpan = document.createElement('span'); monSpan.className = 'event-month'; monSpan.textContent = mon;
-          dateDiv.appendChild(daySpan); dateDiv.appendChild(monSpan);
-          var infoDiv = document.createElement('div');
-          var nameDiv = document.createElement('div'); nameDiv.className = 'event-name'; nameDiv.textContent = e.name;
-          var descDiv = document.createElement('div'); descDiv.className = 'event-desc'; descDiv.textContent = (e.description || '').slice(0, 120);
-          infoDiv.appendChild(nameDiv); infoDiv.appendChild(descDiv);
-          var badge = document.createElement('span'); badge.className = 'event-badge badge-upcoming'; badge.textContent = 'Upcoming';
-          item.appendChild(dateDiv); item.appendChild(infoDiv); item.appendChild(badge);
-          list.appendChild(item);
-        }
-      }).catch(function() { document.getElementById('eventsLoading').style.display = 'none'; document.getElementById('eventsEmpty').style.display = 'block'; });
-    }
 
     // ── LOOT TRACKER ──
     (function() {
@@ -922,7 +867,6 @@
 
     loadMilestones();
     loadCollections();
-    loadEvents();
     loadDiaryTimes();
   </script>
 </body>
