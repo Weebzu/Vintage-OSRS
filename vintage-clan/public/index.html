@@ -77,12 +77,13 @@
       display: inline-flex; align-items: center; gap: 0.75rem;
       background: none; border: 1px solid var(--border-gold);
       color: var(--gold); font-family: 'Cinzel', serif;
-      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
-      padding: 0.7rem 2rem; cursor: pointer;
-      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase;
+      padding: 0.75rem 2.25rem; cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, text-shadow 0.2s;
+      text-shadow: 0 0 12px rgba(212,95,32,0.5);
     }
-    .join-toggle-btn:hover { background: rgba(212,95,32,0.08); border-color: var(--gold); color: var(--gold-light); }
-    .join-toggle-btn.open { background: rgba(212,95,32,0.1); border-color: var(--gold); color: var(--gold-light); border-bottom-color: var(--bg); }
+    .join-toggle-btn:hover { background: rgba(212,95,32,0.06); border-color: var(--gold); color: var(--gold-light); text-shadow: 0 0 18px rgba(232,132,90,0.7); }
+    .join-toggle-btn.open { background: rgba(212,95,32,0.08); border-color: var(--gold); color: var(--gold-light); border-bottom-color: var(--bg2); text-shadow: 0 0 16px rgba(232,132,90,0.6); }
     .join-toggle-btn .jtarrow { display: inline-block; transition: transform 0.3s; font-size: 0.6rem; }
     .join-toggle-btn.open .jtarrow { transform: rotate(180deg); }
 
@@ -398,31 +399,8 @@
               In lieu of KC requirements, you may also apply with our Hard Diary times.<br/>
               You need <strong>3 diary times</strong> from at least <strong>2 different areas</strong>.<br/>
               Gear and Combat Level requirements still apply.
-              <div class="diary-table-wrap">
-                <table class="diary-table">
-                  <thead>
-                    <tr>
-                      <th></th>
-                      <th>Medium</th>
-                      <th>Hard</th>
-                      <th>Elite</th>
-                      <th>Master</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>ToB Duo</td><td>21:45</td><td>21:15</td><td>20:45</td><td>20:15</td></tr>
-                    <tr><td>ToB Trio</td><td>15:30</td><td>15:00</td><td>14:45</td><td>14:30</td></tr>
-                    <tr><td>ToB 4s</td><td>13:45</td><td>13:20</td><td>13:00</td><td>12:40</td></tr>
-                    <tr><td>ToB 5s</td><td>13:00</td><td>12:30</td><td>12:15</td><td>12:00</td></tr>
-                    <tr><td>CM Solo</td><td>28:30</td><td>27:30</td><td>26:30</td><td>25:30</td></tr>
-                    <tr><td>CM Trio</td><td>20:00</td><td>19:30</td><td>19:00</td><td>18:15</td></tr>
-                    <tr><td>CM 5s</td><td>18:30</td><td>18:00</td><td>17:30</td><td>17:00</td></tr>
-                    <tr><td>ToA 300 Solo</td><td>19:45</td><td>19:15</td><td>18:45</td><td>18:15</td></tr>
-                    <tr><td>Fight Caves</td><td>23:00</td><td>22:30</td><td>21:15</td><td>20:15</td></tr>
-                    <tr><td>Inferno</td><td>56:00</td><td>52:00</td><td>48:00</td><td>44:00</td></tr>
-                    <tr><td>Colosseum</td><td>18:00</td><td>17:15</td><td>16:30</td><td>15:45</td></tr>
-                  </tbody>
-                </table>
+              <div class="diary-table-wrap" id="diaryTableWrap">
+                <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--text-faint);padding:0.75rem 0;">Loading times...</div>
               </div>
             </div>
           </div>
@@ -633,6 +611,38 @@
         panel.classList.remove('open');
         btn.classList.remove('open');
       }
+    }
+
+    function loadDiaryTimes() {
+      fetch('/diary-times.json')
+        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(data) {
+          var wrap = document.getElementById('diaryTableWrap');
+          var table = document.createElement('table');
+          table.className = 'diary-table';
+          var thead = document.createElement('thead');
+          var hrow = document.createElement('tr');
+          var th0 = document.createElement('th'); hrow.appendChild(th0);
+          data.columns.forEach(function(col) {
+            var th = document.createElement('th'); th.textContent = col; hrow.appendChild(th);
+          });
+          thead.appendChild(hrow); table.appendChild(thead);
+          var tbody = document.createElement('tbody');
+          data.rows.forEach(function(row) {
+            var tr = document.createElement('tr');
+            var td0 = document.createElement('td'); td0.textContent = row.label; tr.appendChild(td0);
+            row.times.forEach(function(t) {
+              var td = document.createElement('td'); td.textContent = t || '—'; tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          wrap.innerHTML = '';
+          wrap.appendChild(table);
+        })
+        .catch(function() {
+          document.getElementById('diaryTableWrap').innerHTML = '<div style="font-family:'Cinzel',serif;font-size:0.65rem;color:var(--text-faint);padding:0.5rem 0;">Could not load diary times.</div>';
+        });
     }
 
     function toggleDiary() {
@@ -913,6 +923,7 @@
     loadMilestones();
     loadCollections();
     loadEvents();
+    loadDiaryTimes();
   </script>
 </body>
 </html>
