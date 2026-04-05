@@ -115,7 +115,7 @@
     .combat-val { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); line-height: 1; }
     .combat-lbl { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); }
 
-    .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; margin-bottom: 0.4rem; }
+    .gear-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 0.4rem; }
     .gear-cell { background: var(--surface); border: 1px solid var(--border); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative; transition: border-color 0.15s, background 0.15s; cursor: default; }
     .gear-cell:hover { border-color: var(--gold); background: var(--surface2); z-index: 10; }
     .gear-cell img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
@@ -265,7 +265,7 @@
       .event-item { grid-template-columns: 50px 1fr; }
       .event-badge { display: none; }
       .req-panel-inner { padding: 1.5rem; }
-      .gear-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+      .gear-grid { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
 </head>
@@ -339,7 +339,7 @@
         <div class="gear-grid" id="reqGearGrid"></div>
         <p class="gear-note">Hover any item to see its name</p>
         <div class="death-charge-note">
-          <strong>2× Death Charge Unlocked</strong> — <a href="https://oldschool.runescape.wiki/w/Rite_of_Vile_Transference" target="_blank" rel="noopener" style="color:var(--gold-dim);text-decoration:underline;text-decoration-color:var(--border-gold);font-family:'Crimson Text',Georgia,serif;font-size:0.8rem;">Rite of Vile Transference</a>.
+          <strong>2× Death Charge Unlocked</strong> — <a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference" target="_blank" rel="noopener" style="color:var(--gold-dim);text-decoration:underline;text-decoration-color:var(--border-gold);font-family:'Crimson Text',Georgia,serif;font-size:0.8rem;">Rite of Vile Transference</a>.
         </div>
 
         <div class="req-divider"></div>
@@ -540,66 +540,61 @@
 
   <script>
     // ── REQUIREMENTS TOGGLE ──
-    // null = empty spacer for visual breathing room between sets
+    // 8-column grid. null = empty spacer cell
     var GEAR_ITEMS = [
-      // Melee armour
-      {n:'Torva full helm',          u:'Torva_full_helm'},
-      {n:'Torva platebody',          u:'Torva_platebody'},
-      {n:'Torva platelegs',          u:'Torva_platelegs'},
+      {n:'Torva full helm',       u:'Torva_full_helm'},
+      {n:'Masori mask (f)',       u:'Masori_mask_%28f%29'},
+      {n:'Ancestral hat',         u:'Ancestral_hat'},
       null,
-      {n:'Oathplate chest',          u:'Oathplate_chest'},
-      {n:'Oathplate legs',           u:'Oathplate_legs'},
-      null, null,
-      // Ranged armour
-      {n:'Masori mask (f)',          u:'Masori_mask_%28f%29'},
-      {n:'Masori body (f)',          u:'Masori_body_%28f%29'},
-      {n:'Masori chaps (f)',         u:'Masori_chaps_%28f%29'},
+      {n:'Oathplate chest',       u:'Oathplate_chest'},
       null,
-      {n:'Void ranger helm',         u:'Void_ranger_helm'},
-      {n:'Elite void top',           u:'Elite_void_top'},
-      {n:'Elite void robe',          u:'Elite_void_robe'},
+      {n:'Void ranger helm',      u:'Void_ranger_helm'},
       null,
-      // Mage armour
-      {n:'Ancestral hat',            u:'Ancestral_hat'},
-      {n:'Ancestral robe top',       u:'Ancestral_robe_top'},
-      {n:'Ancestral robe bottom',    u:'Ancestral_robe_bottom'},
-      null, null, null, null, null,
-      // Gloves & boots
-      {n:'Ferocious gloves',         u:'Ferocious_gloves'},
-      {n:'Void knight gloves',       u:'Void_knight_gloves'},
-      {n:'Zaryte vambraces',         u:'Zaryte_vambraces'},
-      {n:'Confliction gauntlets',    u:'Confliction_gauntlets'},
+      {n:'Torva platebody',       u:'Torva_platebody'},
+      {n:'Masori body (f)',       u:'Masori_body_%28f%29'},
+      {n:'Ancestral robe top',    u:'Ancestral_robe_top'},
       null,
-      {n:'Avernic treads (max)',     u:'Avernic_treads_%28max%29'},
+      {n:'Oathplate legs',        u:'Oathplate_legs'},
+      null,
+      {n:'Elite void top',        u:'Elite_void_top'},
+      null,
+      {n:'Torva platelegs',       u:'Torva_platelegs'},
+      {n:'Masori chaps (f)',      u:'Masori_chaps_%28f%29'},
+      {n:'Ancestral robe bottom', u:'Ancestral_robe_bottom'},
       null, null, null,
-      // Capes & neck
-      {n:'Infernal cape',            u:'Infernal_cape'},
-      {n:"Dizana's quiver",          u:'Dizana%27s_quiver'},
-      {n:'Imbued saradomin cape',    u:'Imbued_saradomin_cape'},
+      {n:'Elite void robe',       u:'Elite_void_robe'},
       null,
-      {n:'Amulet of rancour',        u:'Amulet_of_rancour'},
-      {n:'Necklace of anguish',      u:'Necklace_of_anguish'},
-      {n:'Occult necklace',          u:'Occult_necklace'},
+      {n:'Ferocious gloves',      u:'Ferocious_gloves'},
+      {n:'Zaryte vambraces',      u:'Zaryte_vambraces'},
+      {n:'Confliction gauntlets', u:'Confliction_gauntlets'},
+      {n:'Void knight gloves',    u:'Void_knight_gloves'},
       null,
-      // Rings
-      {n:'Lightbearer',              u:'Lightbearer'},
-      {n:'Ultor ring',               u:'Ultor_ring'},
-      null, null, null, null,
-      // Weapons
-      {n:'Scythe of vitur',          u:'Scythe_of_vitur_%28uncharged%29'},
-      {n:'Twisted bow',              u:'Twisted_bow'},
-      {n:"Tumeken's shadow",         u:'Tumeken%27s_shadow_%28uncharged%29'},
-      {n:'Eye of ayak',              u:'Eye_of_ayak_%28uncharged%29'},
+      {n:'Scythe of vitur',       u:'Scythe_of_vitur_%28uncharged%29'},
+      {n:'Twisted bow',           u:'Twisted_bow'},
+      {n:"Tumeken's shadow",      u:'Tumeken%27s_shadow_%28uncharged%29'},
+      {n:'Infernal cape',         u:'Infernal_cape'},
+      {n:"Dizana's quiver",       u:'Dizana%27s_quiver'},
+      {n:'Imbued saradomin cape', u:'Imbued_saradomin_cape'},
       null,
-      {n:'Elder maul',               u:'Elder_maul'},
-      {n:'Dragon claws',             u:'Dragon_claws'},
-      {n:'Zaryte crossbow',          u:'Zaryte_crossbow'},
-      {n:'Voidwaker',                u:'Voidwaker'},
+      {n:'Amulet of rancour',     u:'Amulet_of_rancour'},
+      {n:'Necklace of anguish',   u:'Necklace_of_anguish'},
+      {n:'Occult necklace',       u:'Occult_necklace'},
       null,
-      {n:"Osmumten's fang",          u:'Osmumten%27s_fang'},
-      {n:'Tonalztics of ralos',      u:'Tonalztics_of_ralos'},
-      {n:'Avernic defender',         u:'Avernic_defender'},
-      {n:'Bandos godsword',          u:'Bandos_godsword'},
+      {n:'Eye of ayak',           u:'Eye_of_ayak_%28uncharged%29'},
+      {n:'Elder maul',            u:'Elder_maul'},
+      {n:'Dragon claws',          u:'Dragon_claws'},
+      {n:'Zaryte crossbow',       u:'Zaryte_crossbow'},
+      {n:'Voidwaker',             u:'Voidwaker'},
+      {n:"Osmumten's fang",       u:'Osmumten%27s_fang'},
+      {n:'Tonalztics of ralos',   u:'Tonalztics_of_ralos'},
+      {n:'Avernic defender',      u:'Avernic_defender'},
+      {n:'Avernic treads (max)',  u:'Avernic_treads_%28max%29'},
+      null,
+      {n:'Lightbearer',           u:'Lightbearer'},
+      {n:'Ultor ring',            u:'Ultor_ring'},
+      null,
+      {n:'Bandos godsword',       u:'Bandos_godsword'},
+      null, null,
     ];
 
     // Build gear grid once
@@ -611,8 +606,7 @@
       GEAR_ITEMS.forEach(function(item) {
         var cell = document.createElement('div');
         if (!item) {
-          // empty spacer
-          cell.className = 'gear-cell gear-spacer';
+              cell.className = 'gear-cell gear-spacer';
           grid.appendChild(cell);
           return;
         }
@@ -638,8 +632,7 @@
         buildGearGrid();
         panel.classList.add('open');
         btn.classList.add('open');
-        // Scroll to the panel after transition starts
-        setTimeout(function() {
+          setTimeout(function() {
           panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 50);
       } else {
