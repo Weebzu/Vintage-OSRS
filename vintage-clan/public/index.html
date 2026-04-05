@@ -71,6 +71,101 @@
     .hero-scroll span { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.3em; color: var(--text-faint); text-transform: uppercase; }
     .scroll-line { width: 1px; height: 40px; background: linear-gradient(180deg, var(--gold-dim), transparent); animation: scrollPulse 2s ease-in-out infinite; }
 
+    /* JOIN VINTAGE TOGGLE BUTTON */
+    .join-toggle-wrap { position: relative; z-index: 2; margin-top: 2rem; opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards; }
+    .join-toggle-btn {
+      display: inline-flex; align-items: center; gap: 0.75rem;
+      background: none; border: 1px solid var(--border-gold);
+      color: var(--gold); font-family: 'Cinzel', serif;
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      padding: 0.7rem 2rem; cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .join-toggle-btn:hover { background: rgba(212,95,32,0.08); border-color: var(--gold); color: var(--gold-light); }
+    .join-toggle-btn.open { background: rgba(212,95,32,0.1); border-color: var(--gold); color: var(--gold-light); border-bottom-color: var(--bg); }
+    .join-toggle-btn .jtarrow { display: inline-block; transition: transform 0.3s; font-size: 0.6rem; }
+    .join-toggle-btn.open .jtarrow { transform: rotate(180deg); }
+
+    /* REQUIREMENTS PANEL */
+    .req-panel-outer {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease;
+      opacity: 0;
+      width: 100%;
+      position: relative; z-index: 2;
+    }
+    .req-panel-outer.open { max-height: 2000px; opacity: 1; }
+    .req-panel-inner {
+      background: var(--bg2);
+      border: 1px solid var(--border-gold);
+      border-top: none;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem;
+    }
+
+    /* REQ INTERNALS */
+    .req-block-title { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+    .req-block-title::after { content: ''; flex: 1; height: 1px; background: var(--border-gold); }
+    .req-divider { height: 1px; background: var(--border); margin: 1.75rem 0; }
+
+    .combat-box { display: inline-flex; align-items: center; gap: 1rem; background: var(--surface); border: 1px solid var(--border-gold); padding: 0.85rem 1.4rem; margin-bottom: 1.75rem; }
+    .combat-swords { font-size: 1rem; color: var(--gold-dim); }
+    .combat-val { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); line-height: 1; }
+    .combat-lbl { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); }
+
+    .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; margin-bottom: 0.4rem; }
+    .gear-cell { background: var(--surface); border: 1px solid var(--border); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative; transition: border-color 0.15s, background 0.15s; cursor: default; }
+    .gear-cell:hover { border-color: var(--gold); background: var(--surface2); z-index: 10; }
+    .gear-cell img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+    .gear-tooltip { display: none; position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); background: var(--bg3); border: 1px solid var(--border-gold); color: var(--text); font-size: 10px; white-space: nowrap; padding: 4px 8px; font-family: 'Crimson Text', Georgia, serif; pointer-events: none; z-index: 100; }
+    .gear-cell:hover .gear-tooltip { display: block; }
+    .gear-note { font-size: 0.65rem; color: var(--text-faint); font-style: italic; margin-bottom: 0.5rem; }
+    .death-charge-note { background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--gold-dim); padding: 0.65rem 1rem; font-size: 0.8rem; color: var(--text-dim); font-family: 'Crimson Text', Georgia, serif; margin-bottom: 1.75rem; }
+    .death-charge-note strong { color: var(--gold); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.05em; }
+
+    .kc-wrap { background: var(--bg3); border: 1px solid var(--border-gold); padding: 1.25rem; margin-bottom: 1rem; }
+    .kc-sub { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.85rem; display: block; }
+    .kc-items { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .kc-item { display: flex; align-items: center; gap: 0.5rem; background: var(--bg2); border: 1px solid var(--border); padding: 0.5rem 0.85rem; }
+    .kc-item img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
+    .kc-val { font-family: 'Cinzel', serif; font-size: 0.88rem; color: var(--gold); font-weight: 700; }
+    .kc-val.highlight { color: var(--gold-light); }
+    .kc-name { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.05em; }
+    .tob-times { border-top: 1px solid var(--border); padding-top: 0.85rem; }
+    .tob-times-lbl { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.5rem; display: block; }
+    .tob-times-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .tob-time { font-size: 0.8rem; color: var(--text-dim); font-family: 'Crimson Text', Georgia, serif; }
+    .tob-time strong { color: var(--gold); font-family: 'Cinzel', serif; font-size: 0.75rem; }
+
+    .or-divider { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; }
+    .or-line { flex: 1; height: 1px; background: var(--border); }
+    .or-text { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.3em; color: var(--text-faint); text-transform: uppercase; }
+
+    .diary-wrap { background: var(--bg3); border: 1px solid var(--border-gold); border-left: 2px solid var(--gold); }
+    .diary-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; cursor: pointer; transition: background 0.15s; }
+    .diary-head:hover { background: rgba(212,95,32,0.05); }
+    .diary-title { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
+    .diary-arrow { font-size: 0.6rem; color: var(--gold-dim); transition: transform 0.3s; }
+    .diary-arrow.open { transform: rotate(180deg); }
+    .diary-body { overflow: hidden; max-height: 0; transition: max-height 0.35s ease, opacity 0.25s; opacity: 0; }
+    .diary-body.open { max-height: 800px; opacity: 1; }
+    .diary-desc { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; font-size: 0.85rem; color: var(--text-dim); font-family: 'Crimson Text', Georgia, serif; line-height: 1.7; }
+    .diary-desc strong { color: var(--text); }
+    .diary-table-wrap { margin-top: 1rem; overflow-x: auto; }
+    .diary-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border-gold); font-family: 'Cinzel', serif; }
+    .diary-table th { background: var(--bg3); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border-gold); text-align: center; font-weight: 600; }
+    .diary-table th:first-child { text-align: left; }
+    .diary-table td { padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border); font-size: 0.72rem; text-align: center; color: var(--text-dim); background: var(--surface); }
+    .diary-table td:first-child { text-align: left; color: var(--text); font-size: 0.7rem; letter-spacing: 0.05em; background: var(--bg3); border-right: 1px solid var(--border-gold); }
+    .diary-table tbody tr:last-child td { border-bottom: none; }
+    .diary-table tbody tr:hover td { background: var(--surface2); }
+    .diary-table tbody tr:hover td:first-child { background: var(--surface); }
+
+    .discord-apply-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: var(--discord); color: #fff; font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; border: none; padding: 0.85rem 2rem; cursor: pointer; width: 100%; margin-top: 1.75rem; text-decoration: none; transition: opacity 0.2s; }
+    .discord-apply-btn:hover { opacity: 0.88; }
+
     /* SECTIONS */
     section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
     .section-header { text-align: center; margin-bottom: 3.5rem; }
@@ -168,6 +263,8 @@
       section { padding: 3.5rem 1.25rem; }
       .event-item { grid-template-columns: 50px 1fr; }
       .event-badge { display: none; }
+      .req-panel-inner { padding: 1.5rem; }
+      .gear-grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
     }
   </style>
 </head>
@@ -205,11 +302,132 @@
       <div class="ornament-line right"></div>
     </div>
     <h1 class="hero-title">Vintage</h1>
+
+    <!-- JOIN VINTAGE TOGGLE -->
+    <div class="join-toggle-wrap">
+      <button class="join-toggle-btn" id="joinToggleBtn" onclick="toggleRequirements()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.7"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.082.114 18.1.128 18.11a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Join Vintage
+        <span class="jtarrow">▼</span>
+      </button>
+    </div>
+
     <div class="hero-scroll">
       <div class="scroll-line"></div>
       <span>Scroll</span>
     </div>
   </section>
+
+  <!-- REQUIREMENTS PANEL — sits just below hero, outside section max-width -->
+  <div style="padding: 0 2rem; background: var(--bg);">
+    <div class="req-panel-outer" id="reqPanelOuter">
+      <div class="req-panel-inner">
+
+        <!-- COMBAT -->
+        <div class="req-block-title">Combat Level</div>
+        <div class="combat-box">
+          <span class="combat-swords">⚔</span>
+          <div>
+            <div class="combat-val">126</div>
+            <div class="combat-lbl">Minimum Combat Level</div>
+          </div>
+        </div>
+
+        <!-- GEAR -->
+        <div class="req-block-title">Gear Requirements</div>
+        <div class="gear-grid" id="reqGearGrid"></div>
+        <p class="gear-note">Hover any item to see its name</p>
+        <div class="death-charge-note">
+          <strong>2× Death Charge Unlocked</strong> — <a href="https://oldschool.runescape.wiki/w/Rite_of_Vile_Transference" target="_blank" rel="noopener" style="color:var(--gold-dim);text-decoration:underline;text-decoration-color:var(--border-gold);font-family:'Crimson Text',Georgia,serif;font-size:0.8rem;">Rite of Vile Transference</a> from Yama.
+        </div>
+
+        <div class="req-divider"></div>
+
+        <!-- KC -->
+        <div class="req-block-title">Experience Requirements</div>
+        <div class="kc-wrap">
+          <span class="kc-sub">Kill Count</span>
+          <div class="kc-items">
+            <div class="kc-item">
+              <img src="https://oldschool.runescape.wiki/images/Theatre_of_Blood_logo.png" onerror="this.style.display='none'" />
+              <span class="kc-val">50+</span><span class="kc-name">Theatre of Blood</span>
+            </div>
+            <div class="kc-item">
+              <img src="https://oldschool.runescape.wiki/images/Chambers_of_Xeric_logo.png" onerror="this.style.display='none'" />
+              <span class="kc-val">50+</span><span class="kc-name">Chambers of Xeric</span>
+            </div>
+            <div class="kc-item">
+              <img src="https://oldschool.runescape.wiki/images/Tombs_of_Amascut_logo.png" onerror="this.style.display='none'" />
+              <span class="kc-val">50+</span><span class="kc-name">Tombs of Amascut</span>
+            </div>
+            <div class="kc-item" style="border-color:var(--border-gold);">
+              <span class="kc-val highlight">200+</span><span class="kc-name">in your raid of choice</span>
+            </div>
+          </div>
+          <div class="tob-times">
+            <span class="tob-times-lbl">ToB Trial Application Times</span>
+            <div class="tob-times-row">
+              <div class="tob-time">4 scale — <strong>sub 14:45</strong></div>
+              <div class="tob-time">3 scale — <strong>sub 16:00</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="or-divider">
+          <div class="or-line"></div>
+          <span class="or-text">or</span>
+          <div class="or-line"></div>
+        </div>
+
+        <!-- HARD DIARY -->
+        <div class="diary-wrap">
+          <div class="diary-head" onclick="toggleDiary()">
+            <span class="diary-title">Apply with Hard Diary Times</span>
+            <span class="diary-arrow" id="diaryArrow">▼</span>
+          </div>
+          <div class="diary-body" id="diaryBody">
+            <div class="diary-desc">
+              In lieu of KC requirements, you may also apply with our Hard Diary times.<br/>
+              You need <strong>3 diary times</strong> from at least <strong>2 different areas</strong>.<br/>
+              Gear and Combat Level requirements still apply.
+              <div class="diary-table-wrap">
+                <table class="diary-table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Medium</th>
+                      <th>Hard</th>
+                      <th>Elite</th>
+                      <th>Master</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>ToB Duo</td><td>21:45</td><td>21:15</td><td>20:45</td><td>20:15</td></tr>
+                    <tr><td>ToB Trio</td><td>15:30</td><td>15:00</td><td>14:45</td><td>14:30</td></tr>
+                    <tr><td>ToB 4s</td><td>13:45</td><td>13:20</td><td>13:00</td><td>12:40</td></tr>
+                    <tr><td>ToB 5s</td><td>13:00</td><td>12:30</td><td>12:15</td><td>12:00</td></tr>
+                    <tr><td>CM Solo</td><td>28:30</td><td>27:30</td><td>26:30</td><td>25:30</td></tr>
+                    <tr><td>CM Trio</td><td>20:00</td><td>19:30</td><td>19:00</td><td>18:15</td></tr>
+                    <tr><td>CM 5s</td><td>18:30</td><td>18:00</td><td>17:30</td><td>17:00</td></tr>
+                    <tr><td>ToA 300 Solo</td><td>19:45</td><td>19:15</td><td>18:45</td><td>18:15</td></tr>
+                    <tr><td>Fight Caves</td><td>23:00</td><td>22:30</td><td>21:15</td><td>20:15</td></tr>
+                    <tr><td>Inferno</td><td>56:00</td><td>52:00</td><td>48:00</td><td>44:00</td></tr>
+                    <tr><td>Colosseum</td><td>18:00</td><td>17:15</td><td>16:30</td><td>15:45</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a class="discord-apply-btn" href="https://discord.gg/vintageosrs" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.082.114 18.1.128 18.11a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          Apply on Discord
+        </a>
+
+      </div>
+    </div>
+  </div>
 
   <!-- ANNOUNCEMENTS -->
   <section id="announcements">
@@ -320,6 +538,94 @@
   </footer>
 
   <script>
+    // ── REQUIREMENTS TOGGLE ──
+    var GEAR_ITEMS = [
+      {n:'Torva full helm',          u:'Torva_full_helm'},
+      {n:'Torva platebody',          u:'Torva_platebody'},
+      {n:'Torva platelegs',          u:'Torva_platelegs'},
+      {n:'Masori mask (f)',          u:'Masori_mask_%28f%29'},
+      {n:'Masori body (f)',          u:'Masori_body_%28f%29'},
+      {n:'Masori chaps (f)',         u:'Masori_chaps_%28f%29'},
+      {n:'Ancestral hat',            u:'Ancestral_hat'},
+      {n:'Ancestral robe top',       u:'Ancestral_robe_top'},
+      {n:'Ancestral robe bottom',    u:'Ancestral_robe_bottom'},
+      {n:'Elite void top',           u:'Elite_void_top'},
+      {n:'Elite void robe',          u:'Elite_void_robe'},
+      {n:'Void knight gloves',       u:'Void_knight_gloves'},
+      {n:'Void ranger helm',         u:'Void_ranger_helm'},
+      {n:'Oathplate chest',          u:'Oathplate_chest'},
+      {n:'Oathplate legs',           u:'Oathplate_legs'},
+      {n:'Ferocious gloves',         u:'Ferocious_gloves'},
+      {n:'Zaryte vambraces',         u:'Zaryte_vambraces'},
+      {n:'Confliction gauntlets',    u:'Confliction_gauntlets'},
+      {n:'Scythe of vitur',          u:'Scythe_of_vitur_%28uncharged%29'},
+      {n:'Twisted bow',              u:'Twisted_bow'},
+      {n:"Tumeken's shadow",         u:'Tumeken%27s_shadow_%28uncharged%29'},
+      {n:'Eye of ayak',              u:'Eye_of_ayak_%28uncharged%29'},
+      {n:'Amulet of rancour',        u:'Amulet_of_rancour'},
+      {n:'Necklace of anguish',      u:'Necklace_of_anguish'},
+      {n:'Occult necklace',          u:'Occult_necklace'},
+      {n:'Infernal cape',            u:'Infernal_cape'},
+      {n:"Dizana's quiver",          u:'Dizana%27s_quiver'},
+      {n:'Imbued saradomin cape',    u:'Imbued_saradomin_cape'},
+      {n:'Lightbearer',              u:'Lightbearer'},
+      {n:'Ultor ring',               u:'Ultor_ring'},
+      {n:'Elder maul',               u:'Elder_maul'},
+      {n:'Tonalztics of ralos',      u:'Tonalztics_of_ralos'},
+      {n:'Avernic treads (max)',      u:'Avernic_treads_%28max%29'},
+      {n:'Dragon claws',             u:'Dragon_claws'},
+      {n:'Zaryte crossbow',          u:'Zaryte_crossbow'},
+      {n:'Voidwaker',                u:'Voidwaker'},
+      {n:"Osmumten's fang",          u:'Osmumten%27s_fang'},
+      {n:'Avernic defender',         u:'Avernic_defender'},
+      {n:'Bandos godsword',          u:'Bandos_godsword'},
+    ];
+
+    // Build gear grid once
+    var gearBuilt = false;
+    function buildGearGrid() {
+      if (gearBuilt) return;
+      gearBuilt = true;
+      var grid = document.getElementById('reqGearGrid');
+      GEAR_ITEMS.forEach(function(item) {
+        var cell = document.createElement('div');
+        cell.className = 'gear-cell';
+        var img = document.createElement('img');
+        img.src = 'https://oldschool.runescape.wiki/images/' + item.u + '.png';
+        img.alt = item.n;
+        img.onerror = function() { this.style.opacity = '0.15'; };
+        var tt = document.createElement('div');
+        tt.className = 'gear-tooltip';
+        tt.textContent = item.n;
+        cell.appendChild(img);
+        cell.appendChild(tt);
+        grid.appendChild(cell);
+      });
+    }
+
+    function toggleRequirements() {
+      var panel = document.getElementById('reqPanelOuter');
+      var btn = document.getElementById('joinToggleBtn');
+      var isOpen = panel.classList.contains('open');
+      if (!isOpen) {
+        buildGearGrid();
+        panel.classList.add('open');
+        btn.classList.add('open');
+        // Scroll to the panel after transition starts
+        setTimeout(function() {
+          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      } else {
+        panel.classList.remove('open');
+        btn.classList.remove('open');
+      }
+    }
+
+    function toggleDiary() {
+      document.getElementById('diaryBody').classList.toggle('open');
+      document.getElementById('diaryArrow').classList.toggle('open');
+    }
+
     // ── ROSTER POPUP ──
     var rosterPopup = document.getElementById('rosterPopup');
     var rosterPopupName = document.getElementById('rosterPopupName');
@@ -329,7 +635,6 @@
       event.stopPropagation();
       rosterPopupName.textContent = name;
       rosterPopupLink.href = '/roster.html?player=' + encodeURIComponent(name);
-      // Position near click
       var x = event.clientX, y = event.clientY;
       var pw = 210;
       if (x + pw > window.innerWidth) x = window.innerWidth - pw - 10;
@@ -338,10 +643,7 @@
       rosterPopup.classList.add('open');
     }
 
-    function closeRosterPopup() {
-      rosterPopup.classList.remove('open');
-    }
-
+    function closeRosterPopup() { rosterPopup.classList.remove('open'); }
     document.addEventListener('click', function(e) {
       if (!rosterPopup.contains(e.target)) closeRosterPopup();
     });
@@ -368,27 +670,12 @@
       return days + 'd ago';
     }
 
-    // Work out what to show for the milestone value
     function getMilestoneLabel(m) {
-      var skill = m.skill || '';
-      var skillLower = skill.toLowerCase();
-      // EHP
-      if (skillLower === 'ehp') {
-        return Number(m.xp).toLocaleString() + ' EHP';
-      }
-      // EHB
-      if (skillLower === 'ehb') {
-        return Number(m.xp).toLocaleString() + ' EHB';
-      }
-      // PVM boss KC
-      if (m.type === 'Pvm') {
-        return Number(m.xp).toLocaleString() + ' KC';
-      }
-      // Level milestone
-      if (m.milestone === 'Level') {
-        return 'Level ' + m.xp;
-      }
-      // Regular XP
+      var skillLower = (m.skill || '').toLowerCase();
+      if (skillLower === 'ehp') return Number(m.xp).toLocaleString() + ' EHP';
+      if (skillLower === 'ehb') return Number(m.xp).toLocaleString() + ' EHB';
+      if (m.type === 'Pvm') return Number(m.xp).toLocaleString() + ' KC';
+      if (m.milestone === 'Level') return 'Level ' + m.xp;
       return (m.xp >= 1000000 ? Math.floor(m.xp / 1000000) + 'M' : Number(m.xp).toLocaleString()) + ' XP';
     }
 
@@ -409,13 +696,13 @@
           img.src = m.icon || ''; img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
           img.onerror = function() { this.style.display = 'none'; };
           var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
-          // Clickable name
           var nameSpan = document.createElement('button');
           nameSpan.className = 'player-link';
           nameSpan.textContent = m.username;
           nameSpan.onclick = (function(name) { return function(e) { showRosterPopup(name, e); }; })(m.username);
           var skillSpan = document.createElement('span');
-          skillSpan.style.cssText = 'color:var(--text-dim);font-size:0.74rem;'; skillSpan.textContent = ' — ' + m.skill;
+          skillSpan.style.cssText = 'color:var(--text-dim);font-size:0.74rem;';
+          skillSpan.textContent = ' — ' + m.skill;
           var nameRow = document.createElement('div');
           nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
           nameRow.appendChild(nameSpan); nameRow.appendChild(skillSpan);
@@ -443,7 +730,6 @@
           img.onerror = function() { this.style.display = 'none'; };
           var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
           var nameRow = document.createElement('div'); nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-          // Clickable name
           var playerSpan = document.createElement('button');
           playerSpan.className = 'player-link';
           playerSpan.textContent = m.player;
@@ -491,7 +777,7 @@
       }).catch(function() { document.getElementById('eventsLoading').style.display = 'none'; document.getElementById('eventsEmpty').style.display = 'block'; });
     }
 
-    // LOOT TRACKER
+    // ── LOOT TRACKER ──
     (function() {
       var SOURCES = [
         { key:'tob', label:'Theatre of Blood', short:'ToB', icon:'/api/icons?id=theatre_of_blood' },
