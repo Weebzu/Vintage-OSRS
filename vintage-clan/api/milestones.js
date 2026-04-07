@@ -1,16 +1,35 @@
 const fetch = require('node-fetch');
+const { createClient } = require('@supabase/supabase-js');
+
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
 
 const GROUP_ID = 778;
-const CACHE_TTL = 3 * 60 * 1000;
-let cache = { data: null, timestamp: 0 };
+const CACHE_KEY = 'milestones';
+const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
+
+let memCache = { data: null, timestamp: 0 };
+
+async function readCache() {
+  if (memCache.data && Date.now() - memCache.timestamp < CACHE_TTL_MS) return memCache.data;
+  const { data } = await supabase.from('api_cache').select('data, cached_at').eq('key', CACHE_KEY).single();
+  if (data && Date.now() - new Date(data.cached_at).getTime() < CACHE_TTL_MS) {
+    memCache = { data: data.data, timestamp: new Date(data.cached_at).getTime() };
+    return data.data;
+  }
+  return null;
+}
+
+async function writeCache(payload) {
+  memCache = { data: payload, timestamp: Date.now() };
+  await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, s-maxage=180');
+  res.setHeader('Cache-Control', 'public, s-maxage=120');
 
-  if (cache.data && Date.now() - cache.timestamp < CACHE_TTL) {
-    return res.status(200).json(cache.data);
-  }
+  const cached = await readCache();
+  if (cached) return res.status(200).json(cached);
 
   try {
     const url = `https://templeosrs.com/api/group_achievements.php?id=${GROUP_ID}&limit=50`;
@@ -28,11 +47,12 @@ module.exports = async (req, res) => {
       icon:      m.Icon ? `https://templeosrs.com${m.Icon}` : null,
     }));
 
-    cache = { data: items, timestamp: Date.now() };
+    await writeCache(items);
     res.status(200).json(items);
   } catch (err) {
     console.error('Milestones error:', err.message);
-    if (cache.data) return res.status(200).json(cache.data);
+    const stale = await readCache().catch(() => null);
+    if (stale) return res.status(200).json(stale);
     res.status(502).json({ error: err.message });
   }
 };
