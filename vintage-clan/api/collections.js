@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
       player:  m.player_name_with_capitalization || m.player,
       date:    m.date,
       notable: m.notable_item === true || m.notable_item === 'true',
-      icon:    `https://oldschool.runescape.wiki/images/thumb/${encodeURIComponent(m.name?.replace(/ /g,'_'))}.png/40px-${encodeURIComponent(m.name?.replace(/ /g,'_'))}.png`,
+      icon:    m.name ? `https://oldschool.runescape.wiki/w/Special:FilePath/${encodeURIComponent(m.name.replace(/ /g, '_'))}.png` : null,
     }));
 
     await writeCache(items);
