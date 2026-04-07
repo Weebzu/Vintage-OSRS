@@ -202,7 +202,7 @@ section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
 .loot-item-row:last-child { border-bottom: none; }
 .loot-item-row:hover { background: var(--surface2); }
 .loot-item-img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }
-.loot-item-name { font-family: 'Crimson Text', serif; font-size: 0.9rem; color: var(--text); flex: 1; line-height: 1.3; }
+.loot-item-name { font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--text); flex: 1; letter-spacing: 0.03em; line-height: 1.3; }
 .loot-item-count { font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
 .loot-item-count::before { content: 'x'; font-size: 0.58rem; opacity: 0.7; margin-right: 1px; }
 .loot-empty { padding: 1.5rem 1rem; text-align: center; font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.15em; color: var(--text-faint); text-transform: uppercase; }
