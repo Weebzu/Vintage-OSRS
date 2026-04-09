@@ -6,7 +6,7 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANO
 const TEMPLE_GROUP_ID = 778;
 const WOM_GROUP_ID = 5313;
 const CACHE_KEY = 'members';
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL_MS = 3 * 60 * 60 * 1000; // 3 hours
 
 // In-memory fallback for same-instance repeat hits
 let memCache = { data: null, timestamp: 0 };
@@ -35,7 +35,7 @@ async function writeCache(payload) {
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 'public, s-maxage=300');
+  res.setHeader('Cache-Control', 'public, s-maxage=10800');
 
   const cached = await readCache();
   if (cached) return res.status(200).json(cached);
