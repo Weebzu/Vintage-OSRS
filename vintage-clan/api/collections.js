@@ -5,7 +5,7 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANO
 
 const GROUP_ID = 778;
 const CACHE_KEY = 'collections';
-const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
+const CACHE_TTL_MS = 3 * 60 * 60 * 1000; // 3 hours
 
 let memCache = { data: null, timestamp: 0 };
 
@@ -33,7 +33,7 @@ function normaliseItemName(name) {
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, s-maxage=120');
+  res.setHeader('Cache-Control', 'public, s-maxage=10800');
 
   const cached = await readCache();
   if (cached) return res.status(200).json(cached);
