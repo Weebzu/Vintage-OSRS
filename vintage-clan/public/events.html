@@ -75,8 +75,7 @@
 <div class="page">
 
   <div class="section-header">
-    <span class="section-label">Schedule</span>
-    <h2 class="section-title">Clan Events</h2>
+    <h2 class="section-title">Events</h2>
     <div class="section-divider">
       <div class="div-line"></div>
       <span class="div-rune">⚔</span>
@@ -155,21 +154,25 @@
     viewMonth = now.getMonth();
 
     fetch('/api/events')
-      .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(r) {
+        if (!r.ok) return r.text().then(function(t) { throw new Error('HTTP ' + r.status + ': ' + t); });
+        return r.json();
+      })
       .then(function(data) {
-        allEvents = data;
+        allEvents = Array.isArray(data) ? data : [];
         eventsById = {};
-        data.forEach(function(e) { eventsById[e.id] = e; });
+        allEvents.forEach(function(e) { eventsById[e.id] = e; });
         document.getElementById('eventsLoading').style.display = 'none';
         document.getElementById('calendarWrap').style.display = 'block';
         renderCalendar();
         renderUpcoming();
       })
-      .catch(function() {
+      .catch(function(err) {
+        console.error('Events load error:', err);
         document.getElementById('eventsLoading').style.display = 'none';
         var el = document.getElementById('eventsError');
         el.style.display = 'block';
-        el.textContent = 'Could not load events. Please try again later.';
+        el.textContent = 'Could not load events — ' + err.message;
       });
   }
 
