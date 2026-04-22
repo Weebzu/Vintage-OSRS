@@ -92,8 +92,54 @@ async function backfill(channel) {
   console.log(`[backfill] Complete. Logged ${totalLogged} messages across ${totalBatches} batches.`);
 }
 
+async function syncEvents() {
+  try {
+    const guild = client.guilds.cache.first();
+    if (!guild) { console.warn('[events] No guild in cache, skipping sync'); return; }
+
+    const res = await fetch(
+      `https://discord.com/api/v10/guilds/${guild.id}/scheduled-events?with_user_count=true`,
+      { headers: { Authorization: `Bot ${DISCORD_TOKEN}` } }
+    );
+    if (!res.ok) { console.error('[events] Discord API error:', res.status); return; }
+
+    const raw = await res.json();
+    const events = raw
+      .filter(e => e.status !== 3 && e.status !== 4)
+      .map(e => ({
+        id:          e.id,
+        name:        e.name,
+        description: e.description || '',
+        status:      e.status === 2 ? 'active' : 'scheduled',
+        type:        'event',
+        start:       e.scheduled_start_time,
+        end:         e.scheduled_end_time || null,
+        location:    e.entity_metadata?.location || null,
+        interested:  e.user_count || 0,
+        image:       e.image ? `https://cdn.discordapp.com/guild-events/${e.id}/${e.image}.png` : null,
+        creator:     e.creator?.username || null,
+      }))
+      .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+    const push = await fetch(`${API_BASE}/api/ingest-events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-bot-secret': BOT_SECRET },
+      body: JSON.stringify(events),
+    });
+    const result = await push.json();
+    console.log(`[events] Synced ${result.count ?? 0} events`);
+  } catch (err) {
+    console.error('[events] Sync failed:', err.message);
+  }
+}
+
 client.once('ready', async () => {
   console.log(`Vintage bot online as ${client.user.tag}`);
+
+  // Sync events immediately, then every 5 minutes
+  await syncEvents();
+  setInterval(syncEvents, 5 * 60 * 1000);
+
   try {
     const channel = await client.channels.fetch(CLAN_CHANNEL_ID);
     await backfill(channel);
