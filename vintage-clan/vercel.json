@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/roster", "destination": "/public/roster.html" },
+    { "source": "/events-admin", "destination": "/public/events-admin.html" },
     { "source": "/(.*)", "destination": "/public/$1" }
   ]
 }
