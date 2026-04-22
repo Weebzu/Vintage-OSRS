@@ -3,15 +3,11 @@ const { createClient } = require('@supabase/supabase-js');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
 
-const GUILD_ID = process.env.DISCORD_GUILD_ID;
-const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
+const SESH_API_KEY = process.env.SESH_API_KEY;
 const CACHE_KEY = 'events';
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 let memCache = { data: null, timestamp: 0 };
-
-const EVENT_STATUS = { 1: 'scheduled', 2: 'active', 3: 'completed', 4: 'cancelled' };
-const EVENT_TYPE   = { 1: 'stage', 2: 'voice', 3: 'external' };
 
 async function readCache() {
   if (memCache.data && Date.now() - memCache.timestamp < CACHE_TTL_MS) return memCache.data;
@@ -28,6 +24,11 @@ async function writeCache(payload) {
   await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
 }
 
+function getRsvpCount(rsvpOptions) {
+  if (!Array.isArray(rsvpOptions)) return 0;
+  return rsvpOptions.reduce((sum, opt) => sum + (opt.count || opt.rsvp_count || opt.total || 0), 0);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
@@ -36,33 +37,38 @@ module.exports = async (req, res) => {
   const cached = await readCache();
   if (cached) return res.status(200).json(cached);
 
-  if (!BOT_TOKEN || !GUILD_ID) {
-    return res.status(500).json({ error: 'Discord credentials not configured' });
+  if (!SESH_API_KEY) {
+    return res.status(500).json({ error: 'Sesh API key not configured' });
   }
 
   try {
-    const response = await fetch(
-      `https://discord.com/api/v10/guilds/${GUILD_ID}/scheduled-events?with_user_count=true`,
-      { headers: { Authorization: `Bot ${BOT_TOKEN}`, 'Content-Type': 'application/json' } }
-    );
+    // Fetch events from 60 days ago onwards so the calendar has history
+    const startAfter = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
+    const url = `https://sesh.fyi/api/v1/events?limit=100&start_after=${encodeURIComponent(startAfter)}`;
 
-    if (!response.ok) throw new Error(`Discord API ${response.status}: ${await response.text()}`);
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${SESH_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+    });
 
-    const raw = await response.json();
-    const events = raw
-      .filter(e => e.status !== 3 && e.status !== 4)
+    if (!response.ok) throw new Error(`Sesh API ${response.status}: ${await response.text()}`);
+
+    const json = await response.json();
+    const events = (json.data || [])
       .map(e => ({
         id:          e.id,
         name:        e.name,
         description: e.description || '',
-        status:      EVENT_STATUS[e.status] || 'scheduled',
-        type:        EVENT_TYPE[e.entity_type] || 'event',
-        start:       e.scheduled_start_time,
-        end:         e.scheduled_end_time || null,
-        location:    e.entity_metadata?.location || null,
-        interested:  e.user_count || 0,
-        image:       e.image ? `https://cdn.discordapp.com/guild-events/${e.id}/${e.image}.png` : null,
-        creator:     e.creator?.username || null,
+        status:      'scheduled',
+        type:        'event',
+        start:       e.start_time,
+        end:         e.end_time || null,
+        location:    e.location || null,
+        interested:  getRsvpCount(e.rsvp_options),
+        image:       e.image_url || null,
+        creator:     e.author_name || null,
       }))
       .sort((a, b) => new Date(a.start) - new Date(b.start));
 
