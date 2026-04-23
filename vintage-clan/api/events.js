@@ -6,7 +6,9 @@ const fetch = require('node-fetch');
 const supabase  = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
 const BOT_TOKEN = process.env.EVENTS_BOT_TOKEN;
 const GUILD_ID  = process.env.DISCORD_GUILD_ID;
-const BOT_SECRET = process.env.BOT_SECRET;
+const BOT_SECRET       = process.env.BOT_SECRET;
+const NOTIFY_CHANNEL   = process.env.EVENTS_NOTIFY_CHANNEL_ID;
+const SITE_URL         = process.env.SITE_URL || 'https://vintageosrs.com';
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -25,6 +27,55 @@ module.exports = async (req, res) => {
     } catch (err) {
       console.error('[events/GET]', err.message);
       return res.status(502).json({ error: 'Could not load events', detail: err.message });
+    }
+  }
+
+  // ── POST ?action=notify — post event announcement embed to Discord channel ──
+  if (req.method === 'POST' && req.query.action === 'notify') {
+    const session = requireStaff(req, res);
+    if (!session) return;
+    if (!NOTIFY_CHANNEL) return res.status(500).json({ error: 'EVENTS_NOTIFY_CHANNEL_ID is not configured' });
+
+    const { event_id } = req.body || {};
+    if (!event_id) return res.status(400).json({ error: 'event_id is required' });
+
+    try {
+      const { data } = await supabase.from('api_cache').select('data').eq('key', 'events').single();
+      const event = (data?.data || []).find(e => e.id === event_id);
+      if (!event) return res.status(404).json({ error: 'Event not found in cache' });
+
+      const start = new Date(event.start);
+      const dateStr = start.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const timeStr = start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+      const embed = {
+        title:       event.name,
+        description: event.description || '',
+        color:       0xD45F20,
+        url:         `${SITE_URL}/events.html`,
+        fields: [
+          { name: '📅 Date',      value: dateStr,                      inline: false },
+          { name: '🕐 Time',      value: timeStr,                      inline: true  },
+          { name: '📍 Location',  value: event.location || 'In-Game',  inline: true  },
+          { name: '✅ Interested', value: String(event.interested || 0), inline: true  },
+        ],
+        footer:    { text: `View all events · ${SITE_URL}/events` },
+        timestamp: start.toISOString(),
+      };
+      if (event.image) embed.image = { url: event.image };
+
+      const msgRes = await fetch(
+        `https://discord.com/api/v10/channels/${NOTIFY_CHANNEL}/messages`,
+        { method: 'POST', headers: { Authorization: `Bot ${BOT_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ embeds: [embed] }) }
+      );
+      if (!msgRes.ok) {
+        const detail = await msgRes.text();
+        return res.status(msgRes.status).json({ error: 'Discord API error', detail });
+      }
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error('[events/notify]', err.message);
+      return res.status(500).json({ error: err.message });
     }
   }
 

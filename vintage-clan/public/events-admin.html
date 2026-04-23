@@ -34,16 +34,18 @@
     .admin-event-name { font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--text); letter-spacing: 0.04em; margin-bottom: 0.25rem; }
     .admin-event-meta { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
     .admin-event-actions { display: flex; gap: 0.5rem; flex-shrink: 0; align-self: center; }
-    .action-btn { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); background: none; padding: 0.35rem 0.75rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
-    .action-btn.edit { color: var(--gold-dim); border-color: var(--border-gold); }
-    .action-btn.edit:hover { color: var(--gold); border-color: var(--gold); background: rgba(212,95,32,0.08); }
-    .action-btn.cancel { color: #c06060; border-color: rgba(192,96,96,0.3); }
-    .action-btn.cancel:hover { color: #e08080; border-color: rgba(192,96,96,0.6); background: rgba(192,96,96,0.08); }
+    .action-btn { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); background: none; padding: 0.38rem 0.85rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .action-btn.edit { color: var(--gold); border-color: var(--border-gold); }
+    .action-btn.edit:hover { color: var(--gold); border-color: var(--gold); background: rgba(212,95,32,0.12); }
+    .action-btn.notify { color: #7eb8e0; border-color: rgba(126,184,224,0.35); }
+    .action-btn.notify:hover { color: #a8d0f0; border-color: rgba(126,184,224,0.7); background: rgba(126,184,224,0.08); }
+    .action-btn.cancel { color: #d07070; border-color: rgba(192,96,96,0.4); }
+    .action-btn.cancel:hover { color: #e08080; border-color: rgba(192,96,96,0.7); background: rgba(192,96,96,0.1); }
 
     /* ── EVENT FORM MODAL ── */
     .form-row { margin-bottom: 1.25rem; }
-    .form-row label { display: block; font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 0.4rem; }
-    .form-row label span { color: var(--text-faint); font-size: 0.55rem; text-transform: none; letter-spacing: 0; margin-left: 0.4rem; }
+    .form-row label { display: block; font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+    .form-row label span { color: var(--text-dim); font-size: 0.62rem; text-transform: none; letter-spacing: 0; margin-left: 0.5rem; }
     .form-input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'Crimson Text', Georgia, serif; font-size: 0.95rem; padding: 0.55rem 0.85rem; outline: none; transition: border-color 0.2s; }
     .form-input:focus { border-color: var(--gold-dim); }
     .form-input::placeholder { color: var(--text-faint); }
@@ -58,8 +60,8 @@
     .event-form-panel { border: 1px solid var(--border-gold); background: var(--surface); margin-bottom: 2rem; }
     .form-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface2); }
     .form-panel-title { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
-    .form-panel-discard { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; background: none; border: 1px solid var(--border); color: var(--text-faint); padding: 0.3rem 0.75rem; cursor: pointer; transition: all 0.2s; }
-    .form-panel-discard:hover { border-color: #c06060; color: #c06060; }
+    .form-panel-discard { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; background: none; border: 1px solid var(--border-gold); color: var(--text-dim); padding: 0.3rem 0.85rem; cursor: pointer; transition: all 0.2s; }
+    .form-panel-discard:hover { border-color: #c06060; color: #e08080; background: rgba(192,96,96,0.06); }
     .form-panel-body { padding: 1.5rem; }
     .form-panel-actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
 
@@ -159,7 +161,7 @@
       <div class="form-panel-body">
         <div class="form-row">
           <label>Event Name</label>
-          <input class="form-input" id="fName" type="text" placeholder="e.g. Theatre of Blood Mass" maxlength="100" oninput="saveDraft()" />
+          <input class="form-input" id="fName" type="text" placeholder="e.g. Vardorvis Power Hour" maxlength="100" oninput="saveDraft()" />
         </div>
         <div class="form-row">
           <label>Description <span>(optional — Discord markdown supported)</span></label>
@@ -355,8 +357,9 @@
           '<div class="admin-event-meta">' + esc(dateStr) + ' &middot; ' + timeStr + (e.location ? ' &middot; ' + esc(e.location) : '') + '</div>' +
         '</div>' +
         '<div class="admin-event-actions">' +
-          '<button class="action-btn edit" onclick="openEditPanel(' + JSON.stringify(e.id) + ')">Edit</button>' +
-          '<button class="action-btn cancel" onclick="openCancelConfirm(' + JSON.stringify(e.id) + ')">Cancel</button>' +
+          '<button class="action-btn edit" onclick="openEditPanel(\'' + e.id + '\')">Edit</button>' +
+          '<button class="action-btn notify" onclick="notifyDiscord(\'' + e.id + '\', this)">Announce</button>' +
+          '<button class="action-btn cancel" onclick="openCancelConfirm(\'' + e.id + '\')">Cancel</button>' +
         '</div>';
 
       list.appendChild(row);
@@ -501,6 +504,26 @@
         btn.disabled = false;
         btn.textContent = editingId ? 'Save Changes' : 'Create Event';
       });
+  }
+
+  // ── ANNOUNCE TO DISCORD ──
+  function notifyDiscord(eventId, btn) {
+    var orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Posting...';
+    fetch('/api/events?action=notify', {
+      method:      'POST',
+      credentials: 'same-origin',
+      headers:     { 'Content-Type': 'application/json' },
+      body:        JSON.stringify({ event_id: eventId }),
+    })
+      .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+      .then(function(res) {
+        if (!res.ok) { alert('Failed to post: ' + (res.data.error || 'Unknown error')); btn.disabled = false; btn.textContent = orig; return; }
+        btn.textContent = '✓ Posted';
+        setTimeout(function() { btn.disabled = false; btn.textContent = orig; }, 3000);
+      })
+      .catch(function() { alert('Network error — please try again.'); btn.disabled = false; btn.textContent = orig; });
   }
 
   // ── CANCEL CONFIRM ──
