@@ -42,9 +42,13 @@
     .no-events-msg { text-align: center; padding: 3.5rem; color: var(--text-faint); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.2em; }
 
     /* ── EVENT MODAL ── */
-    .event-banner-wrap { overflow: hidden; border-bottom: 1px solid var(--border); }
-    .event-banner-img { width: 100%; max-height: 260px; object-fit: cover; display: block; }
-    .event-desc { font-family: 'Crimson Text', Georgia, serif; font-size: 1rem; color: var(--text); line-height: 1.75; white-space: normal; margin-top: 0.5rem; }
+    .event-banner-wrap { background: var(--bg3); border-bottom: 1px solid var(--border); overflow: hidden; max-height: 360px; }
+    .event-banner-img { width: 100%; height: auto; display: block; }
+    .event-desc { font-family: 'Crimson Text', Georgia, serif; font-size: 1rem; color: var(--text); line-height: 1.75; white-space: normal; margin-top: 0.5rem; overflow-wrap: break-word; }
+    .event-link { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(212,95,32,0.35); word-break: break-all; transition: color 0.15s; }
+    .event-link:hover { color: var(--gold); text-decoration-color: var(--gold); }
+    .event-loc-link { display: inline-flex; align-items: center; gap: 0.4rem; font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); text-decoration: none; background: rgba(212,95,32,0.08); border: 1px solid var(--border-gold); padding: 0.55rem 1rem; margin-bottom: 1.25rem; transition: background 0.15s, border-color 0.15s; }
+    .event-loc-link:hover { background: rgba(212,95,32,0.18); border-color: var(--gold); }
     .event-md-h2 { font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; margin: 0.25rem 0; display: block; }
     .event-md-h3 { font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: 700; color: var(--gold-dim); letter-spacing: 0.06em; text-transform: uppercase; margin: 0.15rem 0; display: block; }
     .event-md-quote { border-left: 3px solid var(--border-gold); padding: 0.1rem 0 0.1rem 0.75rem; color: var(--text-dim); font-style: italic; display: block; }
@@ -323,6 +327,11 @@
     s = s.replace(/__(.+?)__/g, '<u>$1</u>');
     s = s.replace(/~~(.+?)~~/g, '<s>$1</s>');
     s = s.replace(/`(.+?)`/g, '<code class="event-md-code">$1</code>');
+    // Plain URLs → clickable links (run last so other markdown doesn't interfere)
+    s = s.replace(/(https?:\/\/[^\s<>"]+)/g, function(url) {
+      var href = url.replace(/&amp;/g, '&').replace(/&#39;/g, "'");
+      return '<a href="' + href + '" target="_blank" rel="noopener" class="event-link">' + url + '</a>';
+    });
     return s;
   }
 
@@ -349,9 +358,16 @@
       timeStr += ' – ' + new Date(e.end).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     }
 
+    var isLocUrl = e.location && /^https?:\/\//.test(e.location);
     var stats = [{ val: dateStr, label: 'Date' }, { val: timeStr, label: 'Time' }];
-    if (e.location)       stats.push({ val: e.location,   label: 'Location' });
-    if (e.interested > 0) stats.push({ val: e.interested, label: 'Interested' });
+    if (e.location && !isLocUrl) stats.push({ val: e.location, label: 'Location' });
+    if (e.interested > 0)        stats.push({ val: e.interested, label: 'Interested' });
+
+    var locLinkHtml = isLocUrl
+      ? '<a href="' + esc(e.location) + '" target="_blank" rel="noopener" class="event-loc-link">' +
+          (e.location.includes('discord.com') ? '# Join on Discord →' : '⬡ Open Location →') +
+        '</a>'
+      : '';
 
     return (
       '<div class="modal-stat-grid">' +
@@ -362,6 +378,7 @@
           '</div>';
       }).join('') +
       '</div>' +
+      locLinkHtml +
       (e.description ? '<div class="event-desc">' + renderDiscordMarkdown(e.description) + '</div>' : '') +
       '<div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">' +
         '<a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener" ' +
