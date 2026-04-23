@@ -50,9 +50,23 @@
     textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-error { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.1em; color: #c06060; margin-top: 1rem; min-height: 1.2em; }
-    .form-submit { width: 100%; font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; background: rgba(212,95,32,0.12); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.85rem; cursor: pointer; margin-top: 1.5rem; transition: all 0.2s; }
+    .form-submit { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; background: rgba(212,95,32,0.12); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.85rem 2rem; cursor: pointer; transition: all 0.2s; }
     .form-submit:hover { background: rgba(212,95,32,0.22); border-color: var(--gold); }
     .form-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── INLINE FORM PANEL ── */
+    .event-form-panel { border: 1px solid var(--border-gold); background: var(--surface); margin-bottom: 2rem; }
+    .form-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .form-panel-title { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+    .form-panel-discard { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; background: none; border: 1px solid var(--border); color: var(--text-faint); padding: 0.3rem 0.75rem; cursor: pointer; transition: all 0.2s; }
+    .form-panel-discard:hover { border-color: #c06060; color: #c06060; }
+    .form-panel-body { padding: 1.5rem; }
+    .form-panel-actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
+
+    /* ── MARKDOWN TOOLBAR ── */
+    .md-toolbar { display: flex; gap: 2px; margin-bottom: 0.4rem; flex-wrap: wrap; }
+    .md-btn { font-size: 0.72rem; background: var(--surface2); border: 1px solid var(--border); color: var(--text-dim); padding: 0.22rem 0.55rem; cursor: pointer; transition: all 0.15s; line-height: 1.4; }
+    .md-btn:hover { border-color: var(--gold-dim); color: var(--gold); background: rgba(212,95,32,0.08); }
 
     /* ── CONFIRM MODAL ── */
     .confirm-body { text-align: center; padding: 1rem 0; }
@@ -134,7 +148,58 @@
     </div>
 
     <!-- Create button -->
-    <button class="create-btn" onclick="openCreateModal()">+ Create New Event</button>
+    <button class="create-btn" id="createBtn" onclick="openCreatePanel()">+ Create New Event</button>
+
+    <!-- Inline event form panel -->
+    <div id="eventFormPanel" class="event-form-panel" style="display:none;">
+      <div class="form-panel-header">
+        <span class="form-panel-title" id="formPanelTitle">Create New Event</span>
+        <button class="form-panel-discard" onclick="closeFormPanel()">✕ Discard</button>
+      </div>
+      <div class="form-panel-body">
+        <div class="form-row">
+          <label>Event Name</label>
+          <input class="form-input" id="fName" type="text" placeholder="e.g. Theatre of Blood Mass" maxlength="100" oninput="saveDraft()" />
+        </div>
+        <div class="form-row">
+          <label>Description <span>(optional — Discord markdown supported)</span></label>
+          <div class="md-toolbar">
+            <button class="md-btn" onclick="mdWrap('**','**')" title="Bold"><strong>B</strong></button>
+            <button class="md-btn" onclick="mdWrap('*','*')" title="Italic"><em>I</em></button>
+            <button class="md-btn" onclick="mdWrap('__','__')" title="Underline" style="text-decoration:underline">U</button>
+            <button class="md-btn" onclick="mdWrap('~~','~~')" title="Strikethrough" style="text-decoration:line-through">S</button>
+            <button class="md-btn" onclick="mdPrefix('## ')" title="Heading">H1</button>
+            <button class="md-btn" onclick="mdPrefix('### ')" title="Subheading">H2</button>
+            <button class="md-btn" onclick="mdPrefix('> ')" title="Blockquote">❝</button>
+            <button class="md-btn" onclick="mdWrap('`','`')" title="Inline code" style="font-family:monospace">code</button>
+          </div>
+          <textarea class="form-input" id="fDesc" rows="6" placeholder="Details, requirements, sign-up info..." maxlength="1000" oninput="saveDraft()"></textarea>
+        </div>
+        <div class="form-row form-row-2">
+          <div>
+            <label>Start Date &amp; Time</label>
+            <input class="form-input" id="fStart" type="datetime-local" oninput="saveDraft()" />
+          </div>
+          <div>
+            <label>End Date &amp; Time <span>(optional)</span></label>
+            <input class="form-input" id="fEnd" type="datetime-local" oninput="saveDraft()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Location <span>(optional — defaults to "In-Game")</span></label>
+          <input class="form-input" id="fLocation" type="text" placeholder="In-Game / Voice Channel / etc." maxlength="200" oninput="saveDraft()" />
+        </div>
+        <div class="form-row">
+          <label>Banner Image URL <span>(optional)</span></label>
+          <input class="form-input" id="fImage" type="url" placeholder="https://..." />
+        </div>
+        <div class="form-error" id="formError"></div>
+        <div class="form-panel-actions">
+          <button class="form-submit" id="formSubmit" onclick="submitForm()">Create Event</button>
+          <button class="form-panel-discard" onclick="closeFormPanel()" style="padding:0.55rem 1.25rem;">Cancel</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Events list -->
     <div class="section-divider-line"><span>Upcoming Events</span></div>
@@ -145,47 +210,6 @@
   </div>
 
 </div><!-- /page -->
-
-<!-- ── EVENT FORM MODAL ── -->
-<div class="modal" id="formModal">
-  <div class="modal-backdrop" onclick="closeFormModal()"></div>
-  <div class="modal-box" style="max-width:580px;">
-    <div class="modal-header">
-      <span class="modal-title" id="formModalTitle">Create Event</span>
-      <button class="modal-close" onclick="closeFormModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-row">
-        <label>Event Name</label>
-        <input class="form-input" id="fName" type="text" placeholder="e.g. Theatre of Blood Mass" maxlength="100" />
-      </div>
-      <div class="form-row">
-        <label>Description <span>(optional)</span></label>
-        <textarea class="form-input" id="fDesc" placeholder="Details, requirements, sign-up info..." maxlength="1000"></textarea>
-      </div>
-      <div class="form-row form-row-2">
-        <div>
-          <label>Start Date &amp; Time</label>
-          <input class="form-input" id="fStart" type="datetime-local" />
-        </div>
-        <div>
-          <label>End Date &amp; Time <span>(optional)</span></label>
-          <input class="form-input" id="fEnd" type="datetime-local" />
-        </div>
-      </div>
-      <div class="form-row">
-        <label>Location <span>(optional — defaults to "In-Game")</span></label>
-        <input class="form-input" id="fLocation" type="text" placeholder="In-Game / Voice Channel / etc." maxlength="200" />
-      </div>
-      <div class="form-row">
-        <label>Banner Image URL <span>(optional)</span></label>
-        <input class="form-input" id="fImage" type="url" placeholder="https://..." />
-      </div>
-      <div class="form-error" id="formError"></div>
-      <button class="form-submit" id="formSubmit" onclick="submitForm()">Create Event</button>
-    </div>
-  </div>
-</div>
 
 <!-- ── CANCEL CONFIRM MODAL ── -->
 <div class="modal" id="confirmModal">
@@ -331,7 +355,7 @@
           '<div class="admin-event-meta">' + esc(dateStr) + ' &middot; ' + timeStr + (e.location ? ' &middot; ' + esc(e.location) : '') + '</div>' +
         '</div>' +
         '<div class="admin-event-actions">' +
-          '<button class="action-btn edit" onclick="openEditModal(' + JSON.stringify(e.id) + ')">Edit</button>' +
+          '<button class="action-btn edit" onclick="openEditPanel(' + JSON.stringify(e.id) + ')">Edit</button>' +
           '<button class="action-btn cancel" onclick="openCancelConfirm(' + JSON.stringify(e.id) + ')">Cancel</button>' +
         '</div>';
 
@@ -341,39 +365,85 @@
     list.style.display = 'block';
   }
 
-  // ── FORM MODAL ──
-  function openCreateModal() {
+  // ── INLINE FORM PANEL ──
+  function openCreatePanel() {
     editingId = null;
-    document.getElementById('formModalTitle').textContent = 'Create Event';
+    document.getElementById('formPanelTitle').textContent = 'Create New Event';
     document.getElementById('formSubmit').textContent = 'Create Event';
-    document.getElementById('fName').value = '';
-    document.getElementById('fDesc').value = '';
-    document.getElementById('fStart').value = '';
-    document.getElementById('fEnd').value = '';
-    document.getElementById('fLocation').value = '';
-    document.getElementById('fImage').value = '';
     document.getElementById('formError').textContent = '';
-    document.getElementById('formModal').classList.add('open');
+    // Restore draft if one exists
+    var draft = {};
+    try { draft = JSON.parse(localStorage.getItem('vintageEventDraft') || '{}'); } catch(e) {}
+    document.getElementById('fName').value     = draft.name     || '';
+    document.getElementById('fDesc').value     = draft.desc     || '';
+    document.getElementById('fStart').value    = draft.start    || '';
+    document.getElementById('fEnd').value      = draft.end      || '';
+    document.getElementById('fLocation').value = draft.location || '';
+    document.getElementById('fImage').value    = '';
+    document.getElementById('createBtn').style.display = 'none';
+    document.getElementById('eventFormPanel').style.display = 'block';
+    document.getElementById('eventFormPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function openEditModal(eventId) {
+  function openEditPanel(eventId) {
     var e = allEvents.find(function(x) { return x.id === eventId; });
     if (!e) return;
     editingId = eventId;
-    document.getElementById('formModalTitle').textContent = 'Edit Event';
+    document.getElementById('formPanelTitle').textContent = 'Edit Event — ' + e.name;
     document.getElementById('formSubmit').textContent = 'Save Changes';
-    document.getElementById('fName').value     = e.name || '';
+    document.getElementById('fName').value     = e.name        || '';
     document.getElementById('fDesc').value     = e.description || '';
     document.getElementById('fStart').value    = e.start ? toLocalDatetimeInput(e.start) : '';
     document.getElementById('fEnd').value      = e.end   ? toLocalDatetimeInput(e.end)   : '';
-    document.getElementById('fLocation').value = e.location || '';
+    document.getElementById('fLocation').value = e.location    || '';
     document.getElementById('fImage').value    = '';
     document.getElementById('formError').textContent = '';
-    document.getElementById('formModal').classList.add('open');
+    document.getElementById('createBtn').style.display = 'none';
+    document.getElementById('eventFormPanel').style.display = 'block';
+    document.getElementById('eventFormPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function closeFormModal() {
-    document.getElementById('formModal').classList.remove('open');
+  function closeFormPanel() {
+    document.getElementById('eventFormPanel').style.display = 'none';
+    document.getElementById('createBtn').style.display = 'inline-flex';
+    if (!editingId) localStorage.removeItem('vintageEventDraft');
+    editingId = null;
+  }
+
+  function saveDraft() {
+    if (editingId) return; // don't overwrite drafts while editing existing events
+    try {
+      localStorage.setItem('vintageEventDraft', JSON.stringify({
+        name:     document.getElementById('fName').value,
+        desc:     document.getElementById('fDesc').value,
+        start:    document.getElementById('fStart').value,
+        end:      document.getElementById('fEnd').value,
+        location: document.getElementById('fLocation').value,
+      }));
+    } catch(e) {}
+  }
+
+  // ── MARKDOWN TOOLBAR ──
+  function mdWrap(before, after) {
+    var ta = document.getElementById('fDesc');
+    var start = ta.selectionStart, end = ta.selectionEnd;
+    var sel = ta.value.substring(start, end);
+    var replacement = before + (sel || 'text') + after;
+    ta.value = ta.value.substring(0, start) + replacement + ta.value.substring(end);
+    ta.selectionStart = start + before.length;
+    ta.selectionEnd   = start + before.length + (sel || 'text').length;
+    ta.focus();
+    saveDraft();
+  }
+
+  function mdPrefix(prefix) {
+    var ta = document.getElementById('fDesc');
+    var start = ta.selectionStart;
+    var lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
+    ta.value = ta.value.substring(0, lineStart) + prefix + ta.value.substring(lineStart);
+    ta.selectionStart = ta.selectionEnd = start + prefix.length;
+    ta.focus();
+    saveDraft();
   }
 
   function submitForm() {
@@ -422,7 +492,8 @@
           return;
         }
         allEvents = res.data.events || [];
-        closeFormModal();
+        localStorage.removeItem('vintageEventDraft');
+        closeFormPanel();
         renderEventsList();
       })
       .catch(function() {
@@ -486,10 +557,7 @@
   }
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      closeFormModal();
-      closeConfirmModal();
-    }
+    if (e.key === 'Escape') closeConfirmModal();
   });
 
   init();
