@@ -51,7 +51,8 @@
     .form-input::placeholder { color: var(--text-faint); }
     textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .form-error { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.1em; color: #c06060; margin-top: 1rem; min-height: 1.2em; }
+    .form-error { font-family: 'Crimson Text', serif; font-size: 0.92rem; color: #e08080; background: rgba(192,96,96,0.1); border: 1px solid rgba(192,96,96,0.3); padding: 0.6rem 0.9rem; margin-top: 1rem; display: none; }
+    .form-error:not(:empty) { display: block; }
     .form-submit { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; background: rgba(212,95,32,0.12); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.85rem 2rem; cursor: pointer; transition: all 0.2s; }
     .form-submit:hover { background: rgba(212,95,32,0.22); border-color: var(--gold); }
     .form-submit:disabled { opacity: 0.5; cursor: not-allowed; }

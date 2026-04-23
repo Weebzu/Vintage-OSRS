@@ -8,6 +8,7 @@ const BOT_TOKEN = process.env.EVENTS_BOT_TOKEN;
 const GUILD_ID  = process.env.DISCORD_GUILD_ID;
 const BOT_SECRET       = process.env.BOT_SECRET;
 const NOTIFY_CHANNEL   = process.env.EVENTS_NOTIFY_CHANNEL_ID;
+const PING_ROLE_ID     = process.env.EVENTS_PING_ROLE_ID;   // optional — role to ping on announce
 const SITE_URL         = process.env.SITE_URL || 'https://vintageosrs.com';
 
 module.exports = async (req, res) => {
@@ -45,28 +46,31 @@ module.exports = async (req, res) => {
       if (!event) return res.status(404).json({ error: 'Event not found in cache' });
 
       const start = new Date(event.start);
+      const end   = event.end ? new Date(event.end) : null;
       const dateStr = start.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      const timeStr = start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const timeStr = start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                    + (end ? ' – ' + end.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 
       const embed = {
+        author:      { name: 'Vintage — Event Announcement' },
         title:       event.name,
-        description: event.description || '',
-        color:       0xD45F20,
         url:         `${SITE_URL}/events.html`,
+        description: event.description || '',
+        color:       0xC8922A,
         fields: [
-          { name: '📅 Date',      value: dateStr,                      inline: false },
-          { name: '🕐 Time',      value: timeStr,                      inline: true  },
-          { name: '📍 Location',  value: event.location || 'In-Game',  inline: true  },
-          { name: '✅ Interested', value: String(event.interested || 0), inline: true  },
+          { name: '🗓️  Date',     value: dateStr,                     inline: false },
+          { name: '⏰  Time',     value: timeStr,                     inline: true  },
+          { name: '📍  Location', value: event.location || 'In-Game', inline: true  },
         ],
-        footer:    { text: `View all events · ${SITE_URL}/events` },
+        footer:    { text: `View the full events calendar at vintageosrs.com` },
         timestamp: start.toISOString(),
       };
       if (event.image) embed.image = { url: event.image };
 
+      const content = PING_ROLE_ID ? `<@&${PING_ROLE_ID}>` : '';
       const msgRes = await fetch(
         `https://discord.com/api/v10/channels/${NOTIFY_CHANNEL}/messages`,
-        { method: 'POST', headers: { Authorization: `Bot ${BOT_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ embeds: [embed] }) }
+        { method: 'POST', headers: { Authorization: `Bot ${BOT_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ content, embeds: [embed] }) }
       );
       if (!msgRes.ok) {
         const detail = await msgRes.text();
