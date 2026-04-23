@@ -34,11 +34,11 @@
     .upcoming-item:hover { background: var(--surface2); border-left-color: var(--gold); }
     .upcoming-date-block { text-align: center; min-width: 44px; flex-shrink: 0; }
     .upcoming-day-num { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 700; color: var(--gold); line-height: 1; display: block; }
-    .upcoming-month-str { font-family: 'Cinzel', serif; font-size: 0.52rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); display: block; }
-    .upcoming-name { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--text); letter-spacing: 0.04em; margin-bottom: 0.25rem; }
-    .upcoming-sub { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; }
-    .upcoming-interested { font-family: 'Cinzel', serif; font-size: 0.58rem; color: var(--gold-dim); letter-spacing: 0.08em; margin-top: 0.2rem; }
-    .status-badge { display: inline-block; font-family: 'Cinzel', serif; font-size: 0.5rem; background: rgba(212,95,32,0.2); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.1rem 0.4rem; letter-spacing: 0.15em; margin-left: 0.5rem; vertical-align: middle; }
+    .upcoming-month-str { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); display: block; margin-top: 0.2rem; }
+    .upcoming-name { font-family: 'Cinzel', serif; font-size: 0.88rem; color: var(--text); letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+    .upcoming-sub { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--text-dim); text-transform: uppercase; }
+    .upcoming-interested { font-family: 'Cinzel', serif; font-size: 0.72rem; color: var(--gold-dim); letter-spacing: 0.06em; margin-top: 0.3rem; }
+    .status-badge { display: inline-block; font-family: 'Cinzel', serif; font-size: 0.62rem; background: rgba(212,95,32,0.2); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.1rem 0.45rem; letter-spacing: 0.15em; margin-left: 0.5rem; vertical-align: middle; }
     .no-events-msg { text-align: center; padding: 3.5rem; color: var(--text-faint); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.2em; }
 
     /* ── EVENT MODAL ── */
@@ -357,7 +357,7 @@
       '<div class="modal-stat-grid">' +
       stats.map(function(s) {
         return '<div class="modal-stat">' +
-          '<span class="modal-stat-val" style="font-size:0.78rem;word-break:break-word;line-height:1.3;">' + esc(String(s.val)) + '</span>' +
+          '<span class="modal-stat-val" style="font-size:0.88rem;word-break:break-word;line-height:1.35;">' + esc(String(s.val)) + '</span>' +
           '<span class="modal-stat-label">' + esc(s.label) + '</span>' +
           '</div>';
       }).join('') +
@@ -365,7 +365,8 @@
       (e.description ? '<div class="event-desc">' + renderDiscordMarkdown(e.description) + '</div>' : '') +
       '<div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">' +
         '<a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener" ' +
-           'style="font-family:\'Cinzel\',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none;">' +
+           'style="font-family:\'Cinzel\',serif;font-size:0.75rem;letter-spacing:0.15em;color:var(--gold);text-transform:uppercase;text-decoration:none;transition:color 0.2s;" ' +
+           'onmouseover="this.style.color=\'var(--gold-light)\'" onmouseout="this.style.color=\'var(--gold)\'">' +
           'View on Discord →' +
         '</a>' +
       '</div>'
