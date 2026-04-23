@@ -101,9 +101,9 @@
   </a>
   <ul class="nav-links">
     <li><a href="/">Home</a></li>
-    <li><a href="/roster.html">Roster</a></li>
-    <li><a href="/events.html">Events</a></li>
-    <li><a href="/events-admin.html" class="active">Manage</a></li>
+    <li><a href="/roster">Roster</a></li>
+    <li><a href="/events">Events</a></li>
+    <li><a href="/events-admin" class="active">Manage</a></li>
   </ul>
 </nav>
 
@@ -302,7 +302,7 @@
   // ── LOGOUT ──
   function logout() {
     fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
-      .finally(function() { window.location.href = '/events-admin.html'; });
+      .finally(function() { window.location.href = '/events-admin'; });
   }
 
   // ── LOAD EVENTS ──

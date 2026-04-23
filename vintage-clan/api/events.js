@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
       const embed = {
         author:      { name: 'Vintage — Event Announcement' },
         title:       event.name,
-        url:         `${SITE_URL}/events.html`,
+        url:         `${SITE_URL}/events`,
         description: event.description || '',
         color:       0xC8922A,
         fields: [

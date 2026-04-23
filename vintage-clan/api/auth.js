@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
     const cookies = parseCookies(req);
     if (!code || !state || state !== cookies.oauth_state) {
       res.setHeader('Set-Cookie', clearStateCookie());
-      return res.redirect(302, '/events-admin.html?error=invalid_state');
+      return res.redirect(302, '/events-admin?error=invalid_state');
     }
     res.setHeader('Set-Cookie', clearStateCookie());
     try {
@@ -71,10 +71,10 @@ module.exports = async (req, res) => {
       const is_staff = roles.some(r => getStaffRoleIds().includes(r));
 
       res.setHeader('Set-Cookie', buildSessionCookie({ discord_id: user.id, username: user.username, avatar: user.avatar || null, roles, is_staff }));
-      return res.redirect(302, '/events-admin.html');
+      return res.redirect(302, '/events-admin');
     } catch (err) {
       console.error('[auth/callback]', err.message);
-      return res.redirect(302, '/events-admin.html?error=auth_failed');
+      return res.redirect(302, '/events-admin?error=auth_failed');
     }
   }
 
