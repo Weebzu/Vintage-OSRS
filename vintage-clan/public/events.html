@@ -19,12 +19,12 @@
     .cal-cell { background: var(--surface); min-height: 90px; padding: 0.5rem 0.55rem; transition: background 0.15s; }
     .cal-cell.other-month { background: var(--bg2); }
     .cal-cell.today { outline: 1px inset var(--gold-dim); }
-    .cal-cell.has-event { cursor: pointer; }
     .cal-cell.has-event:hover { background: var(--surface2); }
     .cal-cell-num { font-family: 'Cinzel', serif; font-size: 0.72rem; color: var(--text-faint); line-height: 1; margin-bottom: 0.4rem; }
     .cal-cell.today .cal-cell-num { color: var(--gold); font-weight: 700; }
     .cal-cell.other-month .cal-cell-num { opacity: 0.35; }
-    .cal-event-pill { font-family: 'Cinzel', serif; font-size: 0.56rem; letter-spacing: 0.03em; background: rgba(212,95,32,0.12); color: var(--gold-light); border-left: 2px solid var(--gold); padding: 0.2rem 0.4rem; margin-top: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cal-event-pill { font-family: 'Cinzel', serif; font-size: 0.56rem; letter-spacing: 0.03em; background: rgba(212,95,32,0.12); color: var(--gold-light); border-left: 2px solid var(--gold); padding: 0.2rem 0.4rem; margin-top: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+    .cal-event-pill:hover { background: rgba(212,95,32,0.22); color: var(--gold); }
     .cal-event-more { font-family: 'Cinzel', serif; font-size: 0.54rem; letter-spacing: 0.05em; color: var(--gold-dim); padding: 0.2rem 0.4rem; margin-top: 0.1rem; }
 
     /* ── UPCOMING LIST ── */
@@ -44,7 +44,13 @@
     /* ── EVENT MODAL ── */
     .event-banner-wrap { overflow: hidden; border-bottom: 1px solid var(--border); }
     .event-banner-img { width: 100%; max-height: 260px; object-fit: cover; display: block; }
-    .event-desc { font-family: 'Crimson Text', Georgia, serif; font-size: 1rem; color: var(--text); line-height: 1.75; white-space: pre-wrap; margin-top: 0.5rem; }
+    .event-desc { font-family: 'Crimson Text', Georgia, serif; font-size: 1rem; color: var(--text); line-height: 1.75; white-space: normal; margin-top: 0.5rem; }
+    .event-md-h2 { font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 700; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; margin: 0.25rem 0; display: block; }
+    .event-md-h3 { font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: 700; color: var(--gold-dim); letter-spacing: 0.06em; text-transform: uppercase; margin: 0.15rem 0; display: block; }
+    .event-md-quote { border-left: 3px solid var(--border-gold); padding: 0.1rem 0 0.1rem 0.75rem; color: var(--text-dim); font-style: italic; display: block; }
+    .event-md-code { background: rgba(0,0,0,0.35); border: 1px solid var(--border); padding: 0.05rem 0.3rem; font-family: monospace; font-size: 0.85em; border-radius: 2px; }
+    .event-md-spoiler { background: rgba(0,0,0,0.6); color: transparent; cursor: pointer; padding: 0 3px; border-radius: 2px; transition: color 0.15s, background 0.15s; user-select: none; }
+    .event-md-spoiler.revealed { color: var(--text); background: rgba(0,0,0,0.25); }
     .event-multi-item { padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-gold); }
     .event-multi-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .event-multi-name { font-family: 'Libre Baskerville', serif; font-size: 1rem; font-weight: 700; background: linear-gradient(90deg, #d45f20, #e08070); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -237,6 +243,9 @@
         var pill = document.createElement('div');
         pill.className = 'cal-event-pill';
         pill.textContent = e.name;
+        (function(evt) {
+          pill.onclick = function(ev) { ev.stopPropagation(); openModalById(evt.id); };
+        })(e);
         cell.appendChild(pill);
       });
       if (events.length > 2) {
@@ -245,9 +254,6 @@
         more.textContent = '+' + (events.length - 2) + ' more';
         cell.appendChild(more);
       }
-      (function(evts) {
-        cell.onclick = function() { openDayModal(evts); };
-      })(events);
     }
 
     return cell;
@@ -266,8 +272,8 @@
     var html = '';
     upcoming.forEach(function(e) {
       var dt = new Date(e.start);
-      var timeStr = dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      var dateStr = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      var timeStr = dt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      var dateStr = dt.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
       var liveBadge = e.status === 'active' ? '<span class="status-badge">LIVE</span>' : '';
       var sub = esc(dateStr) + ' &middot; ' + timeStr + (e.location ? ' &middot; ' + esc(e.location) : '');
       var intStr = e.interested > 0 ? '<div class="upcoming-interested">&#9733; ' + e.interested + ' interested</div>' : '';
@@ -289,49 +295,62 @@
 
   function openModalById(id) {
     var e = eventsById[id];
-    if (e) openDayModal([e]);
+    if (e) openEventModal(e);
   }
 
-  function openDayModal(events) {
+  function openEventModal(e) {
     var bannerWrap = document.getElementById('eventBannerWrap');
     var body = document.getElementById('eventModalBody');
 
-    if (events.length === 1) {
-      var e = events[0];
-      document.getElementById('eventModalTitle').textContent = e.name;
+    document.getElementById('eventModalTitle').textContent = e.name;
 
-      if (e.image) {
-        bannerWrap.className = 'event-banner-wrap';
-        bannerWrap.innerHTML = '<img class="event-banner-img" src="' + esc(e.image) + '" alt="" onerror="this.parentNode.style.display=\'none\'"/>';
-      } else {
-        bannerWrap.className = '';
-        bannerWrap.innerHTML = '';
-      }
-
-      body.innerHTML = buildEventBody(e);
+    if (e.image) {
+      bannerWrap.className = 'event-banner-wrap';
+      bannerWrap.innerHTML = '<img class="event-banner-img" src="' + esc(e.image) + '" alt="" onerror="this.parentNode.style.display=\'none\'"/>';
     } else {
-      var dt = new Date(events[0].start);
-      document.getElementById('eventModalTitle').textContent = MONTHS[dt.getMonth()] + ' ' + dt.getDate();
       bannerWrap.className = '';
       bannerWrap.innerHTML = '';
-      body.innerHTML = events.map(function(e) {
-        return '<div class="event-multi-item"><div class="event-multi-name">' + esc(e.name) + '</div>' + buildEventBody(e) + '</div>';
-      }).join('');
     }
 
+    body.innerHTML = buildEventBody(e);
     document.getElementById('eventModal').classList.add('open');
+  }
+
+  function applyInlineMd(s) {
+    s = s.replace(/\|\|(.+?)\|\|/g, '<span class="event-md-spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>');
+    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    s = s.replace(/__(.+?)__/g, '<u>$1</u>');
+    s = s.replace(/~~(.+?)~~/g, '<s>$1</s>');
+    s = s.replace(/`(.+?)`/g, '<code class="event-md-code">$1</code>');
+    return s;
+  }
+
+  function renderDiscordMarkdown(text) {
+    if (!text) return '';
+    var lines = text.split('\n');
+    var html = lines.map(function(line) {
+      var s = line.replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+      if (/^### /.test(s)) return '<span class="event-md-h3">' + applyInlineMd(s.slice(4)) + '</span>';
+      if (/^## /.test(s))  return '<span class="event-md-h2">' + applyInlineMd(s.slice(3)) + '</span>';
+      if (/^&gt; /.test(s)) return '<span class="event-md-quote">' + applyInlineMd(s.slice(5)) + '</span>';
+      return applyInlineMd(s);
+    });
+    return html.join('<br>');
   }
 
   function buildEventBody(e) {
     var dt = new Date(e.start);
-    var dateStr = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    var timeStr = dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    var dateStr = dt.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var timeStr = dt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     if (e.end) {
-      timeStr += ' – ' + new Date(e.end).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      timeStr += ' – ' + new Date(e.end).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     }
 
     var stats = [{ val: dateStr, label: 'Date' }, { val: timeStr, label: 'Time' }];
-    if (e.location)   stats.push({ val: e.location,   label: 'Location' });
+    if (e.location)       stats.push({ val: e.location,   label: 'Location' });
     if (e.interested > 0) stats.push({ val: e.interested, label: 'Interested' });
 
     return (
@@ -343,7 +362,7 @@
           '</div>';
       }).join('') +
       '</div>' +
-      (e.description ? '<div class="event-desc">' + esc(e.description) + '</div>' : '') +
+      (e.description ? '<div class="event-desc">' + renderDiscordMarkdown(e.description) + '</div>' : '') +
       '<div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">' +
         '<a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener" ' +
            'style="font-family:\'Cinzel\',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none;">' +
