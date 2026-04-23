@@ -11,7 +11,7 @@ const client = new Client({
 
 const DISCORD_TOKEN   = process.env.DISCORD_TOKEN;
 const CLAN_CHANNEL_ID = process.env.CLAN_CHANNEL_ID;
-const API_BASE        = process.env.VERCEL_URL || 'https://vintage-chi.vercel.app';
+const API_BASE        = process.env.VERCEL_URL || 'https://vintageosrs.com';
 const BOT_SECRET      = process.env.BOT_SECRET;
 
 // Go back to Jan 1 2020
