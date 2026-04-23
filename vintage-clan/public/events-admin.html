@@ -399,11 +399,11 @@
 
     var url, method;
     if (editingId) {
-      url = '/api/events/update';
+      url = '/api/events';
       method = 'PATCH';
       payload.event_id = editingId;
     } else {
-      url = '/api/events/create';
+      url = '/api/events';
       method = 'POST';
     }
 
@@ -453,7 +453,7 @@
     btn.disabled = true;
     btn.textContent = 'Cancelling...';
 
-    fetch('/api/events/cancel', {
+    fetch('/api/events', {
       method:      'DELETE',
       credentials: 'same-origin',
       headers:     { 'Content-Type': 'application/json' },

@@ -121,7 +121,7 @@ async function syncEvents() {
       }))
       .sort((a, b) => new Date(a.start) - new Date(b.start));
 
-    const push = await fetch(`${API_BASE}/api/ingest-events`, {
+    const push = await fetch(`${API_BASE}/api/events`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-bot-secret': BOT_SECRET },
       body: JSON.stringify(events),
