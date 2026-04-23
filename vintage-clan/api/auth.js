@@ -66,7 +66,9 @@ module.exports = async (req, res) => {
         `https://discord.com/api/v10/guilds/${GUILD_ID}/members/${user.id}`,
         { headers: { Authorization: `Bot ${BOT_TOKEN}` } }
       );
-      const roles = memberRes.ok ? (await memberRes.json()).roles || [] : [];
+      const memberBody = await memberRes.json();
+      console.log('[auth/callback] member fetch status:', memberRes.status, 'roles:', memberBody.roles, 'staffIds:', getStaffRoleIds());
+      const roles = memberRes.ok ? (memberBody.roles || []) : [];
       const is_staff = roles.some(r => getStaffRoleIds().includes(r));
 
       res.setHeader('Set-Cookie', buildSessionCookie({ discord_id: user.id, username: user.username, avatar: user.avatar || null, roles, is_staff }));
