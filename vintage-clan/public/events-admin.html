@@ -27,11 +27,12 @@
 
     /* ── EVENTS LIST ── */
     .admin-event { display: flex; align-items: flex-start; gap: 1.25rem; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--border-gold); margin-bottom: 1px; transition: background 0.15s; }
-    .admin-event:hover { background: var(--surface2); }
+    .admin-event:hover { background: var(--surface2); border-left-color: var(--gold); }
     .admin-event-img { width: 72px; height: 48px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
     .admin-event-img-placeholder { width: 72px; height: 48px; background: var(--bg3); border: 1px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-faint); font-size: 1.2rem; }
     .admin-event-info { flex: 1; min-width: 0; }
-    .admin-event-name { font-family: 'Cinzel', serif; font-size: 0.82rem; color: var(--text); letter-spacing: 0.04em; margin-bottom: 0.25rem; }
+    .admin-event-name { font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--text); letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+    .admin-event-date { font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 700; color: var(--gold); letter-spacing: 0.05em; margin-bottom: 0.2rem; }
     .admin-event-meta { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
     .admin-event-actions { display: flex; gap: 0.5rem; flex-shrink: 0; align-self: center; }
     .action-btn { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); background: none; padding: 0.38rem 0.85rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
@@ -42,11 +43,11 @@
     .action-btn.cancel { color: #d07070; border-color: rgba(192,96,96,0.4); }
     .action-btn.cancel:hover { color: #e08080; border-color: rgba(192,96,96,0.7); background: rgba(192,96,96,0.1); }
 
-    /* ── EVENT FORM MODAL ── */
-    .form-row { margin-bottom: 1.25rem; }
-    .form-row label { display: block; font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
-    .form-row label span { color: var(--text-dim); font-size: 0.62rem; text-transform: none; letter-spacing: 0; margin-left: 0.5rem; }
-    .form-input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'Crimson Text', Georgia, serif; font-size: 0.95rem; padding: 0.55rem 0.85rem; outline: none; transition: border-color 0.2s; }
+    /* ── EVENT FORM ── */
+    .form-row { margin-bottom: 1.4rem; }
+    .form-label { display: block; font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.55rem; }
+    .form-label span { color: var(--text-dim); font-size: 0.62rem; text-transform: none; letter-spacing: 0; margin-left: 0.5rem; font-family: 'Crimson Text', serif; }
+    .form-input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'Crimson Text', Georgia, serif; font-size: 0.95rem; padding: 0.6rem 0.9rem; outline: none; transition: border-color 0.2s; }
     .form-input:focus { border-color: var(--gold-dim); }
     .form-input::placeholder { color: var(--text-faint); }
     textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.6; }
@@ -59,12 +60,12 @@
 
     /* ── INLINE FORM PANEL ── */
     .event-form-panel { border: 1px solid var(--border-gold); background: var(--surface); margin-bottom: 2rem; }
-    .form-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .form-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border-gold); background: var(--bg3); }
     .form-panel-title { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
     .form-panel-discard { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; background: none; border: 1px solid var(--border-gold); color: var(--text-dim); padding: 0.3rem 0.85rem; cursor: pointer; transition: all 0.2s; }
     .form-panel-discard:hover { border-color: #c06060; color: #e08080; background: rgba(192,96,96,0.06); }
-    .form-panel-body { padding: 1.5rem; }
-    .form-panel-actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
+    .form-panel-body { padding: 1.75rem; }
+    .form-panel-actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
 
     /* ── MARKDOWN TOOLBAR ── */
     .md-toolbar { display: flex; gap: 2px; margin-bottom: 0.4rem; flex-wrap: wrap; }
@@ -86,9 +87,55 @@
     .section-divider-line span { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold-dim); white-space: nowrap; }
     .section-divider-line::before, .section-divider-line::after { content: ''; flex: 1; height: 1px; background: var(--border-gold); }
 
+    /* ── CUSTOM DATETIME PICKER ── */
+    .dt-field { position: relative; }
+    .dt-display { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'Crimson Text', Georgia, serif; font-size: 0.95rem; padding: 0.6rem 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.2s; user-select: none; min-height: 42px; }
+    .dt-display:hover, .dt-display.open { border-color: var(--gold-dim); }
+    .dt-display-text { color: var(--text); }
+    .dt-display-text.placeholder { color: var(--text-faint); }
+    .dt-display-icon { color: var(--gold-dim); font-size: 0.8rem; flex-shrink: 0; margin-left: 0.5rem; transition: transform 0.2s; }
+    .dt-display.open .dt-display-icon { transform: rotate(180deg); }
+
+    .dt-dropdown { position: absolute; top: calc(100% + 2px); left: 0; z-index: 500; background: var(--bg2); border: 1px solid var(--border-gold); min-width: 340px; display: none; box-shadow: 0 12px 40px rgba(0,0,0,0.7); }
+    .dt-dropdown.open { display: flex; flex-direction: column; }
+
+    /* Calendar part */
+    .dt-cal { padding: 1rem; }
+    .dt-cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; }
+    .dt-cal-month { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
+    .dt-cal-arrow { background: none; border: 1px solid var(--border-gold); color: var(--gold-dim); font-size: 0.7rem; width: 26px; height: 26px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .dt-cal-arrow:hover { border-color: var(--gold); color: var(--gold); background: rgba(212,95,32,0.1); }
+    .dt-cal-headers { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 4px; }
+    .dt-cal-hdr { font-family: 'Cinzel', serif; font-size: 0.52rem; letter-spacing: 0.15em; text-align: center; color: var(--text-faint); text-transform: uppercase; padding: 0.25rem 0; }
+    .dt-cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+    .dt-day { font-family: 'Cinzel', serif; font-size: 0.72rem; text-align: center; padding: 0.35rem 0; cursor: pointer; border: 1px solid transparent; transition: all 0.12s; color: var(--text-dim); }
+    .dt-day:hover:not(.other):not(.selected) { background: rgba(212,95,32,0.12); color: var(--gold); border-color: var(--border-gold); }
+    .dt-day.other { color: var(--text-faint); opacity: 0.35; cursor: default; }
+    .dt-day.today { color: var(--gold-light); border-color: var(--border-gold); }
+    .dt-day.selected { background: rgba(212,95,32,0.25); color: var(--gold); border-color: var(--gold-dim); font-weight: 700; }
+    .dt-day.past { opacity: 0.4; }
+
+    /* Time scroller part */
+    .dt-time-bar { border-top: 1px solid var(--border-gold); background: var(--bg3); padding: 0.85rem 1rem; display: flex; align-items: center; gap: 1rem; }
+    .dt-time-label { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dim); flex-shrink: 0; }
+    .dt-time-scrollers { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
+    .dt-scroller { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .dt-scroller-label { font-family: 'Cinzel', serif; font-size: 0.52rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-faint); }
+    .dt-scroller-wrap { display: flex; flex-direction: column; align-items: center; background: var(--surface); border: 1px solid var(--border-gold); overflow: hidden; }
+    .dt-scroller-btn { background: none; border: none; color: var(--gold-dim); cursor: pointer; font-size: 0.65rem; padding: 0.25rem 0.6rem; transition: all 0.15s; line-height: 1; }
+    .dt-scroller-btn:hover { color: var(--gold); background: rgba(212,95,32,0.1); }
+    .dt-scroller-val { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold); font-weight: 700; padding: 0.3rem 0.75rem; min-width: 48px; text-align: center; background: rgba(212,95,32,0.05); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .dt-sep { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--gold-dim); font-weight: 700; align-self: flex-end; margin-bottom: 0.5rem; padding: 0 0.1rem; }
+    .dt-done { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(212,95,32,0.15); color: var(--gold); border: 1px solid var(--gold-dim); padding: 0.45rem 1rem; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .dt-done:hover { background: rgba(212,95,32,0.3); border-color: var(--gold); }
+
+    /* Hidden native input (holds actual value) */
+    .dt-hidden { display: none; }
+
     @media (max-width: 600px) {
       .form-row-2 { grid-template-columns: 1fr; }
       .admin-event-img, .admin-event-img-placeholder { display: none; }
+      .dt-dropdown { min-width: 290px; }
     }
   </style>
 </head>
@@ -109,7 +156,6 @@
 
 <div class="page">
 
-  <!-- ── HEADER ── -->
   <div class="section-header">
     <h2 class="section-title">Manage Events</h2>
     <div class="section-divider">
@@ -119,10 +165,10 @@
     </div>
   </div>
 
-  <!-- ── NOT LOGGED IN ── -->
+  <!-- NOT LOGGED IN -->
   <div id="stateLogin" class="auth-gate" style="display:none;">
     <div class="auth-gate-title">Staff Login Required</div>
-    <p style="font-family:'Crimson Text',serif;font-size:0.95rem;color:var(--text-dim);max-width:380px;">Sign in with Discord to verify your role. Only clan staff can create or manage events.</p>
+    <p style="font-family:'Crimson Text',serif;font-size:1rem;color:var(--text-dim);max-width:380px;line-height:1.7;">Sign in with Discord to verify your role. Only clan staff can create or manage events.</p>
     <a href="/api/auth/login" class="discord-login-btn">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.082.114 18.1.128 18.11a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
       Login with Discord
@@ -130,14 +176,14 @@
     <div id="loginError" style="display:none;font-family:'Cinzel',serif;font-size:0.65rem;color:#c06060;letter-spacing:0.1em;"></div>
   </div>
 
-  <!-- ── ACCESS DENIED ── -->
+  <!-- ACCESS DENIED -->
   <div id="stateNoAccess" class="auth-gate" style="display:none;">
     <div class="auth-gate-title">Access Denied</div>
-    <p style="font-family:'Crimson Text',serif;font-size:0.95rem;color:var(--text-dim);max-width:380px;">Your Discord account doesn't have an event management role. Contact a member of the Staff team if you believe this is an error.</p>
+    <p style="font-family:'Crimson Text',serif;font-size:1rem;color:var(--text-dim);max-width:380px;line-height:1.7;">Your Discord account doesn't have an event management role. Contact a member of the Staff team if you believe this is an error.</p>
     <button onclick="logout()" class="logout-btn" style="margin-top:0.5rem;">Sign Out</button>
   </div>
 
-  <!-- ── STAFF PANEL ── -->
+  <!-- STAFF PANEL -->
   <div id="stateAdmin" style="display:none;">
 
     <!-- User bar -->
@@ -160,12 +206,14 @@
         <button class="form-panel-discard" onclick="closeFormPanel()">✕ Discard</button>
       </div>
       <div class="form-panel-body">
+
         <div class="form-row">
-          <label>Event Name</label>
+          <label class="form-label">Event Name</label>
           <input class="form-input" id="fName" type="text" placeholder="e.g. Vardorvis Power Hour" maxlength="100" oninput="saveDraft()" />
         </div>
+
         <div class="form-row">
-          <label>Description <span>(optional — Discord markdown supported)</span></label>
+          <label class="form-label">Description <span>(optional — Discord markdown supported)</span></label>
           <div class="md-toolbar">
             <button class="md-btn" onclick="mdWrap('**','**')" title="Bold"><strong>B</strong></button>
             <button class="md-btn" onclick="mdWrap('*','*')" title="Italic"><em>I</em></button>
@@ -178,24 +226,92 @@
           </div>
           <textarea class="form-input" id="fDesc" rows="6" placeholder="Details, requirements, sign-up info..." maxlength="1000" oninput="saveDraft()"></textarea>
         </div>
+
         <div class="form-row form-row-2">
           <div>
-            <label>Start Date &amp; Time</label>
-            <input class="form-input" id="fStart" type="datetime-local" oninput="saveDraft()" />
+            <label class="form-label">Start Date &amp; Time</label>
+            <div class="dt-field" id="dtFieldStart">
+              <div class="dt-display" id="dtDisplayStart" onclick="togglePicker('start')">
+                <span class="dt-display-text placeholder" id="dtTextStart">Select date &amp; time</span>
+                <span class="dt-display-icon">▾</span>
+              </div>
+              <div class="dt-dropdown" id="dtDropStart">
+                <div class="dt-cal" id="dtCalStart"></div>
+                <div class="dt-time-bar">
+                  <span class="dt-time-label">Time</span>
+                  <div class="dt-time-scrollers">
+                    <div class="dt-scroller">
+                      <span class="dt-scroller-label">Hour</span>
+                      <div class="dt-scroller-wrap">
+                        <button class="dt-scroller-btn" onclick="adjustTime('start','h',1)">▲</button>
+                        <div class="dt-scroller-val" id="dtHourStart">12</div>
+                        <button class="dt-scroller-btn" onclick="adjustTime('start','h',-1)">▼</button>
+                      </div>
+                    </div>
+                    <span class="dt-sep">:</span>
+                    <div class="dt-scroller">
+                      <span class="dt-scroller-label">Min</span>
+                      <div class="dt-scroller-wrap">
+                        <button class="dt-scroller-btn" onclick="adjustTime('start','m',15)">▲</button>
+                        <div class="dt-scroller-val" id="dtMinStart">00</div>
+                        <button class="dt-scroller-btn" onclick="adjustTime('start','m',-15)">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                  <button class="dt-done" onclick="closePicker('start')">Done</button>
+                </div>
+              </div>
+              <input class="dt-hidden" type="datetime-local" id="fStart" oninput="saveDraft()" />
+            </div>
           </div>
           <div>
-            <label>End Date &amp; Time <span>(optional)</span></label>
-            <input class="form-input" id="fEnd" type="datetime-local" oninput="saveDraft()" />
+            <label class="form-label">End Date &amp; Time <span>(optional)</span></label>
+            <div class="dt-field" id="dtFieldEnd">
+              <div class="dt-display" id="dtDisplayEnd" onclick="togglePicker('end')">
+                <span class="dt-display-text placeholder" id="dtTextEnd">Select date &amp; time</span>
+                <span class="dt-display-icon">▾</span>
+              </div>
+              <div class="dt-dropdown" id="dtDropEnd">
+                <div class="dt-cal" id="dtCalEnd"></div>
+                <div class="dt-time-bar">
+                  <span class="dt-time-label">Time</span>
+                  <div class="dt-time-scrollers">
+                    <div class="dt-scroller">
+                      <span class="dt-scroller-label">Hour</span>
+                      <div class="dt-scroller-wrap">
+                        <button class="dt-scroller-btn" onclick="adjustTime('end','h',1)">▲</button>
+                        <div class="dt-scroller-val" id="dtHourEnd">12</div>
+                        <button class="dt-scroller-btn" onclick="adjustTime('end','h',-1)">▼</button>
+                      </div>
+                    </div>
+                    <span class="dt-sep">:</span>
+                    <div class="dt-scroller">
+                      <span class="dt-scroller-label">Min</span>
+                      <div class="dt-scroller-wrap">
+                        <button class="dt-scroller-btn" onclick="adjustTime('end','m',15)">▲</button>
+                        <div class="dt-scroller-val" id="dtMinEnd">00</div>
+                        <button class="dt-scroller-btn" onclick="adjustTime('end','m',-15)">▼</button>
+                      </div>
+                    </div>
+                  </div>
+                  <button class="dt-done" onclick="closePicker('end')">Done</button>
+                </div>
+              </div>
+              <input class="dt-hidden" type="datetime-local" id="fEnd" oninput="saveDraft()" />
+            </div>
           </div>
         </div>
+
         <div class="form-row">
-          <label>Location <span>(optional — defaults to "In-Game")</span></label>
+          <label class="form-label">Location <span>(optional — defaults to "In-Game")</span></label>
           <input class="form-input" id="fLocation" type="text" placeholder="In-Game / Voice Channel / etc." maxlength="200" oninput="saveDraft()" />
         </div>
+
         <div class="form-row">
-          <label>Banner Image URL <span>(optional)</span></label>
+          <label class="form-label">Banner Image URL <span>(optional)</span></label>
           <input class="form-input" id="fImage" type="url" placeholder="https://..." />
         </div>
+
         <div class="form-error" id="formError"></div>
         <div class="form-panel-actions">
           <button class="form-submit" id="formSubmit" onclick="submitForm()">Create Event</button>
@@ -212,9 +328,9 @@
 
   </div>
 
-</div><!-- /page -->
+</div>
 
-<!-- ── CANCEL CONFIRM MODAL ── -->
+<!-- CANCEL CONFIRM MODAL -->
 <div class="modal" id="confirmModal">
   <div class="modal-backdrop" onclick="closeConfirmModal()"></div>
   <div class="modal-box" style="max-width:440px;">
@@ -244,14 +360,176 @@
 </footer>
 
 <script>
-  var currentUser   = null;
-  var allEvents     = [];
-  var editingId     = null;  // non-null when editing an existing event
-  var cancelTarget  = null;  // event object pending cancel confirm
+  var currentUser  = null;
+  var allEvents    = [];
+  var editingId    = null;
+  var cancelTarget = null;
 
-  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_LONG  = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DAY_NAMES    = ['Mo','Tu','We','Th','Fr','Sa','Su'];
 
-  // ── INIT ──
+  // ── DATETIME PICKER STATE ──────────────────────────────────────────────
+
+  var pickerState = {
+    start: { year: null, month: null, day: null, hour: 12, min: 0, open: false },
+    end:   { year: null, month: null, day: null, hour: 12, min: 0, open: false }
+  };
+
+  // Initialise calendar view to current month
+  (function() {
+    var now = new Date();
+    pickerState.start.year  = now.getFullYear();
+    pickerState.start.month = now.getMonth();
+    pickerState.end.year    = now.getFullYear();
+    pickerState.end.month   = now.getMonth();
+  })();
+
+  function togglePicker(id) {
+    var other = id === 'start' ? 'end' : 'start';
+    if (pickerState[other].open) closePicker(other);
+    if (pickerState[id].open) { closePicker(id); return; }
+    pickerState[id].open = true;
+    document.getElementById('dtDrop' + cap(id)).classList.add('open');
+    document.getElementById('dtDisplay' + cap(id)).classList.add('open');
+    renderPickerCal(id);
+  }
+
+  function closePicker(id) {
+    pickerState[id].open = false;
+    document.getElementById('dtDrop' + cap(id)).classList.remove('open');
+    document.getElementById('dtDisplay' + cap(id)).classList.remove('open');
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function renderPickerCal(id) {
+    var s = pickerState[id];
+    var container = document.getElementById('dtCal' + cap(id));
+    var now = new Date();
+
+    // Nav row
+    var html = '<div class="dt-cal-nav">' +
+      '<button class="dt-cal-arrow" onclick="shiftPickerMonth(\'' + id + '\',-1)">&#8249;</button>' +
+      '<span class="dt-cal-month">' + MONTHS_LONG[s.month] + ' ' + s.year + '</span>' +
+      '<button class="dt-cal-arrow" onclick="shiftPickerMonth(\'' + id + '\',1)">&#8250;</button>' +
+      '</div>';
+
+    // Day headers
+    html += '<div class="dt-cal-headers">';
+    DAY_NAMES.forEach(function(d) { html += '<div class="dt-cal-hdr">' + d + '</div>'; });
+    html += '</div>';
+
+    // Day grid
+    html += '<div class="dt-cal-grid">';
+    var firstDow = (new Date(s.year, s.month, 1).getDay() + 6) % 7; // Mon=0
+    var daysInMonth = new Date(s.year, s.month + 1, 0).getDate();
+    var prevLast = new Date(s.year, s.month, 0).getDate();
+
+    for (var i = 0; i < firstDow; i++) {
+      html += '<div class="dt-day other">' + (prevLast - firstDow + 1 + i) + '</div>';
+    }
+    for (var d = 1; d <= daysInMonth; d++) {
+      var cls = 'dt-day';
+      var isToday = s.year === now.getFullYear() && s.month === now.getMonth() && d === now.getDate();
+      var isSelected = s.day === d;
+      var isPast = new Date(s.year, s.month, d) < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (isSelected) cls += ' selected';
+      else if (isToday) cls += ' today';
+      if (isPast) cls += ' past';
+      html += '<div class="' + cls + '" onclick="selectDay(\'' + id + '\',' + d + ')">' + d + '</div>';
+    }
+    var filled = firstDow + daysInMonth;
+    var trailing = (7 - (filled % 7)) % 7;
+    for (var i = 1; i <= trailing; i++) {
+      html += '<div class="dt-day other">' + i + '</div>';
+    }
+    html += '</div>';
+
+    container.innerHTML = html;
+    // Update time scrollers
+    document.getElementById('dtHour' + cap(id)).textContent = pad(s.hour);
+    document.getElementById('dtMin'  + cap(id)).textContent = pad(s.min);
+  }
+
+  function shiftPickerMonth(id, delta) {
+    var s = pickerState[id];
+    s.month += delta;
+    if (s.month > 11) { s.month = 0; s.year++; }
+    if (s.month < 0)  { s.month = 11; s.year--; }
+    renderPickerCal(id);
+  }
+
+  function selectDay(id, d) {
+    var s = pickerState[id];
+    s.day = d;
+    renderPickerCal(id);
+    commitPickerValue(id);
+  }
+
+  function adjustTime(id, part, delta) {
+    var s = pickerState[id];
+    if (part === 'h') {
+      s.hour = (s.hour + delta + 24) % 24;
+    } else {
+      s.min = (s.min + delta + 60) % 60;
+    }
+    document.getElementById('dtHour' + cap(id)).textContent = pad(s.hour);
+    document.getElementById('dtMin'  + cap(id)).textContent = pad(s.min);
+    if (s.day !== null) commitPickerValue(id);
+  }
+
+  function commitPickerValue(id) {
+    var s = pickerState[id];
+    if (s.day === null) return;
+    var isoVal = s.year + '-' + pad(s.month + 1) + '-' + pad(s.day) + 'T' + pad(s.hour) + ':' + pad(s.min);
+    document.getElementById('f' + cap(id)).value = isoVal;
+    // Update display
+    var displayText = MONTHS_SHORT[s.month] + ' ' + s.day + ', ' + s.year + '  ·  ' + pad(s.hour) + ':' + pad(s.min);
+    var textEl = document.getElementById('dtText' + cap(id));
+    textEl.textContent = displayText;
+    textEl.classList.remove('placeholder');
+    saveDraft();
+  }
+
+  function setPickerFromISO(id, isoStr) {
+    if (!isoStr) return;
+    var d = new Date(isoStr);
+    var s = pickerState[id];
+    s.year  = d.getFullYear();
+    s.month = d.getMonth();
+    s.day   = d.getDate();
+    s.hour  = d.getHours();
+    s.min   = d.getMinutes();
+    commitPickerValue(id);
+  }
+
+  function clearPicker(id) {
+    var s = pickerState[id];
+    s.day = null;
+    var now = new Date();
+    s.year  = now.getFullYear();
+    s.month = now.getMonth();
+    s.hour  = 12; s.min = 0;
+    document.getElementById('f' + cap(id)).value = '';
+    var textEl = document.getElementById('dtText' + cap(id));
+    textEl.textContent = id === 'end' ? 'Select date & time' : 'Select date & time';
+    textEl.classList.add('placeholder');
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  // Close pickers when clicking outside
+  document.addEventListener('click', function(e) {
+    ['start','end'].forEach(function(id) {
+      if (!pickerState[id].open) return;
+      var field = document.getElementById('dtField' + cap(id));
+      if (!field.contains(e.target)) closePicker(id);
+    });
+  });
+
+  // ── APP LOGIC ──────────────────────────────────────────────────────────
+
   function init() {
     var params = new URLSearchParams(window.location.search);
     var error  = params.get('error');
@@ -283,7 +561,6 @@
     document.getElementById('stateAdmin').style.display    = state === 'admin'    ? 'block': 'none';
   }
 
-  // ── USER BAR ──
   function renderUserBar() {
     document.getElementById('userNameLabel').textContent = currentUser.username;
     var wrap = document.getElementById('userAvatarWrap');
@@ -299,13 +576,11 @@
     }
   }
 
-  // ── LOGOUT ──
   function logout() {
     fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
       .finally(function() { window.location.href = '/events-admin'; });
   }
 
-  // ── LOAD EVENTS ──
   function loadEvents() {
     document.getElementById('adminLoading').style.display = 'block';
     document.getElementById('adminEventsList').style.display = 'none';
@@ -325,7 +600,6 @@
   function renderEventsList() {
     document.getElementById('adminLoading').style.display = 'none';
     var list = document.getElementById('adminEventsList');
-
     var now = new Date();
     var upcoming = allEvents.filter(function(e) { return new Date(e.start) >= now; });
 
@@ -337,25 +611,25 @@
 
     list.innerHTML = '';
     upcoming.forEach(function(e) {
-      var dt    = new Date(e.start);
-      var dateStr = MONTHS[dt.getMonth()] + ' ' + dt.getDate() + ', ' + dt.getFullYear();
+      var dt      = new Date(e.start);
+      var dayNum  = dt.getDate();
+      var monStr  = MONTHS_SHORT[dt.getMonth()];
+      var yearStr = dt.getFullYear();
       var timeStr = dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
       var row = document.createElement('div');
       row.className = 'admin-event';
 
-      var imgEl;
-      if (e.image) {
-        imgEl = '<img class="admin-event-img" src="' + esc(e.image) + '" alt="" onerror="this.style.display=\'none\'"/>';
-      } else {
-        imgEl = '<div class="admin-event-img-placeholder">⚔</div>';
-      }
+      var imgEl = e.image
+        ? '<img class="admin-event-img" src="' + esc(e.image) + '" alt="" onerror="this.style.display=\'none\'"/>'
+        : '<div class="admin-event-img-placeholder">⚔</div>';
 
       row.innerHTML =
         imgEl +
         '<div class="admin-event-info">' +
           '<div class="admin-event-name">' + esc(e.name) + '</div>' +
-          '<div class="admin-event-meta">' + esc(dateStr) + ' &middot; ' + timeStr + (e.location ? ' &middot; ' + esc(e.location) : '') + '</div>' +
+          '<div class="admin-event-date">' + dayNum + ' ' + monStr + ' ' + yearStr + ' &middot; ' + timeStr + '</div>' +
+          '<div class="admin-event-meta">' + (e.location ? esc(e.location) : 'In-Game') + '</div>' +
         '</div>' +
         '<div class="admin-event-actions">' +
           '<button class="action-btn edit" onclick="openEditPanel(\'' + e.id + '\')">Edit</button>' +
@@ -369,21 +643,20 @@
     list.style.display = 'block';
   }
 
-  // ── INLINE FORM PANEL ──
   function openCreatePanel() {
     editingId = null;
     document.getElementById('formPanelTitle').textContent = 'Create New Event';
     document.getElementById('formSubmit').textContent = 'Create Event';
     document.getElementById('formError').textContent = '';
-    // Restore draft if one exists
     var draft = {};
     try { draft = JSON.parse(localStorage.getItem('vintageEventDraft') || '{}'); } catch(e) {}
     document.getElementById('fName').value     = draft.name     || '';
     document.getElementById('fDesc').value     = draft.desc     || '';
-    document.getElementById('fStart').value    = draft.start    || '';
-    document.getElementById('fEnd').value      = draft.end      || '';
     document.getElementById('fLocation').value = draft.location || '';
     document.getElementById('fImage').value    = '';
+    clearPicker('start'); clearPicker('end');
+    if (draft.start) setPickerFromISO('start', draft.start);
+    if (draft.end)   setPickerFromISO('end',   draft.end);
     document.getElementById('createBtn').style.display = 'none';
     document.getElementById('eventFormPanel').style.display = 'block';
     document.getElementById('eventFormPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -397,17 +670,19 @@
     document.getElementById('formSubmit').textContent = 'Save Changes';
     document.getElementById('fName').value     = e.name        || '';
     document.getElementById('fDesc').value     = e.description || '';
-    document.getElementById('fStart').value    = e.start ? toLocalDatetimeInput(e.start) : '';
-    document.getElementById('fEnd').value      = e.end   ? toLocalDatetimeInput(e.end)   : '';
     document.getElementById('fLocation').value = e.location    || '';
     document.getElementById('fImage').value    = '';
     document.getElementById('formError').textContent = '';
+    clearPicker('start'); clearPicker('end');
+    if (e.start) setPickerFromISO('start', e.start);
+    if (e.end)   setPickerFromISO('end',   e.end);
     document.getElementById('createBtn').style.display = 'none';
     document.getElementById('eventFormPanel').style.display = 'block';
     document.getElementById('eventFormPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function closeFormPanel() {
+    closePicker('start'); closePicker('end');
     document.getElementById('eventFormPanel').style.display = 'none';
     document.getElementById('createBtn').style.display = 'inline-flex';
     if (!editingId) localStorage.removeItem('vintageEventDraft');
@@ -415,7 +690,7 @@
   }
 
   function saveDraft() {
-    if (editingId) return; // don't overwrite drafts while editing existing events
+    if (editingId) return;
     try {
       localStorage.setItem('vintageEventDraft', JSON.stringify({
         name:     document.getElementById('fName').value,
@@ -427,7 +702,6 @@
     } catch(e) {}
   }
 
-  // ── MARKDOWN TOOLBAR ──
   function mdWrap(before, after) {
     var ta = document.getElementById('fDesc');
     var start = ta.selectionStart, end = ta.selectionEnd;
@@ -436,8 +710,7 @@
     ta.value = ta.value.substring(0, start) + replacement + ta.value.substring(end);
     ta.selectionStart = start + before.length;
     ta.selectionEnd   = start + before.length + (sel || 'text').length;
-    ta.focus();
-    saveDraft();
+    ta.focus(); saveDraft();
   }
 
   function mdPrefix(prefix) {
@@ -446,8 +719,7 @@
     var lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
     ta.value = ta.value.substring(0, lineStart) + prefix + ta.value.substring(lineStart);
     ta.selectionStart = ta.selectionEnd = start + prefix.length;
-    ta.focus();
-    saveDraft();
+    ta.focus(); saveDraft();
   }
 
   function submitForm() {
@@ -471,53 +743,25 @@
     if (end)      payload.end = end;
     if (imageUrl) payload.image_url = imageUrl;
 
-    var url, method;
-    if (editingId) {
-      url = '/api/events';
-      method = 'PATCH';
-      payload.event_id = editingId;
-    } else {
-      url = '/api/events';
-      method = 'POST';
-    }
+    var url = '/api/events', method = editingId ? 'PATCH' : 'POST';
+    if (editingId) payload.event_id = editingId;
 
-    fetch(url, {
-      method:      method,
-      credentials: 'same-origin',
-      headers:     { 'Content-Type': 'application/json' },
-      body:        JSON.stringify(payload),
-    })
+    fetch(url, { method: method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
       .then(function(res) {
-        if (!res.ok) {
-          errEl.textContent = res.data.error || 'Something went wrong.';
-          btn.disabled = false;
-          btn.textContent = editingId ? 'Save Changes' : 'Create Event';
-          return;
-        }
+        if (!res.ok) { errEl.textContent = res.data.error || 'Something went wrong.'; btn.disabled = false; btn.textContent = editingId ? 'Save Changes' : 'Create Event'; return; }
         allEvents = res.data.events || [];
         localStorage.removeItem('vintageEventDraft');
         closeFormPanel();
         renderEventsList();
       })
-      .catch(function() {
-        errEl.textContent = 'Network error — please try again.';
-        btn.disabled = false;
-        btn.textContent = editingId ? 'Save Changes' : 'Create Event';
-      });
+      .catch(function() { errEl.textContent = 'Network error — please try again.'; btn.disabled = false; btn.textContent = editingId ? 'Save Changes' : 'Create Event'; });
   }
 
-  // ── ANNOUNCE TO DISCORD ──
   function notifyDiscord(eventId, btn) {
     var orig = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Posting...';
-    fetch('/api/events?action=notify', {
-      method:      'POST',
-      credentials: 'same-origin',
-      headers:     { 'Content-Type': 'application/json' },
-      body:        JSON.stringify({ event_id: eventId }),
-    })
+    btn.disabled = true; btn.textContent = 'Posting...';
+    fetch('/api/events?action=notify', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_id: eventId }) })
       .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
       .then(function(res) {
         if (!res.ok) { alert('Failed to post: ' + (res.data.error || 'Unknown error')); btn.disabled = false; btn.textContent = orig; return; }
@@ -527,7 +771,6 @@
       .catch(function() { alert('Network error — please try again.'); btn.disabled = false; btn.textContent = orig; });
   }
 
-  // ── CANCEL CONFIRM ──
   function openCancelConfirm(eventId) {
     cancelTarget = allEvents.find(function(x) { return x.id === eventId; });
     if (!cancelTarget) return;
@@ -545,43 +788,21 @@
   function confirmCancel() {
     if (!cancelTarget) return;
     var btn = document.getElementById('confirmDeleteBtn');
-    btn.disabled = true;
-    btn.textContent = 'Cancelling...';
-
-    fetch('/api/events', {
-      method:      'DELETE',
-      credentials: 'same-origin',
-      headers:     { 'Content-Type': 'application/json' },
-      body:        JSON.stringify({ event_id: cancelTarget.id }),
-    })
+    btn.disabled = true; btn.textContent = 'Cancelling...';
+    fetch('/api/events', { method: 'DELETE', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event_id: cancelTarget.id }) })
       .then(function(r) { return r.json(); })
-      .then(function(data) {
-        allEvents = data.events || [];
-        closeConfirmModal();
-        renderEventsList();
-      })
-      .catch(function() {
-        btn.disabled = false;
-        btn.textContent = 'Cancel Event';
-      });
+      .then(function(data) { allEvents = data.events || []; closeConfirmModal(); renderEventsList(); })
+      .catch(function() { btn.disabled = false; btn.textContent = 'Cancel Event'; });
   }
 
-  // ── HELPERS ──
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function(c) {
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
 
-  function toLocalDatetimeInput(isoStr) {
-    var d = new Date(isoStr);
-    var pad = function(n) { return String(n).padStart(2, '0'); };
-    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
-           'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  }
-
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeConfirmModal();
+    if (e.key === 'Escape') { closeConfirmModal(); closePicker('start'); closePicker('end'); }
   });
 
   init();
