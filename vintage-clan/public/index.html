@@ -106,8 +106,8 @@
     </a>
     <ul class="nav-links">
       <li><a href="#announcements">News</a></li>
-      <li><a href="/roster.html">Roster</a></li>
-      <li><a href="/events.html">Events</a></li>
+      <li><a href="/roster">Roster</a></li>
+      <li><a href="/events">Events</a></li>
     </ul>
 
   </nav>
@@ -448,7 +448,7 @@
     function showRosterPopup(name, event) {
       event.stopPropagation();
       rosterPopupName.textContent = name;
-      rosterPopupLink.href = '/roster.html?player=' + encodeURIComponent(name);
+      rosterPopupLink.href = '/roster?player=' + encodeURIComponent(name);
       var x = event.clientX, y = event.clientY;
       var pw = 210;
       if (x + pw > window.innerWidth) x = window.innerWidth - pw - 10;
