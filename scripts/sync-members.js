@@ -6,6 +6,7 @@ const {
   BACKUP_CHANNEL_ID,
   SUPABASE_URL,
   SUPABASE_SERVICE_KEY,
+  ARCHIVE_PASSWORD,
 } = process.env;
 
 async function main() {
@@ -43,7 +44,7 @@ async function main() {
   // 3. Extract
   console.log('Extracting...');
   fs.mkdirSync('extracted', { recursive: true });
-  execSync('7z x backup.7z -oextracted -y', { stdio: 'inherit' });
+    execSync(`7z x backup.7z -oextracted -y -p"${ARCHIVE_PASSWORD}"`, { stdio: 'pipe' });
 
   // 4. Locate the sqlite file
   const dbPath = findDb('extracted');
