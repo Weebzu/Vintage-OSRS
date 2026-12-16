@@ -584,9 +584,9 @@
         "tumeken's shadow (uncharged)":"Tumeken's Shadow","tumeken's shadow":"Tumeken's Shadow",
         "elidinis' ward":"Elidinis' Ward",'masori mask':'Masori Mask','masori body':'Masori Body','masori chaps':'Masori Chaps',
         "osmumten's fang":"Osmumten's Fang",'lightbearer':'Lightbearer','cursed phalanx':'Cursed Phalanx',
-        'zaryte crossbow':'Zaryte Crossbow','torva full helm (damaged)':'Torva Full Helm',
+        'zaryte vambraces':'Zaryte Vambraces','torva full helm (damaged)':'Torva Full Helm',
         'torva platebody (damaged)':'Torva Platebody','torva platelegs (damaged)':'Torva Platelegs',
-        'nihil horn':'Nihil Horn','nihil vambraces':'Nihil Vambraces','ancient hilt':'Ancient Hilt',
+        'nihil horn':'Nihil Horn','ancient hilt':'Ancient Hilt',
         'eye of ayak (uncharged)':'Eye of Ayak','eye of ayak':'Eye of Ayak',
         'avernic treads':'Avernic Treads','mokhaiotl cloth':'Mokhaiotl Cloth',
         'rondache':'Rondache',"zorya's tome (uncharged)":"Zorya's Tome","zorya's tome":"Zorya's Tome",
@@ -598,32 +598,9 @@
         'oathplate helm':'Oathplate Helm','oathplate chest':'Oathplate Chest','oathplate legs':'Oathplate Legs',
         'soulflame horn':'Soulflame Horn',
       };
-      var ITEM_ICONS = {
-        'scythe of vitur':'/api/icons?id=scythe_of_vitur','ghrazi rapier':'/api/icons?id=ghrazi_rapier',
-        'sanguinesti staff':'/api/icons?id=sanguinesti_staff','justiciar faceguard':'/api/icons?id=justiciar_faceguard',
-        'justiciar chestguard':'/api/icons?id=justiciar_chestguard','justiciar legguards':'/api/icons?id=justiciar_legguards',
-        'avernic defender hilt':'/api/icons?id=avernic_defender_hilt','twisted bow':'/api/icons?id=twisted_bow',
-        'kodai insignia':'/api/icons?id=kodai_insignia','elder maul':'/api/icons?id=elder_maul',
-        'dragon claws':'/api/icons?id=dragon_claws','ancestral hat':'/api/icons?id=ancestral_hat',
-        'ancestral robe top':'/api/icons?id=ancestral_robe_top','ancestral robe bottom':'/api/icons?id=ancestral_robe_bottom',
-        'dexterous prayer scroll':'/api/icons?id=dexterous_prayer_scroll','arcane prayer scroll':'/api/icons?id=arcane_prayer_scroll',
-        "dinh's bulwark":'/api/icons?id=dinhs_bulwark','dragon hunter crossbow':'/api/icons?id=dragon_hunter_crossbow',
-        'twisted buckler':'/api/icons?id=twisted_buckler',"tumeken's shadow":'/api/icons?id=tumulkens_shadow',
-        "elidinis' ward":'/api/icons?id=elidinis_ward','masori mask':'/api/icons?id=masori_mask',
-        'masori body':'/api/icons?id=masori_body','masori chaps':'/api/icons?id=masori_chaps',
-        "osmumten's fang":'/api/icons?id=osmumtens_fang','lightbearer':'/api/icons?id=lightbearer',
-        'zaryte crossbow':'/api/icons?id=zaryte_crossbow','torva full helm (damaged)':'/api/icons?id=torva_full_helm',
-        'torva platebody (damaged)':'/api/icons?id=torva_platebody','torva platelegs (damaged)':'/api/icons?id=torva_platelegs',
-        'nihil horn':'/api/icons?id=nihil_horn','ancient hilt':'/api/icons?id=ancient_hilt',
-        'rondache':'https://oldschool.runescape.wiki/images/Rondache.png',"zorya's tome":'https://oldschool.runescape.wiki/images/Zorya%27s_tome.png',
-        'horn of bran':'https://oldschool.runescape.wiki/images/Horn_of_Bran.png','ascension crossbows':'https://oldschool.runescape.wiki/images/Ascension_crossbows.png',
-        'obligator':'https://oldschool.runescape.wiki/images/Obligator.png',
-        'nightmare staff':'https://oldschool.runescape.wiki/images/Nightmare_staff.png',"inquisitor's mace":'https://oldschool.runescape.wiki/images/Inquisitor%27s_mace.png',
-        "inquisitor's great helm":'https://oldschool.runescape.wiki/images/Inquisitor%27s_great_helm.png',"inquisitor's hauberk":'https://oldschool.runescape.wiki/images/Inquisitor%27s_hauberk.png',
-        "inquisitor's plateskirt":'https://oldschool.runescape.wiki/images/Inquisitor%27s_plateskirt.png','eldritch orb':'https://oldschool.runescape.wiki/images/Eldritch_orb.png',
-        'harmonised orb':'https://oldschool.runescape.wiki/images/Harmonised_orb.png','volatile orb':'https://oldschool.runescape.wiki/images/Volatile_orb.png',
-        'oathplate helm':'https://oldschool.runescape.wiki/images/Oathplate_helm.png','oathplate chest':'https://oldschool.runescape.wiki/images/Oathplate_chest.png',
-        'oathplate legs':'https://oldschool.runescape.wiki/images/Oathplate_legs.png','soulflame horn':'https://oldschool.runescape.wiki/images/Soulflame_horn.png',
+      var ICON_NAMES = {
+        'scythe of vitur':'Scythe of Vitur (uncharged)',
+        'eye of ayak':'Eye of Ayak (uncharged)',
       };
 
       var lootFilter = 'all';
@@ -691,10 +668,10 @@
               items.forEach(function(d) {
                 var ik = d.item.toLowerCase();
                 var row = document.createElement('div'); row.className = 'loot-item-row';
-                var iconKey = ik.replace(' (uncharged)','').replace(' (damaged)','');
-                var iconSrc = ITEM_ICONS[iconKey] || ITEM_ICONS[ik] || '';
+                var iconName = ICON_NAMES[ik.replace(' (uncharged)', '')] || d.item;
+                var iconSrc = 'https://oldschool.runescape.wiki/images/' + encodeURIComponent(iconName.replace(/ /g, '_')) + '.png';
                 var dn = ITEM_DISPLAY[ik] || d.item;
-                row.innerHTML = (iconSrc ? '<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>' : '') +
+                row.innerHTML = '<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>' +
                   '<span class="loot-item-name">'+dn+'</span><span class="loot-item-count">'+Number(d.count).toLocaleString()+'</span>';
                 list.appendChild(row);
               });
