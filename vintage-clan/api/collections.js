@@ -1,6 +1,7 @@
 const fetch = require('node-fetch');
 
 const supabase = require('./_lib/supabase');
+const USER_AGENT = require('./_lib/user-agent');
 
 const GROUP_ID = 778;
 const CACHE_KEY = 'collections';
@@ -39,7 +40,7 @@ module.exports = async (req, res) => {
 
   try {
     const url = `https://templeosrs.com/api/collection-log/group_recent_items.php?group=${GROUP_ID}&limit=50`;
-    const r = await fetch(url, { headers: { 'User-Agent': 'VintageClanWebsite/1.0' } });
+    const r = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!r.ok) throw new Error(`TempleOSRS ${r.status}`);
 
     const json = await r.json();

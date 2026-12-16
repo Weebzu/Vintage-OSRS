@@ -1,4 +1,5 @@
 const fetch = require('node-fetch');
+const USER_AGENT = require('./_lib/user-agent');
 
 const BASE = 'https://raw.githubusercontent.com/wise-old-man/wise-old-man/master/app/public/img';
 
@@ -105,20 +106,20 @@ module.exports = async (req, res) => {
   if (imageCache.has(id)) {
     const { buffer, contentType } = imageCache.get(id);
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
     res.setHeader('Access-Control-Allow-Origin', '*');
     return res.send(buffer);
   }
 
   try {
     const url = `${BASE}/${PATHS[id]}`;
-    const response = await fetch(url);
+    const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!response.ok) throw new Error(`Failed: ${response.status}`);
     const buffer = await response.buffer();
     const contentType = response.headers.get('content-type') || 'image/png';
     imageCache.set(id, { buffer, contentType });
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.send(buffer);
   } catch (err) {
