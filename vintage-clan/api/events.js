@@ -1,9 +1,8 @@
-const { createClient } = require('@supabase/supabase-js');
 const { requireStaff } = require('./_lib/auth');
 const { refreshCache, imageUrlToDataUri, buildDiscordEventBody } = require('./_lib/events');
 const fetch = require('node-fetch');
 
-const supabase  = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const supabase  = require('./_lib/supabase');
 const BOT_TOKEN = process.env.EVENTS_BOT_TOKEN;
 const GUILD_ID  = process.env.DISCORD_GUILD_ID;
 const BOT_SECRET       = process.env.BOT_SECRET;
