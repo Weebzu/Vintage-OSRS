@@ -1,9 +1,4 @@
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY
-);
+const supabase = require('./_lib/supabase');
 
 function stripEscapes(str) {
   // Remove Discord custom emoji prefix e.g. <:Guideprices:1147702301298016349>

@@ -1,7 +1,6 @@
 const fetch = require('node-fetch');
-const { createClient } = require('@supabase/supabase-js');
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+const supabase = require('./_lib/supabase');
 
 const TEMPLE_GROUP_ID = 778;
 const WOM_GROUP_ID = 5313;

@@ -1,9 +1,4 @@
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY
-);
+const supabase = require('./_lib/supabase');
 
 async function getItemMapping() {
   const res = await fetch('https://prices.runescape.wiki/api/v1/osrs/mapping', {
