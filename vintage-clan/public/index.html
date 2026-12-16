@@ -47,7 +47,6 @@
     .gear-tooltip { display: none; position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); background: var(--bg2); border: 1px solid var(--gold-dim); color: var(--gold-light); font-size: 10px; white-space: nowrap; padding: 4px 8px; font-family: 'Crimson Text', Georgia, serif; pointer-events: none; z-index: 100; }
     .gear-cell:hover .gear-tooltip { display: block; }
     .gear-spacer { background: transparent; border-color: transparent; pointer-events: none; }
-    .gear-note { font-size: 0.6rem; color: var(--text-faint); font-style: italic; margin-bottom: 0.5rem; letter-spacing: 0.05em; }
     .death-charge-note { background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--gold-dim); padding: 0.65rem 1rem; font-size: 0.8rem; color: var(--text-dim); font-family: 'Crimson Text', Georgia, serif; margin-bottom: 1.75rem; }
     .death-charge-note strong { color: var(--gold); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.05em; }
     .kc-wrap { background: var(--bg3); border: 1px solid var(--border-gold); padding: 1.25rem; margin-bottom: 1rem; }
@@ -167,7 +166,6 @@
         <!-- GEAR -->
         <div class="req-block-title">Gear Requirements</div>
         <div class="gear-grid" id="reqGearGrid"></div>
-        <p class="gear-note">Hover to identify</p>
         <div class="death-charge-note">
           <strong>2× Death Charge Unlocked</strong> — <a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference" target="_blank" rel="noopener" style="color:var(--gold-dim);text-decoration:underline;text-decoration-color:var(--border-gold);font-family:'Crimson Text',Georgia,serif;font-size:0.8rem;">Rite of Vile Transference</a>.
         </div>
@@ -332,7 +330,7 @@
       {n:'Ultor ring',            u:'Ultor_ring'},
       {n:'Lightbearer',           u:'Lightbearer'},
       null, null,
-      {n:'Scythe of vitur',       u:'Scythe_of_vitur_%28uncharged%29'},
+      {n:'Scythe of Vitur',       u:'Scythe_of_Vitur_%28uncharged%29'},
       {n:'Twisted bow',           u:'Twisted_bow'},
       {n:"Tumeken's shadow",      u:'Tumeken%27s_shadow_%28uncharged%29'},
       {n:'Amulet of rancour',     u:'Amulet_of_rancour'},
@@ -341,16 +339,16 @@
       null, null,
       {n:'Infernal cape',         u:'Infernal_cape'},
       {n:"Dizana's quiver",       u:'Dizana%27s_quiver'},
-      {n:'Imbued saradomin cape', u:'Imbued_saradomin_cape'},
+      {n:'Imbued Saradomin cape', u:'Imbued_Saradomin_cape'},
       {n:'Elder maul',            u:'Elder_maul'},
       {n:'Zaryte crossbow',       u:'Zaryte_crossbow'},
-      {n:'Eye of ayak',           u:'Eye_of_ayak_%28uncharged%29'},
+      {n:'Eye of Ayak',           u:'Eye_of_Ayak_%28uncharged%29'},
       null, null,
       {n:'Ferocious gloves',      u:'Ferocious_gloves'},
       {n:'Zaryte vambraces',      u:'Zaryte_vambraces'},
       {n:'Confliction gauntlets', u:'Confliction_gauntlets'},
       {n:'Voidwaker',             u:'Voidwaker'},
-      {n:'Tonalztics of ralos',   u:'Tonalztics_of_ralos'},
+      {n:'Tonalztics of Ralos',   u:'Tonalztics_of_Ralos'},
       {n:'Dragon claws',          u:'Dragon_claws'},
       null, null,
       {n:"Osmumten's fang",       u:'Osmumten%27s_fang'},
@@ -646,7 +644,18 @@
           document.getElementById('lootDropCount').textContent = totalDrops.toLocaleString() + ' unique drops tracked';
           var bySource = {};
           SOURCES.forEach(function(s) { bySource[s.key] = []; });
-          drops.forEach(function(d) { if (bySource[d.source]) bySource[d.source].push(d); });
+          var merged = {};
+          drops.forEach(function(d) {
+            if (!bySource[d.source]) return;
+            var key = d.source + '|' + d.item.toLowerCase().replace(' (uncharged)', '');
+            if (merged[key]) {
+              merged[key].count += Number(d.count);
+              return;
+            }
+            merged[key] = { source: d.source, item: d.item, count: Number(d.count) };
+            bySource[d.source].push(merged[key]);
+          });
+          SOURCES.forEach(function(s) { bySource[s.key].sort(function(a, b) { return b.count - a.count; }); });
           var container = document.getElementById('lootColumns');
           container.innerHTML = '';
           SOURCES.forEach(function(src) {
