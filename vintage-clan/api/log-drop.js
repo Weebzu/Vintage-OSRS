@@ -49,6 +49,18 @@ const ITEM_SOURCE_MAP = {
   'ascension crossbows': 'tfa',
   'obligator (uncharged)': 'tfa',
   'obligator': 'tfa',
+  'nightmare staff': 'nightmare',
+  "inquisitor's mace": 'nightmare',
+  "inquisitor's great helm": 'nightmare',
+  "inquisitor's hauberk": 'nightmare',
+  "inquisitor's plateskirt": 'nightmare',
+  'eldritch orb': 'nightmare',
+  'harmonised orb': 'nightmare',
+  'volatile orb': 'nightmare',
+  'oathplate helm': 'yama',
+  'oathplate chest': 'yama',
+  'oathplate legs': 'yama',
+  'soulflame horn': 'yama',
 };
 
 // Cache item mapping for the lifetime of the function instance
