@@ -1,4 +1,5 @@
 const supabase = require('./_lib/supabase');
+const { getGePrice } = require('./_lib/prices');
 
 const ITEM_SOURCE_MAP = {
   'scythe of vitur (uncharged)': 'tob',
@@ -62,49 +63,6 @@ const ITEM_SOURCE_MAP = {
   'soulflame horn': 'yama',
 };
 
-// Cache item mapping for the lifetime of the function instance
-let itemMappingCache = null;
-
-async function getItemMapping() {
-  if (itemMappingCache) return itemMappingCache;
-  try {
-    const res = await fetch('https://prices.runescape.wiki/api/v1/osrs/mapping', {
-      headers: { 'User-Agent': 'Vintage OSRS Clan Website - contact via discord.gg/vintageosrs' }
-    });
-    const data = await res.json();
-    // Build name -> id map (lowercase)
-    const map = {};
-    for (const item of data) {
-      map[item.name.toLowerCase()] = item.id;
-    }
-    itemMappingCache = map;
-    return map;
-  } catch (e) {
-    console.error('Failed to fetch item mapping:', e.message);
-    return {};
-  }
-}
-
-async function getGePrice(itemName) {
-  try {
-    const mapping = await getItemMapping();
-    // Try exact name first, then without (uncharged)/(damaged) suffix
-    const cleanName = itemName.toLowerCase().replace(' (uncharged)', '').replace(' (damaged)', '');
-    const id = mapping[itemName.toLowerCase()] || mapping[cleanName];
-    if (!id) return 0;
-
-    const res = await fetch(`https://prices.runescape.wiki/api/v1/osrs/latest?id=${id}`, {
-      headers: { 'User-Agent': 'Vintage OSRS Clan Website - contact via discord.gg/vintageosrs' }
-    });
-    const data = await res.json();
-    const price = data.data?.[id]?.high || data.data?.[id]?.low || 0;
-    return price;
-  } catch (e) {
-    console.error('Failed to fetch GE price:', e.message);
-    return 0;
-  }
-}
-
 function stripEscapes(str) {
   str = str.replace(/^<:[^:]+:\d+>/, '').trim();
   return str.replace(/\\([:()\[\].*_~`>|])/g, '$1');
@@ -166,7 +124,11 @@ module.exports = async (req, res) => {
   const drop = parseDropMessage(content);
   if (!drop || drop.source === 'unknown') return res.status(200).json({ skipped: true, reason: 'not a tracked item' });
 
-  // Fetch GE price if value is 0
+  if (message_id) {
+    const { data: existing } = await supabase.from('drops').select('id').eq('message_id', message_id).maybeSingle();
+    if (existing) return res.status(200).json({ skipped: true, reason: 'duplicate' });
+  }
+
   if (drop.value === 0) {
     drop.value = await getGePrice(drop.item);
   }

@@ -14,8 +14,9 @@ const CLAN_CHANNEL_ID = process.env.CLAN_CHANNEL_ID;
 const API_BASE        = process.env.VERCEL_URL || 'https://vintageosrs.com';
 const BOT_SECRET      = process.env.BOT_SECRET;
 
-// Go back to Jan 1 2020
-const BACKFILL_FROM = new Date('2022-01-01T00:00:00Z').getTime();
+const BACKFILL_FROM = process.env.BACKFILL_FROM
+  ? new Date(process.env.BACKFILL_FROM).getTime()
+  : Date.now() - 3 * 24 * 60 * 60 * 1000;
 
 function isDropMessage(content) {
   return content.includes('received special loot from a raid') || content.includes('received a drop');
@@ -42,7 +43,7 @@ async function postToApi(endpoint, content, messageId, timestamp) {
 }
 
 async function backfill(channel) {
-  console.log('[backfill] Starting — fetching history from Jan 1 2020...');
+  console.log(`[backfill] Reading history back to ${new Date(BACKFILL_FROM).toISOString()}`);
   let lastId = null;
   let totalLogged = 0;
   let totalBatches = 0;
@@ -61,7 +62,7 @@ async function backfill(channel) {
     const relevant = [];
     for (const msg of sorted) {
       if (msg.createdTimestamp < BACKFILL_FROM) {
-        console.log('[backfill] Reached Jan 1 2020 cutoff, stopping.');
+        console.log('[backfill] Reached cutoff, stopping.');
         done = true;
         break;
       }

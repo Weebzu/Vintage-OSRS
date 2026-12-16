@@ -1,6 +1,7 @@
 const fetch = require('node-fetch');
 
 const supabase = require('./_lib/supabase');
+const USER_AGENT = require('./_lib/user-agent');
 
 const TEMPLE_GROUP_ID = 778;
 const WOM_GROUP_ID = 5313;
@@ -42,10 +43,10 @@ module.exports = async (req, res) => {
   try {
     const [templeRes, womRes] = await Promise.all([
       fetch(`https://templeosrs.com/api/group_member_info.php?id=${TEMPLE_GROUP_ID}&limit=500&details=true&bosses=1`, {
-        headers: { 'User-Agent': 'VintageClanWebsite/1.0' }
+        headers: { 'User-Agent': USER_AGENT }
       }),
       fetch(`https://api.wiseoldman.net/v2/groups/${WOM_GROUP_ID}`, {
-        headers: { 'User-Agent': 'VintageClanWebsite/1.0' }
+        headers: { 'User-Agent': USER_AGENT }
       })
     ]);
 
