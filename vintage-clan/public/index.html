@@ -668,7 +668,7 @@
               items.forEach(function(d) {
                 var ik = d.item.toLowerCase();
                 var row = document.createElement('div'); row.className = 'loot-item-row';
-                var iconName = ICON_NAMES[ik] || d.item;
+                var iconName = ICON_NAMES[ik.replace(' (uncharged)', '')] || d.item;
                 var iconSrc = 'https://oldschool.runescape.wiki/images/' + encodeURIComponent(iconName.replace(/ /g, '_')) + '.png';
                 var dn = ITEM_DISPLAY[ik] || d.item;
                 row.innerHTML = '<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>' +
