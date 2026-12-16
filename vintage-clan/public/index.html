@@ -598,6 +598,10 @@
         'oathplate helm':'Oathplate Helm','oathplate chest':'Oathplate Chest','oathplate legs':'Oathplate Legs',
         'soulflame horn':'Soulflame Horn',
       };
+      var ICON_NAMES = {
+        'scythe of vitur':'Scythe of vitur (uncharged)',
+        'eye of ayak':'Eye of ayak (uncharged)',
+      };
 
       var lootFilter = 'all';
       var yearSelect = document.getElementById('lootYearSelect');
@@ -664,7 +668,8 @@
               items.forEach(function(d) {
                 var ik = d.item.toLowerCase();
                 var row = document.createElement('div'); row.className = 'loot-item-row';
-                var iconSrc = 'https://oldschool.runescape.wiki/images/' + encodeURIComponent(d.item.replace(/ /g, '_')) + '.png';
+                var iconName = ICON_NAMES[ik] || d.item;
+                var iconSrc = 'https://oldschool.runescape.wiki/images/' + encodeURIComponent(iconName.replace(/ /g, '_')) + '.png';
                 var dn = ITEM_DISPLAY[ik] || d.item;
                 row.innerHTML = '<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>' +
                   '<span class="loot-item-name">'+dn+'</span><span class="loot-item-count">'+Number(d.count).toLocaleString()+'</span>';
