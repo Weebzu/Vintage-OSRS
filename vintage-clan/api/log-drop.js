@@ -42,6 +42,13 @@ const ITEM_SOURCE_MAP = {
   'eye of ayak': 'delve',
   'avernic treads': 'delve',
   'mokhaiotl cloth': 'delve',
+  'rondache': 'tfa',
+  "zorya's tome (uncharged)": 'tfa',
+  "zorya's tome": 'tfa',
+  'horn of bran': 'tfa',
+  'ascension crossbows': 'tfa',
+  'obligator (uncharged)': 'tfa',
+  'obligator': 'tfa',
 };
 
 // Cache item mapping for the lifetime of the function instance
