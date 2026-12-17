@@ -68,50 +68,18 @@ function stripEscapes(str) {
   return str.replace(/\\([:()\[\].*_~`>|])/g, '$1');
 }
 
+const DROP_PATTERN = /^(.+?) received (?:special loot from a raid|a drop): (.+?)(?: \((?:([\d,]+) coins|very valuable)\))?(?: from .+?)?\.$/;
+
 function parseDropMessage(raw) {
-  const content = stripEscapes(raw);
-
-  // With value
-  let m = content.match(/(.+?) received special loot from a raid: (.+?) \(([\d,]+) coins\)\./);
-  if (m) {
-    const item = m[2].trim();
-    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
-  }
-  m = content.match(/(.+?) received a drop: (.+?) \(([\d,]+) coins\) from (.+?)\./);
-  if (m) {
-    const item = m[2].trim();
-    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
-  }
-  m = content.match(/(.+?) received a drop: (.+?) \(([\d,]+) coins\)\./);
-  if (m) {
-    const item = m[2].trim();
-    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: parseInt(m[3].replace(/,/g, '')), source };
-  }
-
-  // Without value
-  m = content.match(/(.+?) received special loot from a raid: (.+?)\./);
-  if (m) {
-    const item = m[2].trim();
-    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: 0, source };
-  }
-  m = content.match(/(.+?) received a drop: (.+?) from (.+?)\./);
-  if (m) {
-    const item = m[2].trim();
-    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: 0, source };
-  }
-  m = content.match(/(.+?) received a drop: (.+?)\./);
-  if (m) {
-    const item = m[2].trim();
-    const source = ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown';
-    return { player: m[1].trim(), item, value: 0, source };
-  }
-
-  return null;
+  const m = stripEscapes(raw).trim().match(DROP_PATTERN);
+  if (!m) return null;
+  const item = m[2].trim();
+  return {
+    player: m[1].trim(),
+    item,
+    value: m[3] ? parseInt(m[3].replace(/,/g, '')) : 0,
+    source: ITEM_SOURCE_MAP[item.toLowerCase()] || 'unknown',
+  };
 }
 
 module.exports = async (req, res) => {
