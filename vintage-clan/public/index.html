@@ -26,7 +26,7 @@
 .req .fact { color: var(--ember-label); padding-top: 3px; }
 .req a { color: var(--ember-dark); }
 .req strong { font-weight: 600; }
-.gear { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, 52px); gap: 4px; }
+.gear { margin-top: 16px; padding: 12px; width: fit-content; max-width: 100%; display: grid; grid-template-columns: repeat(7, 52px); gap: 4px; background: linear-gradient(180deg, rgba(26, 12, 5, 0.16) 0%, rgba(26, 12, 5, 0.36) 100%); }
 .gear span { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: var(--ember-tile); }
 .gear img { max-width: 36px; max-height: 32px; }
 .trial-toggle { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
@@ -34,13 +34,10 @@
 .trial-toggle button[aria-expanded="true"] { background: var(--ember-dark); color: var(--ember); }
 .trial-panel { margin-top: 8px; border-top: 2px solid var(--ember-dark); }
 .trial-panel[hidden] { display: none; }
-.tiles { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
-.tiles div { background: var(--ember-tile); padding: 16px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.tiles { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; }
+.tiles div { width: 160px; background: var(--ember-tile); padding: 16px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .tiles .shout { font-size: 26px; }
 .tiles span:last-child { font: 500 15px 'DM Mono', monospace; }
-.diary { margin-top: 12px; width: 100%; border-collapse: collapse; font: 500 13px 'DM Mono', monospace; }
-.diary th, .diary td { padding: 6px 8px 6px 0; text-align: left; border-bottom: 1px solid var(--ember-line); }
-.diary th { color: var(--ember-label); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
 
 .feed { padding-top: 96px; padding-bottom: 120px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 48px 96px; }
 .feed > div { min-width: 0; }
@@ -59,6 +56,7 @@
   .join-inner h2 { font-size: 48px; }
   .trial-toggle button { font-size: 20px; padding: 0 16px; }
   .req .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gear { grid-template-columns: repeat(auto-fill, 52px); width: auto; }
   .drops .row { grid-template-columns: minmax(0, 1fr) auto; }
   .drops .row > :nth-child(3), .drops .row > :nth-child(5) { display: none; }
   .broadcasts .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 0; }
@@ -104,12 +102,11 @@
 <div class="row"><span class="fact">Gear</span><div><strong>2× Death charge unlocked (<a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference">Rite of vile transference</a>)</strong><div class="gear" id="gear"></div></div></div>
 <div class="row"><span class="fact">Combat</span><strong>126</strong></div>
 <div class="trial-toggle">
-<button class="shout" id="raidButton" aria-expanded="false" aria-controls="raidTrials">Raid Trials<svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<button class="shout" id="teamButton" aria-expanded="false" aria-controls="teamTrials">Team Trials<svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
 <button class="shout" id="soloButton" aria-expanded="false" aria-controls="soloTrials">Solo Trials<svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
 </div>
-<div class="trial-panel" id="raidTrials" hidden>
+<div class="trial-panel" id="teamTrials" hidden>
 <div class="row"><span class="fact">Kill count</span><strong>50+ KC in all raids: ToB, CoX, ToA and TFA<br>200+ KC in your raid of choice</strong></div>
-<div class="row"><span class="fact">Or diaries</span><div><strong>3 hard diary times from at least 2 areas</strong><table class="diary" id="diary"></table></div></div>
 <div style="padding:20px 0">
 <div class="fact" style="color:var(--ember-label)">Application times</div>
 <div class="tiles">
@@ -264,7 +261,7 @@ function setJoin(open) {
 joinButton.onclick = () => setJoin(join.hidden);
 document.getElementById('joinClose').onclick = () => setJoin(false);
 
-const trials = [['raidButton', 'raidTrials'], ['soloButton', 'soloTrials']];
+const trials = [['teamButton', 'teamTrials'], ['soloButton', 'soloTrials']];
 trials.forEach(([buttonId, panelId]) => {
   document.getElementById(buttonId).onclick = () => {
     const opening = document.getElementById(panelId).hidden;
@@ -283,16 +280,6 @@ document.getElementById('gear').replaceChildren(...GEAR.map(([name, file]) => {
   return tile;
 }));
 
-fetch('/diary-times.json').then((r) => r.json()).then((data) => {
-  const table = document.getElementById('diary');
-  const head = el('tr');
-  head.append(el('th'), ...data.columns.map((c) => el('th', '', c)));
-  table.append(head, ...data.rows.map((row) => {
-    const tr = el('tr');
-    tr.append(el('td', '', row.label), ...row.times.map((t) => el('td', '', t || '–')));
-    return tr;
-  }));
-});
 
 const tabs = document.querySelectorAll('.tabs button');
 tabs.forEach((tab) => {

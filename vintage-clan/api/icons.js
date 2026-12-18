@@ -97,8 +97,9 @@ const PATHS = {
 const WIKI = 'https://oldschool.runescape.wiki/images/';
 const TEMPLE = 'https://templeosrs.com';
 
-function sourceUrl({ id, wiki, temple }) {
+function sourceUrl({ id, metric, wiki, temple }) {
   if (PATHS[id]) return `${BASE}/${PATHS[id]}`;
+  if (metric && /^[a-z0-9_]{2,50}$/.test(metric)) return `${BASE}/metrics_small/${metric}.png`;
   if (wiki && wiki.length <= 100) return WIKI + encodeURIComponent(wiki.replace(/ /g, '_')) + '.png';
   if (temple && /^\/[\w\/. %-]{1,150}$/.test(temple)) return TEMPLE + encodeURI(temple);
   return null;
