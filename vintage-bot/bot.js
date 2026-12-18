@@ -93,6 +93,8 @@ async function backfill(channel) {
   console.log(`[backfill] Complete. Logged ${totalLogged} messages across ${totalBatches} batches.`);
 }
 
+let lastEvents = '';
+
 async function syncEvents() {
   try {
     const guild = client.guilds.cache.first();
@@ -122,12 +124,16 @@ async function syncEvents() {
       }))
       .sort((a, b) => new Date(a.start) - new Date(b.start));
 
+    const body = JSON.stringify(events);
+    if (body === lastEvents) return;
+
     const push = await fetch(`${API_BASE}/api/events`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-bot-secret': BOT_SECRET },
-      body: JSON.stringify(events),
+      body,
     });
     const result = await push.json();
+    if (push.ok) lastEvents = body;
     console.log(`[events] Synced ${result.count ?? 0} events`);
   } catch (err) {
     console.error('[events] Sync failed:', err.message);

@@ -15,6 +15,7 @@ module.exports = async (req, res) => {
 
   // ── GET — public event list from Supabase cache ──────────────────────────
   if (req.method === 'GET') {
+    if (!req.query.admin) res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     res.setHeader('Access-Control-Allow-Origin', '*');
     try {
       const { data, error } = await supabase
