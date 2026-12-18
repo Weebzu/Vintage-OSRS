@@ -12,9 +12,9 @@
   --ember: #be6535;
   --ember-hover: #cc7443;
   --ember-dark: #1a0c05;
-  --ember-label: #3d1a08;
-  --ember-tile: #a6582e;
-  --ember-line: #a3562d;
+  --join-bg: #140b07;
+  --join-tile: #231208;
+  --join-tile-line: rgba(190, 101, 53, 0.28);
 }
 
 * { box-sizing: border-box; }
@@ -56,8 +56,6 @@ button { font: inherit; cursor: pointer; }
 .btn { display: inline-flex; align-items: center; gap: 16px; min-height: 52px; padding: 0 28px; border: 0; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.16em; text-decoration: none; text-transform: uppercase; transition: background-color 0.15s; }
 .btn-ember { background: var(--ember); color: var(--ember-dark); }
 .btn-ember:hover { background: var(--ember-hover); color: var(--ember-dark); }
-.btn-dark { background: var(--ember-dark); color: var(--ember); }
-.btn-dark:hover { background: #000; color: var(--ember-hover); }
 .icon-btn { width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); color: var(--text); transition: border-color 0.15s, color 0.15s; }
 .icon-btn:hover { border-color: var(--ember); color: var(--ember); }
 .chevron { transition: transform 0.2s; }
