@@ -32,6 +32,12 @@ async function writeCache(payload) {
   await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
 }
 
+const BOT_RANKS = {
+  'new member': 'corporal', 'full member': 'sergeant', senior: 'colonel',
+  veteran: 'marshal', elder: 'lieutenant', champion: 'captain',
+};
+const PROGRESSION = new Set([...Object.values(BOT_RANKS), 'member']);
+
 async function withButterbot(members) {
   const { data: accounts } = await supabase
     .from('member_accounts')
@@ -40,7 +46,7 @@ async function withButterbot(members) {
   const ids = (accounts || []).map(a => a.discord_user_id);
   const bot = {};
   for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await supabase.from('members').select('discord_user_id, points, joined_at').in('discord_user_id', ids.slice(i, i + 200));
+    const { data } = await supabase.from('members').select('discord_user_id, points, joined_at, rank').in('discord_user_id', ids.slice(i, i + 200));
     (data || []).forEach(m => { bot[m.discord_user_id] = m; });
   }
   const byRsn = {};
@@ -48,7 +54,9 @@ async function withButterbot(members) {
   return members.map(m => {
     const b = byRsn[m.name.toLowerCase()];
     const joined = b?.joined_at && new Date(/^\d+$/.test(b.joined_at) ? Number(b.joined_at) : b.joined_at);
-    return { ...m, points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
+    const botRank = BOT_RANKS[b?.rank?.toLowerCase()];
+    const rank = botRank && PROGRESSION.has(m.rank) ? botRank : m.rank;
+    return { ...m, rank, points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
   });
 }
 
