@@ -1,8 +1,27 @@
 {
   "rewrites": [
-    { "source": "/api/auth/:action", "destination": "/api/auth?action=:action" },
-    { "source": "/events-admin", "destination": "/events-admin.html" },
-    { "source": "/roster", "destination": "/roster.html" },
-    { "source": "/stats", "destination": "/stats.html" }
+    {
+      "source": "/api/auth/:action",
+      "destination": "/api/auth?action=:action"
+    },
+    {
+      "source": "/events-admin",
+      "destination": "/events-admin.html"
+    },
+    {
+      "source": "/roster",
+      "destination": "/roster.html"
+    },
+    {
+      "source": "/stats",
+      "destination": "/stats.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/setups",
+      "destination": "/setups/",
+      "permanent": false
+    }
   ]
 }

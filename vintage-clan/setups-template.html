@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setups · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<!-- This is the Vintage wrapper (header, fonts, skin) for the setups app.
+     public/setups/index.html is GENERATED from this file + inventorySetups/index.html
+     by scripts/build-setups-page.js. Edit this template, not index.html. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="vintage-setups.css">
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/setups/" aria-current="page">Setups</a>
+</nav>
+<span></span>
+</header>
+
+<!-- SETUPS_APP: replaced with the <body> of inventorySetups/index.html on every sync -->
+{{SETUPS_APP}}
+</body>
+</html>

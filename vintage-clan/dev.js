@@ -24,7 +24,8 @@ function proxy(req, res) {
 
 function serve(req, res) {
   const url = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  const file = path.join(PUBLIC, url === '/' ? 'index.html' : path.extname(url) ? url : url + '.html');
+  const file = path.join(PUBLIC, url.endsWith('/') ? url + 'index.html' : path.extname(url) ? url : url + '.html');
+  if (url === '/setups') { res.writeHead(302, { Location: '/setups/' }); return res.end(); }
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
