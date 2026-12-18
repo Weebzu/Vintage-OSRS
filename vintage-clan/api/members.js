@@ -32,13 +32,29 @@ async function writeCache(payload) {
   await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
 }
 
+async function withPoints(members) {
+  const { data: accounts } = await supabase
+    .from('member_accounts')
+    .select('rsn, discord_user_id')
+    .not('discord_user_id', 'is', null);
+  const ids = (accounts || []).map(a => a.discord_user_id);
+  const points = {};
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await supabase.from('members').select('discord_user_id, points').in('discord_user_id', ids.slice(i, i + 200));
+    (data || []).forEach(m => { points[m.discord_user_id] = m.points; });
+  }
+  const byRsn = {};
+  (accounts || []).forEach(a => { byRsn[a.rsn.toLowerCase()] = points[a.discord_user_id]; });
+  return members.map(m => ({ ...m, points: byRsn[m.name.toLowerCase()] ?? null }));
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
   res.setHeader('Cache-Control', 'public, s-maxage=10800');
 
   const cached = await readCache();
-  if (cached) return res.status(200).json(cached);
+  if (cached) return res.status(200).json(await withPoints(cached));
 
   try {
     const [templeRes, womRes] = await Promise.all([
@@ -114,11 +130,11 @@ module.exports = async (req, res) => {
     }).filter(m => m.name !== 'Unknown');
 
     await writeCache(members);
-    res.status(200).json(members);
+    res.status(200).json(await withPoints(members));
   } catch (err) {
     console.error('Members API error:', err.message);
     const stale = await readCache().catch(() => null);
-    if (stale) return res.status(200).json(stale);
+    if (stale) return res.status(200).json(await withPoints(stale));
     res.status(502).json({ error: 'Could not fetch data', detail: err.message });
   }
 };

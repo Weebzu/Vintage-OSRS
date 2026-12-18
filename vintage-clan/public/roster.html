@@ -26,6 +26,7 @@ tbody tr:hover td { background: #151210; }
 .rank { display: flex; align-items: center; gap: 8px; color: var(--stone); }
 .rank img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
 .num { font-family: 'DM Mono', monospace; }
+.pts { color: var(--ember); }
 dialog { width: min(640px, calc(100vw - 32px)); max-height: 85vh; padding: 0; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--line); }
@@ -71,10 +72,11 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 <thead><tr>
 <th><button class="fact" data-sort="name">Player</button></th>
 <th><button class="fact" data-sort="rank" aria-sort="ascending">Rank</button></th>
+<th><button class="fact" data-sort="points">Points</button></th>
 <th><button class="fact" data-sort="ehb">EHB</button></th>
 <th class="hide-small"><button class="fact" data-sort="join_date">Joined</button></th>
 </tr></thead>
-<tbody id="rosterBody"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+<tbody id="rosterBody"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
 </table>
 </section>
 
@@ -150,6 +152,7 @@ function sortValue(m) {
     return i === -1 ? RANK_ORDER.length : i;
   }
   if (sortKey === 'join_date') return m.join_date ? new Date(m.join_date).getTime() : 0;
+  if (sortKey === 'points') return m.points ?? -1;
   return m.ehb;
 }
 
@@ -164,7 +167,7 @@ function renderRoster() {
     const row = el('tr');
     const rank = el('span', 'rank');
     rank.append(icon(r.icon), el('span', '', r.label));
-    const cells = [el('td'), el('td'), el('td', 'num', m.ehb.toFixed(1)), el('td', 'fact muted hide-small', m.join_date ? new Date(m.join_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–')];
+    const cells = [el('td'), el('td'), el('td', 'num pts', m.points == null ? '–' : m.points.toLocaleString()), el('td', 'num', m.ehb.toFixed(1)), el('td', 'fact muted hide-small', m.join_date ? new Date(m.join_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–')];
     cells[0].append(el('strong', '', m.name));
     cells[1].append(rank);
     row.append(...cells);
@@ -205,7 +208,7 @@ fetch('/api/members')
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((data) => {
     members = data
-      .map((m) => ({ name: m.name, ehb: parseFloat(m.ehb || 0), join_date: m.join_date || '', rank: m.rank || 'Member', bosses: m.bosses || {} }))
+      .map((m) => ({ name: m.name, ehb: parseFloat(m.ehb || 0), join_date: m.join_date || '', rank: m.rank || 'Member', bosses: m.bosses || {}, points: m.points ?? null }))
       .sort((a, b) => b.ehb - a.ehb);
     renderRoster();
     const wanted = new URLSearchParams(location.search).get('player');
