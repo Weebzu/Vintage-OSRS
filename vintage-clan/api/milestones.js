@@ -26,7 +26,7 @@ async function writeCache(payload) {
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, s-maxage=10800');
+  res.setHeader('Cache-Control', 'public, s-maxage=10800, stale-while-revalidate=86400');
 
   const cached = await readCache();
   if (cached) return res.status(200).json(cached);
@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
       milestone: m.Milestone,
       type:      m.Type,
       xp:        m.Xp,
-      icon:      m.Icon ? `https://templeosrs.com${m.Icon}` : null,
+      icon:      m.Icon ? `/api/icons?temple=${encodeURIComponent(m.Icon)}` : null,
     }));
 
     await writeCache(items);

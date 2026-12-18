@@ -41,21 +41,18 @@ const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'astral'
 const rsnKey = name => name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
 
 async function withClanData(members) {
-  const [{ data: accounts }, { data: alts }] = await Promise.all([
+  const [{ data: accounts }, { data: alts }, { data: butterbot }] = await Promise.all([
     supabase.from('member_accounts').select('rsn, discord_user_id').not('discord_user_id', 'is', null),
     supabase.from('roster_alts').select('rsn'),
+    supabase.from('members').select('discord_user_id, points, joined_at, rank'),
   ]);
   const altNames = new Set((alts || []).map(a => rsnKey(a.rsn)));
-  const ids = (accounts || []).map(a => a.discord_user_id);
   const bot = {};
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data } = await supabase.from('members').select('discord_user_id, points, joined_at, rank').in('discord_user_id', ids.slice(i, i + 200));
-    (data || []).forEach(m => { bot[m.discord_user_id] = m; });
-  }
+  (butterbot || []).forEach(m => { bot[m.discord_user_id] = m; });
   const byRsn = {};
-  (accounts || []).forEach(a => { byRsn[a.rsn.toLowerCase()] = bot[a.discord_user_id]; });
+  (accounts || []).forEach(a => { byRsn[rsnKey(a.rsn)] = bot[a.discord_user_id]; });
   return members.map(m => {
-    const b = byRsn[m.name.toLowerCase()];
+    const b = byRsn[rsnKey(m.name)];
     const joined = b?.joined_at && new Date(/^\d+$/.test(b.joined_at) ? Number(b.joined_at) : b.joined_at);
     const botRank = BOT_RANKS[b?.rank?.toLowerCase()];
     const rank = botRank && !IN_GAME_ONLY.has(m.rank) ? botRank : m.rank;
@@ -66,7 +63,7 @@ async function withClanData(members) {
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 'public, s-maxage=10800');
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=10800');
 
   const cached = await readCache();
   if (cached) return res.status(200).json(await withClanData(cached));
@@ -87,17 +84,22 @@ module.exports = async (req, res) => {
     const memberlist = templeJson?.data?.memberlist || templeJson?.data || {};
 
     const womRanks = {};
+    const womNames = {};
     if (womRes.ok) {
       const womJson = await womRes.json();
       const memberships = womJson?.memberships || [];
       memberships.forEach(m => {
-        if (m.player?.username) womRanks[m.player.username.toLowerCase()] = m.role || 'member';
+        if (!m.player?.username) return;
+        womRanks[m.player.username] = m.role || 'member';
+        womNames[m.player.username] = m.player.displayName;
       });
     }
 
     const members = Object.values(memberlist).map(m => {
-      const name = m.player || m.username || 'Unknown';
-      const rank = womRanks[name.toLowerCase()] || 'member';
+      const templeName = m.player || m.username || 'Unknown';
+      const key = templeName.toLowerCase().replace(/_/g, ' ');
+      const name = womNames[key] || templeName;
+      const rank = womRanks[key] || 'member';
       const b = m.bosses || {};
       return {
         name, rank,

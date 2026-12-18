@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
       .order('timestamp', { ascending: false })
       .limit(8);
     if (error) return res.status(500).json({ error: error.message });
-    res.setHeader('Cache-Control', 'public, s-maxage=60');
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return res.status(200).json(data);
   }
 
@@ -28,6 +28,7 @@ module.exports = async (req, res) => {
   const range = filter && filter !== 'all' ? dateRange(filter, year, month) : null;
   if (filter && filter !== 'all' && !range) return res.status(400).json({ error: 'Invalid year or month' });
 
+  res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
   const { data, error } = await supabase.rpc('get_drop_summary', {
     date_filter: range ? `and timestamp >= '${range.from}' and timestamp < '${range.to}'` : ''
   });

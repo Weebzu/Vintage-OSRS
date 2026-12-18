@@ -24,16 +24,9 @@ async function writeCache(payload) {
   await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
 }
 
-// Wiki filenames: spaces→underscores, lowercase content inside parentheses
-function normaliseItemName(name) {
-  return name
-    .replace(/ /g, '_')
-    .replace(/\(([^)]+)\)/g, (_, inner) => `(${inner.toLowerCase()})`);
-}
-
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, s-maxage=10800');
+  res.setHeader('Cache-Control', 'public, s-maxage=10800, stale-while-revalidate=86400');
 
   const cached = await readCache();
   if (cached) return res.status(200).json(cached);
@@ -50,7 +43,7 @@ module.exports = async (req, res) => {
       player:  m.player_name_with_capitalization || m.player,
       date:    m.date,
       notable: m.notable_item === true || m.notable_item === 'true',
-      icon:    m.name ? `https://oldschool.runescape.wiki/w/Special:FilePath/${encodeURIComponent(normaliseItemName(m.name))}.png` : null,
+      icon:    m.name ? `/api/icons?wiki=${encodeURIComponent(m.name.replace(/\(([^)]+)\)/g, (_, inner) => `(${inner.toLowerCase()})`))}` : null,
     }));
 
     await writeCache(items);
