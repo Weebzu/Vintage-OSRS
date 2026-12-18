@@ -38,11 +38,14 @@ const BOT_RANKS = {
 };
 const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'astral', 'smiter', 'beast', 'helper', 'minion', 'recruit']);
 
-async function withButterbot(members) {
-  const { data: accounts } = await supabase
-    .from('member_accounts')
-    .select('rsn, discord_user_id')
-    .not('discord_user_id', 'is', null);
+const rsnKey = name => name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+
+async function withClanData(members) {
+  const [{ data: accounts }, { data: alts }] = await Promise.all([
+    supabase.from('member_accounts').select('rsn, discord_user_id').not('discord_user_id', 'is', null),
+    supabase.from('roster_alts').select('rsn'),
+  ]);
+  const altNames = new Set((alts || []).map(a => rsnKey(a.rsn)));
   const ids = (accounts || []).map(a => a.discord_user_id);
   const bot = {};
   for (let i = 0; i < ids.length; i += 200) {
@@ -56,7 +59,7 @@ async function withButterbot(members) {
     const joined = b?.joined_at && new Date(/^\d+$/.test(b.joined_at) ? Number(b.joined_at) : b.joined_at);
     const botRank = BOT_RANKS[b?.rank?.toLowerCase()];
     const rank = botRank && !IN_GAME_ONLY.has(m.rank) ? botRank : m.rank;
-    return { ...m, rank, points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
+    return { ...m, rank, alt: altNames.has(rsnKey(m.name)), points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
   });
 }
 
@@ -66,7 +69,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'public, s-maxage=10800');
 
   const cached = await readCache();
-  if (cached) return res.status(200).json(await withButterbot(cached));
+  if (cached) return res.status(200).json(await withClanData(cached));
 
   try {
     const [templeRes, womRes] = await Promise.all([
@@ -142,11 +145,11 @@ module.exports = async (req, res) => {
     }).filter(m => m.name !== 'Unknown');
 
     await writeCache(members);
-    res.status(200).json(await withButterbot(members));
+    res.status(200).json(await withClanData(members));
   } catch (err) {
     console.error('Members API error:', err.message);
     const stale = await readCache().catch(() => null);
-    if (stale) return res.status(200).json(await withButterbot(stale));
+    if (stale) return res.status(200).json(await withClanData(stale));
     res.status(502).json({ error: 'Could not fetch data', detail: err.message });
   }
 };
