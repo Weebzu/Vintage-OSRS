@@ -26,6 +26,17 @@ Two things this doesn't cover:
 
 Don't use `vercel dev`. It needs access to the Vercel account and its secret keys.
 
+## Icons
+
+Icons are stored in the site so visitors don't load them from other websites.
+
+- `vintage-clan/public/icons/items`: item icons from the [OSRS Wiki](https://oldschool.runescape.wiki), used under its licence.
+- `vintage-clan/public/icons/metrics` and `icons/ranks`: boss, skill and rank icons from [Wise Old Man](https://github.com/wise-old-man/wise-old-man).
+
+To add gear to the join section, add it to `GEAR` in `vintage-clan/public/items.js`. Its icon is saved automatically on Sunday, or straight away if you run **Save item icons** under the repo's **Actions** tab. Until then it loads through the site's cached fallback.
+
+Links to other websites open in a new tab automatically (see `public/site.js`), so there's no need to add `target="_blank"`.
+
 ## Making a change
 
 1. Create a branch, make your change and push it.
