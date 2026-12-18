@@ -5,18 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vintage · OSRS PvM Clan</title>
 <link rel="icon" href="/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vintage.css">
 <style>
 .hero { min-height: min(820px, 100vh); display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding-top: 56px; padding-bottom: 48px; }
 .hero > div { display: flex; flex-direction: column; align-items: center; }
 .hero-logo { position: relative; }
-.hero-logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(196, 98, 46, 0.12) 0%, rgba(13, 11, 10, 0) 65%); pointer-events: none; }
+.hero-logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(190, 101, 53, 0.12) 0%, rgba(13, 11, 10, 0) 65%); pointer-events: none; }
 .hero-logo img { position: relative; width: 120px; height: auto; }
 .wordmark { margin-top: 40px; font-size: clamp(64px, 19vw, 264px); color: var(--ember); }
-.hero-actions { display: flex; gap: 8px; }
+.hero > .hero-actions { flex-direction: row; gap: 8px; }
 
 #join { background: var(--ember); color: var(--ember-dark); }
 #join[hidden] { display: none; }
@@ -47,9 +45,6 @@
 .feed { padding-top: 96px; padding-bottom: 120px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 48px 96px; }
 .feed > div { min-width: 0; }
 .feed-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--text); }
-.tabs { display: flex; gap: 28px; }
-.tabs button { padding: 0 0 12px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--stone); font-size: 30px; white-space: nowrap; }
-.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--ember); }
 .feed-head a { padding-bottom: 14px; }
 .feed-head a[hidden] { display: none; }
 .drops .row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 96px 80px 72px; }
@@ -64,10 +59,11 @@
   .join-inner h2 { font-size: 48px; }
   .trial-toggle button { font-size: 20px; padding: 0 16px; }
   .req .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .tabs { gap: 16px; overflow-x: auto; min-width: 0; }
-  .tabs button { font-size: 20px; }
   .drops .row { grid-template-columns: minmax(0, 1fr) auto; }
   .drops .row > :nth-child(3), .drops .row > :nth-child(5) { display: none; }
+  .broadcasts .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 0; }
+  .broadcasts .row > strong { grid-column: 1 / -1; }
+  .hero { min-height: 0; padding-top: 72px; padding-bottom: 24px; gap: 56px; justify-content: center; }
 }
 </style>
 </head>
@@ -149,8 +145,8 @@
 <a class="fact" id="allLoot" href="/stats" hidden>All loot →</a>
 </div>
 <div class="broadcasts" id="milestones" role="tabpanel"><p class="empty muted">Loading…</p></div>
-<div class="broadcasts" id="collections" role="tabpanel" hidden><p class="empty muted">Loading…</p></div>
-<div class="drops" id="drops" role="tabpanel" hidden><p class="empty muted">Loading…</p></div>
+<div class="broadcasts" id="collections" role="tabpanel" hidden></div>
+<div class="drops" id="drops" role="tabpanel" hidden></div>
 </div>
 <div>
 <div class="events-head"><h2 class="shout">Events</h2></div>
@@ -201,7 +197,7 @@ const GEAR = [
   ['Avernic defender', 'Avernic_defender'],
   ['Bandos godsword', 'Bandos_godsword']
 ];
-const WIKI = 'https://oldschool.runescape.wiki/images/';
+const WIKI = '/api/icons?wiki=';
 const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
 
 function el(tag, className, text) {
@@ -226,7 +222,7 @@ function itemName(name) {
 
 function itemIcon(name) {
   const file = ICON_NAMES[itemName(name).toLowerCase()] || name;
-  return WIKI + encodeURIComponent(file.replace(/ /g, '_')) + '.png';
+  return WIKI + encodeURIComponent(file);
 }
 
 function gp(value) {
@@ -246,6 +242,7 @@ function showEmpty(box, text) {
 }
 
 function load(url, box, render) {
+  showEmpty(box, 'Loading…');
   fetch(url)
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((rows) => {
@@ -282,7 +279,7 @@ trials.forEach(([buttonId, panelId]) => {
 document.getElementById('gear').replaceChildren(...GEAR.map(([name, file]) => {
   const tile = el('span');
   tile.title = name;
-  tile.append(img(WIKI + file + '.png', name));
+  tile.append(img(WIKI + file, name));
   return tile;
 }));
 
@@ -305,6 +302,7 @@ tabs.forEach((tab) => {
       t.setAttribute('aria-selected', on);
       document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
     });
+    feeds[tab.getAttribute('aria-controls')]();
     document.getElementById('allLoot').hidden = tab.getAttribute('aria-controls') !== 'drops';
   };
 });
@@ -326,18 +324,25 @@ function broadcastRow(player, icon, text, date) {
   return row;
 }
 
-load('/api/milestones', document.getElementById('milestones'), (m) => broadcastRow(m.username, m.icon, milestoneLabel(m), m.date));
-load('/api/collections', document.getElementById('collections'), (c) => broadcastRow(c.player, c.icon, c.name, c.date));
+function once(fn) {
+  let done = false;
+  return () => { if (!done) { done = true; fn(); } };
+}
 
-load('/api/drops?recent=1', document.getElementById('drops'), (d) => {
-  const row = el('div', 'row');
-  const item = el('span', 'item');
-  item.append(img(itemIcon(d.item)), el('span', '', itemName(d.item)));
-  const when = el('span', 'fact muted', shortDate(d.timestamp));
-  when.style.textAlign = 'right';
-  row.append(el('strong', '', d.player), item, el('span', 'fact muted', d.source), el('span', 'value', gp(d.value)), when);
-  return row;
-});
+const feeds = {
+  milestones: once(() => load('/api/milestones', document.getElementById('milestones'), (m) => broadcastRow(m.username, m.icon, milestoneLabel(m), m.date))),
+  collections: once(() => load('/api/collections', document.getElementById('collections'), (c) => broadcastRow(c.player, c.icon, c.name, c.date))),
+  drops: once(() => load('/api/drops?recent=1', document.getElementById('drops'), (d) => {
+    const row = el('div', 'row');
+    const item = el('span', 'item');
+    item.append(img(itemIcon(d.item)), el('span', '', itemName(d.item)));
+    const when = el('span', 'fact muted', shortDate(d.timestamp));
+    when.style.textAlign = 'right';
+    row.append(el('strong', '', d.player), item, el('span', 'fact muted', d.source), el('span', 'value', gp(d.value)), when);
+    return row;
+  })),
+};
+feeds.milestones();
 
 fetch('/api/events')
   .then((r) => r.json())

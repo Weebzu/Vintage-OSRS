@@ -312,7 +312,7 @@
 
 <nav>
   <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:0.6rem;">
-    <img src="/Logo_Export_Outline_2k.png" alt="Vintage Logo" style="height:36px;width:36px;object-fit:contain;" />
+    <img src="/logo.png" alt="Vintage Logo" style="height:36px;width:36px;object-fit:contain;" />
     Vintage
   </a>
   <ul class="nav-links">
@@ -522,7 +522,7 @@
 
 <footer>
   <a href="#" aria-label="Back to top">
-    <img src="/Logo_Export_Outline_2k.png" alt="Vintage" style="width:40px;height:40px;object-fit:contain;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='0.5'" />
+    <img src="/logo.png" alt="Vintage" style="width:40px;height:40px;object-fit:contain;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='0.5'" />
   </a>
   <div class="footer-wordmark">Vintage</div>
 </footer>
@@ -712,7 +712,7 @@
     document.getElementById('adminLoading').style.display = 'block';
     document.getElementById('adminEventsList').style.display = 'none';
     document.getElementById('adminEmpty').style.display = 'none';
-    fetch('/api/events')
+    fetch('/api/events?admin=1')
       .then(function(r) { return r.json(); })
       .then(function(data) { allEvents = Array.isArray(data) ? data : []; renderEventsList(); })
       .catch(function() { document.getElementById('adminLoading').textContent = 'Could not load events.'; });

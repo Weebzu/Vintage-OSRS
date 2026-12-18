@@ -13,8 +13,8 @@ async function main() {
   // 1. Find the newest .7z attachment in the backup channel
   console.log('Fetching recent messages...');
   const res = await fetch(
-    `https://discord.com/api/v10/channels/${BACKUP_CHANNEL_ID}/messages?limit=25`,
-    { headers: { Authorization: `Bot ${DISCORD_TOKEN}` } }
+    `https://discord.com/api/v10/channels/${BACKUP_CHANNEL_ID}/messages?limit=10`,
+    { headers: { Authorization: `Bot ${DISCORD_TOKEN}`, 'User-Agent': 'DiscordBot (https://vintageosrs.com, 1.0)' } }
   );
 
   if (!res.ok) {
@@ -33,7 +33,7 @@ async function main() {
       break;
     }
   }
-  if (!attachment) throw new Error('No .7z attachment found in the last 25 messages.');
+  if (!attachment) throw new Error('No .7z attachment found in the last 10 messages.');
 
   // 2. Download it
   console.log('Downloading...');

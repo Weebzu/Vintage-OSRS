@@ -94,34 +94,32 @@ const PATHS = {
   'rank_member':                       'group_roles/member.png',
 };
 
-const imageCache = new Map();
+const WIKI = 'https://oldschool.runescape.wiki/images/';
+const TEMPLE = 'https://templeosrs.com';
 
+function sourceUrl({ id, wiki, temple }) {
+  if (PATHS[id]) return `${BASE}/${PATHS[id]}`;
+  if (wiki && wiki.length <= 100) return WIKI + encodeURIComponent(wiki.replace(/ /g, '_')) + '.png';
+  if (temple && /^\/[\w\/. %-]{1,150}$/.test(temple)) return TEMPLE + encodeURI(temple);
+  return null;
+}
+
+// Every icon is fetched once and then served from Vercel's CDN for a month,
+// so the wiki, Temple and GitHub see a handful of requests instead of one per visitor.
 module.exports = async (req, res) => {
-  const { id } = req.query;
-
-  if (!id || !PATHS[id]) {
-    return res.status(404).send('Not found');
-  }
-
-  if (imageCache.has(id)) {
-    const { buffer, contentType } = imageCache.get(id);
-    res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    return res.send(buffer);
-  }
+  const url = sourceUrl(req.query);
+  if (!url) return res.status(404).send('Not found');
 
   try {
-    const url = `${BASE}/${PATHS[id]}`;
     const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-    if (!response.ok) throw new Error(`Failed: ${response.status}`);
-    const buffer = await response.buffer();
-    const contentType = response.headers.get('content-type') || 'image/png';
-    imageCache.set(id, { buffer, contentType });
+    const contentType = response.headers.get('content-type') || '';
+    if (!response.ok || !contentType.startsWith('image/')) {
+      res.setHeader('Cache-Control', 'public, s-maxage=86400');
+      return res.status(404).send('Not found');
+    }
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.send(buffer);
+    res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=2592000');
+    res.send(await response.buffer());
   } catch (err) {
     res.status(502).send('Could not fetch icon');
   }
