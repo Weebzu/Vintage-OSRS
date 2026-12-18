@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setups · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<!-- This is the Vintage wrapper (header, fonts, skin) for the setups app.
+     public/setups/index.html is GENERATED from this file + inventorySetups/index.html
+     by scripts/build-setups-page.js. Edit this template, not index.html. -->
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="vintage-setups.css">
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/setups/" aria-current="page">Setups</a>
+</nav>
+<span></span>
+</header>
+
+<!-- SETUPS_APP: replaced with the <body> of inventorySetups/index.html on every sync -->
+<div class="layout">
+    <nav class="sidebar">
+      <div id="top-nav"></div>
+      <div class="format-toggle-wrap">
+        <div class="format-toggle-label">Plugin</div>
+        <div id="format-toggle" class="format-toggle"></div>
+      </div>
+      <div class="format-toggle-wrap">
+        <div class="format-toggle-label">Layout</div>
+        <div id="grid-toggle" class="format-toggle"></div>
+      </div>
+      <div class="format-toggle-wrap">
+        <div class="format-toggle-label">Highlighting</div>
+        <div id="highlight-controls" class="highlight-controls"></div>
+      </div>
+      <div class="format-toggle-wrap">
+        <div class="format-toggle-label">Mass Export</div>
+        <div id="export-controls"></div>
+      </div>
+      <div class="sidebar-search-wrap">
+        <div class="sidebar-search-field">
+          <input type="text" id="boss-search" class="sidebar-search" placeholder="Search bosses..." autocomplete="off">
+          <button type="button" id="boss-search-clear" class="sidebar-search-clear" aria-label="Clear search" title="Clear search">&times;</button>
+        </div>
+      </div>
+      <div id="sidebar-nav"></div>
+    </nav>
+    <main class="main" id="main"></main>
+  </div>
+
+  <script src="js/items-data.js"></script>
+  <script src="js/converter.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/spells-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
