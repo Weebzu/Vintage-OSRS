@@ -4,9 +4,10 @@ const supabase = require('./_lib/supabase');
 const USER_AGENT = require('./_lib/user-agent');
 
 const GROUP_ID = 778;
-const CACHE_KEY = 'milestones';
+const CACHE_KEY = 'milestones-v2';
 const METRIC_ALIASES = {
   'the nightmare': 'nightmare',
+  runecraft: 'runecrafting',
   'tombs of amascut: expert mode': 'tombs_of_amascut_expert',
   "kree'arra": 'kreearra',
   "k'ril tsutsaroth": 'kril_tsutsaroth',
@@ -30,12 +31,10 @@ async function writeCache(payload) {
   await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
 }
 
-// Temple has no icon for some bosses and for EHB/EHP, so use Wise Old Man's
+// Boss, skill and EHB icons are stored in /icons/metrics; Temple's icon is the fallback
 function metricIcon(m) {
   const skill = (m.Skill || '').toLowerCase();
-  if (skill === 'ehb' || skill === 'ehp') return `/api/icons?metric=${skill}`;
-  if (m.Type !== 'Pvm') return null;
-  return `/api/icons?metric=${METRIC_ALIASES[skill] || skill.replace(/'/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+  return `/icons/metrics/${METRIC_ALIASES[skill] || skill.replace(/'/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}.png`;
 }
 
 module.exports = async (req, res) => {
@@ -58,7 +57,8 @@ module.exports = async (req, res) => {
       milestone: m.Milestone,
       type:      m.Type,
       xp:        m.Xp,
-      icon:      metricIcon(m) || (m.Icon ? `/api/icons?temple=${encodeURIComponent(m.Icon)}` : null),
+      icon:      metricIcon(m),
+      fallback:  m.Icon ? `/api/icons?temple=${encodeURIComponent(m.Icon)}` : null,
     }));
 
     await writeCache(items);

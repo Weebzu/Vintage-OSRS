@@ -43,7 +43,6 @@ module.exports = async (req, res) => {
       player:  m.player_name_with_capitalization || m.player,
       date:    m.date,
       notable: m.notable_item === true || m.notable_item === 'true',
-      icon:    m.name ? `/api/icons?wiki=${encodeURIComponent(m.name.replace(/\(([^)]+)\)/g, (_, inner) => `(${inner.toLowerCase()})`))}` : null,
     }));
 
     await writeCache(items);

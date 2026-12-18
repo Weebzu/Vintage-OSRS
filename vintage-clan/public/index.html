@@ -156,68 +156,9 @@
 </section>
 </main>
 
+<script src="/items.js"></script>
+<script src="/site.js"></script>
 <script>
-// 7-column grid. null = empty spacer cell
-const GEAR = [
-  ['Torva full helm', 'Torva_full_helm'],
-  ['Masori mask (f)', 'Masori_mask_%28f%29'],
-  ['Ancestral hat', 'Ancestral_hat'],
-  ["Inquisitor's great helm", "Inquisitor's_great_helm"],
-  ['Oathplate chest', 'Oathplate_chest'],
-  ['Void ranger helm', 'Void_ranger_helm'],
-  ['Elite void top', 'Elite_void_top'],
-
-  ['Torva platebody', 'Torva_platebody'],
-  ['Masori body (f)', 'Masori_body_%28f%29'],
-  ['Ancestral robe top', 'Ancestral_robe_top'],
-  ["Inquisitor's hauberk", "Inquisitor's_hauberk"],
-  ['Oathplate legs', 'Oathplate_legs'],
-  ['Void knight gloves', 'Void_knight_gloves'],
-  ['Elite void robe', 'Elite_void_robe'],
-
-  ['Torva platelegs', 'Torva_platelegs'],
-  ['Masori chaps (f)', 'Masori_chaps_%28f%29'],
-  ['Ancestral robe bottom', 'Ancestral_robe_bottom'],
-  ["Inquisitor's plateskirt", "Inquisitor's_plateskirt"],
-  ['Avernic treads (max)', 'Avernic_treads_%28max%29'],
-  ['Ultor ring', 'Ultor_ring'],
-  ['Lightbearer', 'Lightbearer'],
-
-  ['Scythe of Vitur', 'Scythe_of_Vitur_%28uncharged%29'],
-  ['Twisted bow', 'Twisted_bow'],
-  ["Tumeken's shadow", 'Tumeken%27s_shadow_%28uncharged%29'],
-  ['Obligator', 'Obligator'],
-  ['Amulet of rancour', 'Amulet_of_rancour'],
-  ['Necklace of rupture', 'Necklace_of_rupture'],
-  ['Occult necklace', 'Occult_necklace'],
-
-  ['Infernal cape', 'Infernal_cape'],
-  ["Dizana's quiver", 'Dizana%27s_quiver'],
-  ['Imbued Saradomin cape', 'Imbued_Saradomin_cape'],
-  ['Elder maul', 'Elder_maul'],
-  ['Bandos godsword', 'Bandos_godsword'],
-  ['Tonalztics of Ralos', 'Tonalztics_of_Ralos'],
-
-  null,
-  ['Ferocious gloves', 'Ferocious_gloves'],
-  ['Zaryte vambraces', 'Zaryte_vambraces'],
-  ['Confliction gauntlets', 'Confliction_gauntlets'],
-  ["Osmumten's fang", 'Osmumten%27s_fang'],
-  ['Avernic defender', 'Avernic_defender'],
-  ['Ascension crossbows', 'Ascension_crossbows'],
-
-  null,
-  ['Dragon claws', 'Dragon_claws'],
-  ['Zaryte crossbow', 'Zaryte_crossbow'],
-  ["Zorya's tome", "Zorya's_tome"],
-  ['Crimson kisten', 'Crimson_kisten'],
-  ['Voidwaker', 'Voidwaker'],
-  ['Eye of Ayak', 'Eye_of_Ayak_%28uncharged%29'],
-
-  null,
-];
-const WIKI = '/api/icons?wiki=';
-const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -226,22 +167,16 @@ function el(tag, className, text) {
   return node;
 }
 
-function img(src, alt) {
+function img(src, fallback) {
   const node = el('img');
   node.src = src;
-  node.alt = alt || '';
+  node.alt = '';
   node.loading = 'lazy';
-  node.onerror = () => { node.style.visibility = 'hidden'; };
+  node.onerror = () => {
+    if (!fallback || node.src.endsWith(fallback)) return void (node.style.visibility = 'hidden');
+    node.src = fallback;
+  };
   return node;
-}
-
-function itemName(name) {
-  return name.replace(' (uncharged)', '').replace(' (damaged)', '');
-}
-
-function itemIcon(name) {
-  const file = ICON_NAMES[itemName(name).toLowerCase()] || name;
-  return WIKI + encodeURIComponent(file);
 }
 
 function gp(value) {
@@ -303,7 +238,9 @@ document.getElementById('gear').replaceChildren(...GEAR.map((item) => {
   }
   const [name, file] = item;
   tile.title = name;
-  tile.append(img(WIKI + file, name));
+  const icon = itemIcon(file);
+  icon.alt = name;
+  tile.append(icon);
   return tile;
 }));
 
@@ -332,7 +269,7 @@ function milestoneLabel(m) {
 function broadcastRow(player, icon, text, date) {
   const row = el('div', 'row');
   const item = el('span', 'item');
-  item.append(img(icon), el('span', '', text));
+  item.append(icon, el('span', '', text));
   row.append(el('strong', '', player), item, el('span', 'fact muted', shortDate(date)));
   row.lastChild.style.textAlign = 'right';
   return row;
@@ -344,12 +281,12 @@ function once(fn) {
 }
 
 const feeds = {
-  milestones: once(() => load('/api/milestones', document.getElementById('milestones'), (m) => broadcastRow(m.username, m.icon, milestoneLabel(m), m.date))),
-  collections: once(() => load('/api/collections', document.getElementById('collections'), (c) => broadcastRow(c.player, c.icon, c.name, c.date))),
+  milestones: once(() => load('/api/milestones', document.getElementById('milestones'), (m) => broadcastRow(m.username, img(m.icon, m.fallback), milestoneLabel(m), m.date))),
+  collections: once(() => load('/api/collections', document.getElementById('collections'), (c) => broadcastRow(c.player, itemIcon(iconFile(c.name)), c.name, c.date))),
   drops: once(() => load('/api/drops?recent=1', document.getElementById('drops'), (d) => {
     const row = el('div', 'row');
     const item = el('span', 'item');
-    item.append(img(itemIcon(d.item)), el('span', '', itemName(d.item)));
+    item.append(itemIcon(iconFile(d.item)), el('span', '', itemName(d.item)));
     const when = el('span', 'fact muted', shortDate(d.timestamp));
     when.style.textAlign = 'right';
     row.append(el('strong', '', d.player), item, el('span', 'fact muted', d.source), el('span', 'value', gp(d.value)), when);
