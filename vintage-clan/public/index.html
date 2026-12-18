@@ -1,695 +1,364 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vintage — OSRS Clan</title>
-  <link rel="stylesheet" href="/styles.css" />
-  <style>
-    /* ── HERO ── */
-    .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; padding: 6rem 2rem 4rem; overflow: hidden; }
-    .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(212,95,32,0.07) 0%, transparent 70%), radial-gradient(ellipse 80% 40% at 50% 100%, rgba(26,58,122,0.1) 0%, transparent 60%), linear-gradient(180deg, #0d0806 0%, #150a04 50%, #0d0806 100%); }
-    .hero-bg::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px); background-size: 60px 60px; }
-    .hero-ornament { position: relative; z-index: 2; display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards; }
-    .ornament-line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
-    .ornament-line.right { background: linear-gradient(90deg, var(--gold-dim), transparent); }
-    .hero-eyebrow { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold-dim); }
-    .hero-title { position: relative; z-index: 2; font-family: 'Libre Baskerville', serif; font-size: clamp(3.5rem, 10vw, 7rem); font-weight: 700; background: linear-gradient(90deg, #d45f20 0%, #e07040 35%, #d4604a 65%, #e08070 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.05; letter-spacing: 0.12em; filter: drop-shadow(3px 4px 0px #1a3a7a) drop-shadow(0 0 50px rgba(212,95,32,0.3)); opacity: 0; animation: fadeUp 0.9s ease 0.4s forwards; margin-bottom: 0.5rem; text-transform: uppercase; }
-    /* ── HERO SOCIALS & JOIN BUTTON ── */
-    .hero-socials { position: relative; z-index: 2; display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; opacity: 0; animation: fadeUp 0.8s ease 1s forwards; }
-    .hero-social-link { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--border-gold); color: var(--gold-dim); text-decoration: none; transition: color 0.2s, border-color 0.2s, background 0.2s; }
-    .hero-social-link:hover { color: var(--gold); border-color: var(--gold); background: rgba(212,95,32,0.08); }
-    .hero-social-link svg { display: block; }
-    .join-toggle-wrap { position: relative; z-index: 2; margin-top: 2rem; opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards; }
-    .join-toggle-btn { display: inline-flex; align-items: center; gap: 0.75rem; background: none; border: 1px solid var(--border-gold); color: var(--gold); font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 0.28em; text-transform: uppercase; padding: 0.75rem 2.25rem; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s, text-shadow 0.2s; text-shadow: 0 0 12px rgba(212,95,32,0.5); }
-    .join-toggle-btn:hover { background: rgba(212,95,32,0.06); border-color: var(--gold); color: var(--gold-light); text-shadow: 0 0 18px rgba(232,132,90,0.7); }
-    .join-toggle-btn.open { background: rgba(212,95,32,0.08); border-color: var(--gold); color: var(--gold-light); border-bottom-color: var(--bg2); text-shadow: 0 0 16px rgba(232,132,90,0.6); }
-    .join-toggle-btn .jtarrow { display: inline-block; transition: transform 0.3s; font-size: 0.6rem; }
-    .join-toggle-btn.open .jtarrow { transform: rotate(180deg); }
-    /* ── REQUIREMENTS PANEL ── */
-    .req-panel-outer { overflow: hidden; max-height: 0; transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease; opacity: 0; width: 100%; position: relative; z-index: 2; }
-    .req-panel-outer.open { max-height: 2000px; opacity: 1; }
-    .req-panel-inner { background: var(--bg2); border: 1px solid var(--border-gold); border-top: none; max-width: 1200px; margin: 0 auto; padding: 3rem 2.5rem; }
-    .req-section-header { text-align: center; margin-bottom: 3rem; }
-    .req-section-title { font-family: 'Cinzel', serif; font-size: clamp(1.3rem, 2.5vw, 1.9rem); font-weight: 700; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
-    .req-section-divider { display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
-    .req-block-title { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
-    .req-block-title::after { content: ''; flex: 1; height: 1px; background: var(--gold-dim); }
-    .req-divider { height: 1px; background: var(--border); margin: 1.75rem 0; }
-    .combat-box { display: inline-flex; align-items: center; gap: 1rem; background: var(--surface); border: 1px solid var(--border-gold); padding: 0.85rem 1.4rem; margin-bottom: 1.75rem; }
-    .combat-swords { font-size: 1rem; color: var(--gold-dim); }
-    .combat-val { font-family: 'Cinzel', serif; font-size: 2.2rem; font-weight: 700; color: var(--gold); line-height: 1; }
-    .combat-lbl { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); }
-    .gear-grid { display: grid; grid-template-columns: repeat(8, 48px); gap: 4px; margin-bottom: 0.4rem; }
-    .gear-cell { background: var(--surface); border: 1px solid var(--border-gold); width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; position: relative; transition: border-color 0.15s, background 0.15s; cursor: default; flex-shrink: 0; }
-    .gear-cell:hover { border-color: var(--gold); background: var(--surface2); z-index: 10; }
-    .gear-cell img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
-    .gear-tooltip { display: none; position: absolute; bottom: calc(100% + 5px); left: 50%; transform: translateX(-50%); background: var(--bg2); border: 1px solid var(--gold-dim); color: var(--gold-light); font-size: 10px; white-space: nowrap; padding: 4px 8px; font-family: 'Crimson Text', Georgia, serif; pointer-events: none; z-index: 100; }
-    .gear-cell:hover .gear-tooltip { display: block; }
-    .gear-spacer { background: transparent; border-color: transparent; pointer-events: none; }
-    .death-charge-note { background: var(--surface); border: 1px solid var(--border); border-left: 2px solid var(--gold-dim); padding: 0.65rem 1rem; font-size: 0.8rem; color: var(--text-dim); font-family: 'Crimson Text', Georgia, serif; margin-bottom: 1.75rem; }
-    .death-charge-note strong { color: var(--gold); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.05em; }
-    .kc-wrap { background: var(--bg3); border: 1px solid var(--border-gold); padding: 1.25rem; margin-bottom: 1rem; }
-    .kc-sub { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.85rem; display: block; }
-    .kc-items { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .kc-item { display: flex; align-items: center; gap: 0.5rem; background: var(--bg2); border: 1px solid var(--border); padding: 0.5rem 0.85rem; }
-    .kc-item img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
-    .kc-val { font-family: 'Cinzel', serif; font-size: 0.88rem; color: var(--gold); font-weight: 700; }
-    .kc-val.highlight { color: var(--gold-light); }
-    .kc-name { font-size: 0.65rem; color: var(--text); letter-spacing: 0.05em; }
-    .tob-times { border-top: 1px solid var(--border); padding-top: 0.85rem; }
-    .tob-times-lbl { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 0.6rem; display: block; }
-    .tob-times-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-    .tob-time { font-size: 0.92rem; color: var(--text); font-family: 'Crimson Text', Georgia, serif; }
-    .tob-time strong { color: var(--gold-light); font-family: 'Cinzel', serif; font-size: 0.82rem; }
-    .or-divider { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; }
-    .or-line { flex: 1; height: 1px; background: var(--border); }
-    .or-text { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.3em; color: var(--text-faint); text-transform: uppercase; }
-    .diary-wrap { background: var(--bg3); border: 1px solid var(--border-gold); border-left: 2px solid var(--gold); }
-    .diary-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; cursor: pointer; transition: background 0.15s; }
-    .diary-head:hover { background: rgba(212,95,32,0.05); }
-    .diary-title { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
-    .diary-arrow { font-size: 0.6rem; color: var(--gold-dim); transition: transform 0.3s; }
-    .diary-arrow.open { transform: rotate(180deg); }
-    .diary-body { overflow: hidden; max-height: 0; transition: max-height 0.35s ease, opacity 0.25s; opacity: 0; }
-    .diary-body.open { max-height: 800px; opacity: 1; }
-    .diary-desc { padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; font-size: 0.85rem; color: var(--text-dim); font-family: 'Crimson Text', Georgia, serif; line-height: 1.7; }
-    .diary-desc strong { color: var(--text); }
-    .diary-table-wrap { margin-top: 1rem; overflow-x: auto; }
-    .diary-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border-gold); font-family: 'Cinzel', serif; }
-    .diary-table th { background: var(--bg3); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border-gold); text-align: center; font-weight: 600; }
-    .diary-table th:first-child { text-align: left; }
-    .diary-table td { padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border); font-size: 0.72rem; text-align: center; color: var(--text-dim); background: var(--surface); }
-    .diary-table td:first-child { text-align: left; color: var(--text); font-size: 0.7rem; letter-spacing: 0.05em; background: var(--bg3); border-right: 1px solid var(--border-gold); }
-    .diary-table tbody tr:last-child td { border-bottom: none; }
-    .diary-table tbody tr:hover td { background: var(--surface2); }
-    .diary-table tbody tr:hover td:first-child { background: var(--surface); }
-    .discord-apply-btn { display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: var(--discord); color: #fff; font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; border: none; padding: 0.85rem 2rem; cursor: pointer; width: 100%; margin-top: 1.75rem; text-decoration: none; transition: opacity 0.2s; }
-    .discord-apply-btn:hover { opacity: 0.88; }
-    @media (max-width: 768px) { .req-panel-inner { padding: 1.5rem; } .gear-grid { grid-template-columns: repeat(4, 48px); } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vintage · OSRS PvM Clan</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.hero { min-height: min(820px, 100vh); display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding-top: 56px; padding-bottom: 48px; }
+.hero > div { display: flex; flex-direction: column; align-items: center; }
+.hero-logo { position: relative; }
+.hero-logo::before { content: ""; position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(196, 98, 46, 0.12) 0%, rgba(13, 11, 10, 0) 65%); pointer-events: none; }
+.hero-logo img { position: relative; width: 120px; height: auto; }
+.wordmark { margin-top: 40px; font-size: clamp(64px, 19vw, 264px); color: var(--ember); }
+.hero-actions { display: flex; gap: 8px; }
+
+#join { background: var(--ember); color: var(--ember-dark); }
+#join[hidden] { display: none; }
+.join-inner { position: relative; padding-top: 80px; padding-bottom: 80px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 48px 96px; }
+.join-inner h2 { font-size: 88px; color: var(--ember-dark); }
+.join-close { position: absolute; top: 24px; right: 40px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ember-dark); background: transparent; color: var(--ember-dark); }
+.req { border-top: 2px solid var(--ember-dark); }
+.req .row { grid-template-columns: 180px minmax(0, 1fr); border-color: var(--ember-line); padding: 16px 0; align-items: start; }
+.req .fact { color: var(--ember-label); padding-top: 3px; }
+.req a { color: var(--ember-dark); }
+.req strong { font-weight: 600; }
+.gear { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, 52px); gap: 4px; }
+.gear span { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: var(--ember-tile); }
+.gear img { max-width: 36px; max-height: 32px; }
+.trial-toggle { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.trial-toggle button { min-height: 64px; padding: 0 24px; border: 1px solid var(--ember-dark); background: transparent; color: var(--ember-dark); display: flex; align-items: center; justify-content: space-between; font-size: 28px; }
+.trial-toggle button[aria-expanded="true"] { background: var(--ember-dark); color: var(--ember); }
+.trial-panel { margin-top: 8px; border-top: 2px solid var(--ember-dark); }
+.trial-panel[hidden] { display: none; }
+.tiles { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+.tiles div { background: var(--ember-tile); padding: 16px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.tiles .shout { font-size: 26px; }
+.tiles span:last-child { font: 500 15px 'DM Mono', monospace; }
+.diary { margin-top: 12px; width: 100%; border-collapse: collapse; font: 500 13px 'DM Mono', monospace; }
+.diary th, .diary td { padding: 6px 8px 6px 0; text-align: left; border-bottom: 1px solid var(--ember-line); }
+.diary th { color: var(--ember-label); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+
+.feed { padding-top: 96px; padding-bottom: 120px; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 48px 96px; }
+.feed > div { min-width: 0; }
+.feed-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--text); }
+.tabs { display: flex; gap: 28px; }
+.tabs button { padding: 0 0 12px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--stone); font-size: 30px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--ember); }
+.feed-head a { padding-bottom: 14px; }
+.feed-head a[hidden] { display: none; }
+.drops .row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 96px 80px 72px; }
+.broadcasts .row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 72px; }
+.events-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--text); padding-bottom: 12px; }
+.events-head h2 { font-size: 34px; }
+.event { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.event div:last-child { margin-top: 6px; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .join-inner, .feed { grid-template-columns: minmax(0, 1fr); }
+  .join-inner h2 { font-size: 48px; }
+  .trial-toggle button { font-size: 20px; padding: 0 16px; }
+  .req .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tabs { gap: 16px; overflow-x: auto; min-width: 0; }
+  .tabs button { font-size: 20px; }
+  .drops .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .drops .row > :nth-child(3), .drops .row > :nth-child(5) { display: none; }
+}
+</style>
 </head>
 <body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/" aria-current="page">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+</nav>
+<span></span>
+</header>
 
-  <!-- ROSTER PLAYER POPUP -->
-  <div class="roster-popup" id="rosterPopup">
-    <button class="roster-popup-close" onclick="closeRosterPopup()">✕</button>
-    <div class="roster-popup-name" id="rosterPopupName"></div>
-    <a class="roster-popup-btn" id="rosterPopupLink" href="#" target="_blank">View in Roster →</a>
-  </div>
+<main>
+<section class="wrap hero">
+<span></span>
+<div>
+<div class="hero-logo"><img src="/logo.png" alt=""></div>
+<h1 class="shout wordmark">Vintage</h1>
+<p class="fact muted" style="margin:16px 0 0;font-size:13px;letter-spacing:0.32em">OSRS PVM CLAN</p>
+</div>
+<div class="hero-actions">
+<button id="joinButton" class="btn btn-ember" aria-expanded="false" aria-controls="join">Join Vintage<svg class="chevron" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<a class="icon-btn" href="https://discord.gg/vintageosrs" aria-label="Discord"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.08.08 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.011c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a>
+<a class="icon-btn" href="https://x.com/OsrsVintage" aria-label="X"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932zM17.61 20.644h2.039L6.486 3.24H4.298z"/></svg></a>
+</div>
+</section>
 
-  <nav>
-    <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:0.6rem;">
-      <img src="/Logo_Export_Outline_2k.png" alt="Vintage Logo" style="height:36px;width:36px;object-fit:contain;" />
-      Vintage
-    </a>
-    <ul class="nav-links">
-      <li><a href="#announcements">News</a></li>
-      <li><a href="/roster">Roster</a></li>
-      <li><a href="/events">Events</a></li>
-    </ul>
+<section id="join" hidden>
+<div class="wrap join-inner">
+<button class="join-close" id="joinClose" aria-label="Close requirements"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<div>
+<h2 class="shout">Clan<br>Requirements</h2>
+<a class="btn btn-dark" href="https://discord.gg/vintageosrs" style="margin-top:32px">Apply on Discord</a>
+</div>
+<div class="req">
+<div class="row"><span class="fact">Gear</span><div><strong>2× Death charge unlocked (<a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference">Rite of vile transference</a>)</strong><div class="gear" id="gear"></div></div></div>
+<div class="row"><span class="fact">Combat</span><strong>126</strong></div>
+<div class="trial-toggle">
+<button class="shout" id="raidButton" aria-expanded="false" aria-controls="raidTrials">Raid Trials<svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<button class="shout" id="soloButton" aria-expanded="false" aria-controls="soloTrials">Solo Trials<svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</div>
+<div class="trial-panel" id="raidTrials" hidden>
+<div class="row"><span class="fact">Kill count</span><strong>50+ KC in all raids: ToB, CoX, ToA and TFA<br>200+ KC in your raid of choice</strong></div>
+<div class="row"><span class="fact">Or diaries</span><div><strong>3 hard diary times from at least 2 areas</strong><table class="diary" id="diary"></table></div></div>
+<div style="padding:20px 0">
+<div class="fact" style="color:var(--ember-label)">Application times</div>
+<div class="tiles">
+<div><span class="shout">ToB 4-scale</span><span>Sub 14:45</span></div>
+<div><span class="shout">ToB 3-scale</span><span>Sub 16:00</span></div>
+<div><span class="shout">ToB Duo</span><span>[TIME]</span></div>
+</div>
+</div>
+</div>
+<div class="trial-panel" id="soloTrials" hidden>
+<div style="padding:20px 0">
+<div class="fact" style="color:var(--ember-label)">Application times</div>
+<div class="tiles">
+<div><span class="shout">Inferno</span><span>[TIME]</span></div>
+<div><span class="shout">Colosseum</span><span>[TIME]</span></div>
+<div><span class="shout">Fight Caves</span><span>[TIME]</span></div>
+<div><span class="shout">Solo CM</span><span>[TIME]</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
 
-  </nav>
+<section class="wrap feed">
+<div>
+<div class="feed-head">
+<div class="tabs" role="tablist">
+<button class="shout" role="tab" aria-selected="true" aria-controls="milestones">Milestones</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="collections">Collections</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="drops">Latest drops</button>
+</div>
+<a class="fact" id="allLoot" href="/stats" hidden>All loot →</a>
+</div>
+<div class="broadcasts" id="milestones" role="tabpanel"><p class="empty muted">Loading…</p></div>
+<div class="broadcasts" id="collections" role="tabpanel" hidden><p class="empty muted">Loading…</p></div>
+<div class="drops" id="drops" role="tabpanel" hidden><p class="empty muted">Loading…</p></div>
+</div>
+<div>
+<div class="events-head"><h2 class="shout">Events</h2></div>
+<div id="events"><p class="empty muted">Loading…</p></div>
+</div>
+</section>
+</main>
 
-  <section class="hero" style="max-width:100%;padding-top:64px;">
-    <div class="hero-bg"></div>
-    <img src="/Logo_Export_Outline_2k.png" alt="Vintage Logo" style="width:clamp(160px,20vw,240px);margin-bottom:1.8rem;opacity:0;animation:fadeUp 0.8s ease 0.1s forwards;position:relative;z-index:2;filter:drop-shadow(0 0 40px rgba(212,95,32,0.5)) drop-shadow(0 0 80px rgba(212,95,32,0.2));" />
-    <div class="hero-ornament">
-      <div class="ornament-line"></div>
-      <span class="hero-eyebrow">OSRS PVM Clan</span>
-      <div class="ornament-line right"></div>
-    </div>
-    <h1 class="hero-title">Vintage</h1>
+<script>
+const GEAR = [
+  ['Torva full helm', 'Torva_full_helm'],
+  ['Masori mask (f)', 'Masori_mask_%28f%29'],
+  ['Ancestral hat', 'Ancestral_hat'],
+  ['Oathplate chest', 'Oathplate_chest'],
+  ['Void ranger helm', 'Void_ranger_helm'],
+  ['Elite void top', 'Elite_void_top'],
+  ['Torva platebody', 'Torva_platebody'],
+  ['Masori body (f)', 'Masori_body_%28f%29'],
+  ['Ancestral robe top', 'Ancestral_robe_top'],
+  ['Oathplate legs', 'Oathplate_legs'],
+  ['Void knight gloves', 'Void_knight_gloves'],
+  ['Elite void robe', 'Elite_void_robe'],
+  ['Torva platelegs', 'Torva_platelegs'],
+  ['Masori chaps (f)', 'Masori_chaps_%28f%29'],
+  ['Ancestral robe bottom', 'Ancestral_robe_bottom'],
+  ['Avernic treads (max)', 'Avernic_treads_%28max%29'],
+  ['Ultor ring', 'Ultor_ring'],
+  ['Lightbearer', 'Lightbearer'],
+  ['Scythe of Vitur', 'Scythe_of_Vitur_%28uncharged%29'],
+  ['Twisted bow', 'Twisted_bow'],
+  ["Tumeken's shadow", 'Tumeken%27s_shadow_%28uncharged%29'],
+  ['Amulet of rancour', 'Amulet_of_rancour'],
+  ['Necklace of anguish', 'Necklace_of_anguish'],
+  ['Occult necklace', 'Occult_necklace'],
+  ['Infernal cape', 'Infernal_cape'],
+  ["Dizana's quiver", 'Dizana%27s_quiver'],
+  ['Imbued Saradomin cape', 'Imbued_Saradomin_cape'],
+  ['Elder maul', 'Elder_maul'],
+  ['Zaryte crossbow', 'Zaryte_crossbow'],
+  ['Eye of Ayak', 'Eye_of_Ayak_%28uncharged%29'],
+  ['Ferocious gloves', 'Ferocious_gloves'],
+  ['Zaryte vambraces', 'Zaryte_vambraces'],
+  ['Confliction gauntlets', 'Confliction_gauntlets'],
+  ['Voidwaker', 'Voidwaker'],
+  ['Tonalztics of Ralos', 'Tonalztics_of_Ralos'],
+  ['Dragon claws', 'Dragon_claws'],
+  ["Osmumten's fang", 'Osmumten%27s_fang'],
+  ['Avernic defender', 'Avernic_defender'],
+  ['Bandos godsword', 'Bandos_godsword']
+];
+const WIKI = 'https://oldschool.runescape.wiki/images/';
+const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
 
-    <!-- JOIN VINTAGE TOGGLE -->
-    <div class="join-toggle-wrap">
-      <button class="join-toggle-btn" id="joinToggleBtn" onclick="toggleRequirements()">
-        Join Vintage
-        <span class="jtarrow">▼</span>
-      </button>
-    </div>
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
 
-    <div class="hero-socials">
-      <a href="https://discord.gg/vintageosrs" target="_blank" rel="noopener" class="hero-social-link" aria-label="Discord">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.1 18.082.114 18.1.128 18.11a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-      </a>
-      <a href="https://x.com/OsrsVintage" target="_blank" rel="noopener" class="hero-social-link" aria-label="X / Twitter">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-      </a>
-    </div>
+function img(src, alt) {
+  const node = el('img');
+  node.src = src;
+  node.alt = alt || '';
+  node.loading = 'lazy';
+  node.onerror = () => { node.style.visibility = 'hidden'; };
+  return node;
+}
 
-  </section>
+function itemName(name) {
+  return name.replace(' (uncharged)', '').replace(' (damaged)', '');
+}
 
-  <!-- REQUIREMENTS PANEL — sits just below hero, outside section max-width -->
-  <div style="padding: 0 2rem; background: var(--bg);">
-    <div class="req-panel-outer" id="reqPanelOuter">
-      <div class="req-panel-inner">
-        <div class="req-section-header">
-          <h2 class="req-section-title">Membership Requirements</h2>
-          <div class="req-section-divider">
-            <div class="div-line"></div>
-            <span class="div-rune">⚔</span>
-            <div class="div-line"></div>
-          </div>
-        </div>
+function itemIcon(name) {
+  const file = ICON_NAMES[itemName(name).toLowerCase()] || name;
+  return WIKI + encodeURIComponent(file.replace(/ /g, '_')) + '.png';
+}
 
-        <!-- COMBAT -->
-        <div class="req-block-title">Combat Level</div>
-        <div class="combat-box">
-          <span class="combat-swords">⚔</span>
-          <div>
-            <div class="combat-val">126</div>
-            <div class="combat-lbl">Minimum Combat Level</div>
-          </div>
-        </div>
+function gp(value) {
+  const n = Number(value);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return Math.round(n / 1e3) + 'K';
+  return String(n);
+}
 
-        <!-- GEAR -->
-        <div class="req-block-title">Gear Requirements</div>
-        <div class="gear-grid" id="reqGearGrid"></div>
-        <div class="death-charge-note">
-          <strong>2× Death Charge Unlocked</strong> — <a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference" target="_blank" rel="noopener" style="color:var(--gold-dim);text-decoration:underline;text-decoration-color:var(--border-gold);font-family:'Crimson Text',Georgia,serif;font-size:0.8rem;">Rite of Vile Transference</a>.
-        </div>
+function shortDate(value) {
+  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
 
-        <div class="req-divider"></div>
+function showEmpty(box, text) {
+  box.replaceChildren(el('p', 'empty muted', text));
+}
 
-        <!-- KC -->
-        <div class="req-block-title">KC Requirements</div>
-        <div class="kc-wrap">
-          <span class="kc-sub">Kill Count</span>
-          <div class="kc-items">
-            <div class="kc-item">
-              <img src="/api/icons?id=theatre_of_blood" onerror="this.style.display='none'" />
-              <span class="kc-val">50+</span><span class="kc-name">Theatre of Blood</span>
-            </div>
-            <div class="kc-item">
-              <img src="/api/icons?id=chambers_of_xeric" onerror="this.style.display='none'" />
-              <span class="kc-val">50+</span><span class="kc-name">Chambers of Xeric</span>
-            </div>
-            <div class="kc-item">
-              <img src="/api/icons?id=tombs_of_amascut_expert" onerror="this.style.display='none'" />
-              <span class="kc-val">50+</span><span class="kc-name">Tombs of Amascut</span>
-            </div>
-            <div class="kc-item" style="border-color:var(--border-gold);">
-              <span class="kc-val highlight">200+</span><span class="kc-name">in your raid of choice</span>
-            </div>
-          </div>
-          <div class="tob-times">
-            <span class="tob-times-lbl">ToB Trial Application Times</span>
-            <div class="tob-times-row">
-              <div class="tob-time">4 scale — <strong>sub 14:45</strong></div>
-              <div class="tob-time">3 scale — <strong>sub 16:00</strong></div>
-            </div>
-          </div>
-        </div>
+function load(url, box, render) {
+  fetch(url)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((rows) => {
+      if (!rows.length) return showEmpty(box, 'Nothing yet.');
+      box.replaceChildren(...rows.map(render));
+    })
+    .catch(() => showEmpty(box, 'Could not load right now.'));
+}
 
-        <div class="or-divider">
-          <div class="or-line"></div>
-          <span class="or-text">or</span>
-          <div class="or-line"></div>
-        </div>
+const join = document.getElementById('join');
+const joinButton = document.getElementById('joinButton');
+function setJoin(open) {
+  join.hidden = !open;
+  joinButton.setAttribute('aria-expanded', open);
+  if (!open) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  join.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+}
+joinButton.onclick = () => setJoin(join.hidden);
+document.getElementById('joinClose').onclick = () => setJoin(false);
 
-        <!-- HARD DIARY -->
-        <div class="diary-wrap">
-          <div class="diary-head" onclick="toggleDiary()">
-            <span class="diary-title">Apply with Hard Diary Times</span>
-            <span class="diary-arrow" id="diaryArrow">▼</span>
-          </div>
-          <div class="diary-body" id="diaryBody">
-            <div class="diary-desc">
-              In lieu of KC requirements, you may also apply with our Hard Diary times.<br/>
-              You need <strong>3 diary times</strong> from at least <strong>2 different areas</strong>.<br/>
-              Gear and Combat Level requirements still apply.
-              <div class="diary-table-wrap" id="diaryTableWrap">
-                <div style="font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.2em;color:var(--text-faint);padding:0.75rem 0;">Loading times...</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <a class="discord-apply-btn" href="https://discord.gg/vintageosrs" target="_blank" rel="noopener">
-          Apply on Discord
-        </a>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- ANNOUNCEMENTS -->
-  <section id="announcements">
-    <div class="section-header">
-      <h2 class="section-title">Broadcasts</h2>
-      <div class="section-divider">
-        <div class="div-line"></div>
-        <span class="div-rune">⚔</span>
-        <div class="div-line"></div>
-      </div>
-    </div>
-    <div style="font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold-light);margin-bottom:1.25rem;">Recent Achievements</div>
-    <div style="display:flex;border-bottom:1px solid var(--border-gold);background:var(--bg3);">
-      <button id="tab-milestones-btn" onclick="switchBroadcastTab('milestones')" style="font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--gold-light);padding:0.85rem 1.75rem;cursor:pointer;border-bottom:2px solid #d45f20;transition:color 0.2s;">&#9876; Milestones</button>
-      <button id="tab-collections-btn" onclick="switchBroadcastTab('collections')" style="font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:0.2em;text-transform:uppercase;background:none;border:none;color:var(--text-dim);padding:0.85rem 1.75rem;cursor:pointer;border-bottom:2px solid transparent;transition:color 0.2s;">&#128230; Collections</button>
-    </div>
-    <div style="border:1px solid var(--border);border-top:none;background:var(--bg2);">
-      <div id="panel-milestones">
-        <div id="milestonesLoading" style="padding:2.5rem;text-align:center;color:var(--text-dim);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;">Loading...</div>
-        <div id="milestonesList" style="display:none;max-height:520px;overflow-y:auto;"></div>
-      </div>
-      <div id="panel-collections" style="display:none;">
-        <div id="collectionsLoading" style="padding:2.5rem;text-align:center;color:var(--text-dim);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;">Loading...</div>
-        <div id="collectionsList" style="display:none;max-height:520px;overflow-y:auto;"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LOOT TRACKER -->
-  <section id="loot">
-    <div class="section-header">
-      <h2 class="section-title">Clan Loot</h2>
-      <div class="section-divider">
-        <div class="div-line"></div>
-        <span class="div-rune">⚔</span>
-        <div class="div-line"></div>
-      </div>
-    </div>
-    <div class="loot-filter-bar">
-      <button class="loot-filter-btn active" onclick="setLootFilter('all',this)">All Time</button>
-      <button class="loot-filter-btn" onclick="setLootFilter('year',this)">By Year</button>
-      <button class="loot-filter-btn" onclick="setLootFilter('month',this)">By Month</button>
-      <select class="loot-year-select" id="lootYearSelect" onchange="loadLoot()"></select>
-      <select class="loot-month-select" id="lootMonthSelect" onchange="loadLoot()">
-        <option value="1">January</option><option value="2">February</option><option value="3">March</option>
-        <option value="4">April</option><option value="5">May</option><option value="6">June</option>
-        <option value="7">July</option><option value="8">August</option><option value="9">September</option>
-        <option value="10">October</option><option value="11">November</option><option value="12">December</option>
-      </select>
-    </div>
-    <div class="loot-gp-banner">
-      <div>
-        <div class="loot-gp-label">Total Loot Value</div>
-        <div class="loot-gp-total" id="lootGpTotal">—</div>
-      </div>
-      <div class="loot-drop-count" id="lootDropCount"></div>
-    </div>
-    <div id="lootLoading" class="loot-loading">
-      <div style="width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 0.75rem;"></div>
-      LOADING LOOT...
-    </div>
-    <div class="loot-columns" id="lootColumns" style="display:none;"></div>
-  </section>
-
-
-  <footer>
-    <a href="#" aria-label="Back to top">
-      <img src="/Logo_Export_Outline_2k.png" alt="Vintage" style="width:40px;height:40px;object-fit:contain;opacity:0.5;transition:opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='0.5'" />
-    </a>
-    <div class="footer-wordmark">Vintage</div>
-  </footer>
-
-  <script>
-    // ── REQUIREMENTS TOGGLE ──
-    // 8-column grid. null = empty spacer cell
-    var GEAR_ITEMS = [
-      {n:'Torva full helm',       u:'Torva_full_helm'},
-      {n:'Masori mask (f)',       u:'Masori_mask_%28f%29'},
-      {n:'Ancestral hat',         u:'Ancestral_hat'},
-      {n:'Oathplate chest',       u:'Oathplate_chest'},
-      {n:'Void ranger helm',      u:'Void_ranger_helm'},
-      {n:'Elite void top',        u:'Elite_void_top'},
-      null, null,
-      {n:'Torva platebody',       u:'Torva_platebody'},
-      {n:'Masori body (f)',       u:'Masori_body_%28f%29'},
-      {n:'Ancestral robe top',    u:'Ancestral_robe_top'},
-      {n:'Oathplate legs',        u:'Oathplate_legs'},
-      {n:'Void knight gloves',    u:'Void_knight_gloves'},
-      {n:'Elite void robe',       u:'Elite_void_robe'},
-      null, null,
-      {n:'Torva platelegs',       u:'Torva_platelegs'},
-      {n:'Masori chaps (f)',      u:'Masori_chaps_%28f%29'},
-      {n:'Ancestral robe bottom', u:'Ancestral_robe_bottom'},
-      {n:'Avernic treads (max)',  u:'Avernic_treads_%28max%29'},
-      {n:'Ultor ring',            u:'Ultor_ring'},
-      {n:'Lightbearer',           u:'Lightbearer'},
-      null, null,
-      {n:'Scythe of Vitur',       u:'Scythe_of_Vitur_%28uncharged%29'},
-      {n:'Twisted bow',           u:'Twisted_bow'},
-      {n:"Tumeken's shadow",      u:'Tumeken%27s_shadow_%28uncharged%29'},
-      {n:'Amulet of rancour',     u:'Amulet_of_rancour'},
-      {n:'Necklace of anguish',   u:'Necklace_of_anguish'},
-      {n:'Occult necklace',       u:'Occult_necklace'},
-      null, null,
-      {n:'Infernal cape',         u:'Infernal_cape'},
-      {n:"Dizana's quiver",       u:'Dizana%27s_quiver'},
-      {n:'Imbued Saradomin cape', u:'Imbued_Saradomin_cape'},
-      {n:'Elder maul',            u:'Elder_maul'},
-      {n:'Zaryte crossbow',       u:'Zaryte_crossbow'},
-      {n:'Eye of Ayak',           u:'Eye_of_Ayak_%28uncharged%29'},
-      null, null,
-      {n:'Ferocious gloves',      u:'Ferocious_gloves'},
-      {n:'Zaryte vambraces',      u:'Zaryte_vambraces'},
-      {n:'Confliction gauntlets', u:'Confliction_gauntlets'},
-      {n:'Voidwaker',             u:'Voidwaker'},
-      {n:'Tonalztics of Ralos',   u:'Tonalztics_of_Ralos'},
-      {n:'Dragon claws',          u:'Dragon_claws'},
-      null, null,
-      {n:"Osmumten's fang",       u:'Osmumten%27s_fang'},
-      {n:'Avernic defender',      u:'Avernic_defender'},
-      {n:'Bandos godsword',       u:'Bandos_godsword'},
-      null, null, null, null, null,
-    ];
-
-    // Build gear grid once
-    var gearBuilt = false;
-    function buildGearGrid() {
-      if (gearBuilt) return;
-      gearBuilt = true;
-      var grid = document.getElementById('reqGearGrid');
-      GEAR_ITEMS.forEach(function(item) {
-        var cell = document.createElement('div');
-        if (!item) {
-              cell.className = 'gear-cell gear-spacer';
-          grid.appendChild(cell);
-          return;
-        }
-        cell.className = 'gear-cell';
-        var img = document.createElement('img');
-        img.src = 'https://oldschool.runescape.wiki/images/' + item.u + '.png';
-        img.alt = item.n;
-        img.onerror = function() { this.style.opacity = '0.15'; };
-        var tt = document.createElement('div');
-        tt.className = 'gear-tooltip';
-        tt.textContent = item.n;
-        cell.appendChild(img);
-        cell.appendChild(tt);
-        grid.appendChild(cell);
-      });
-    }
-
-    function toggleRequirements() {
-      var panel = document.getElementById('reqPanelOuter');
-      var btn = document.getElementById('joinToggleBtn');
-      var isOpen = panel.classList.contains('open');
-      if (!isOpen) {
-        buildGearGrid();
-        panel.classList.add('open');
-        btn.classList.add('open');
-          setTimeout(function() {
-          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 50);
-      } else {
-        panel.classList.remove('open');
-        btn.classList.remove('open');
-      }
-    }
-
-    function loadDiaryTimes() {
-      fetch('/diary-times.json')
-        .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function(data) {
-          var wrap = document.getElementById('diaryTableWrap');
-          var table = document.createElement('table');
-          table.className = 'diary-table';
-          var thead = document.createElement('thead');
-          var hrow = document.createElement('tr');
-          var th0 = document.createElement('th'); hrow.appendChild(th0);
-          data.columns.forEach(function(col) {
-            var th = document.createElement('th'); th.textContent = col; hrow.appendChild(th);
-          });
-          thead.appendChild(hrow); table.appendChild(thead);
-          var tbody = document.createElement('tbody');
-          data.rows.forEach(function(row) {
-            var tr = document.createElement('tr');
-            var td0 = document.createElement('td'); td0.textContent = row.label; tr.appendChild(td0);
-            row.times.forEach(function(t) {
-              var td = document.createElement('td'); td.textContent = t || '—'; tr.appendChild(td);
-            });
-            tbody.appendChild(tr);
-          });
-          table.appendChild(tbody);
-          wrap.innerHTML = '';
-          wrap.appendChild(table);
-        })
-        .catch(function() {
-          document.getElementById('diaryTableWrap').innerHTML = '<div style="font-size:0.65rem;color:var(--text-faint);padding:0.5rem 0;">Could not load diary times.</div>';
-        });
-    }
-
-    function toggleDiary() {
-      document.getElementById('diaryBody').classList.toggle('open');
-      document.getElementById('diaryArrow').classList.toggle('open');
-    }
-
-    // ── ROSTER POPUP ──
-    var rosterPopup = document.getElementById('rosterPopup');
-    var rosterPopupName = document.getElementById('rosterPopupName');
-    var rosterPopupLink = document.getElementById('rosterPopupLink');
-
-    function showRosterPopup(name, event) {
-      event.stopPropagation();
-      rosterPopupName.textContent = name;
-      rosterPopupLink.href = '/roster?player=' + encodeURIComponent(name);
-      var x = event.clientX, y = event.clientY;
-      var pw = 210;
-      if (x + pw > window.innerWidth) x = window.innerWidth - pw - 10;
-      rosterPopup.style.left = x + 'px';
-      rosterPopup.style.top = (y + 12) + 'px';
-      rosterPopup.classList.add('open');
-    }
-
-    function closeRosterPopup() { rosterPopup.classList.remove('open'); }
-    document.addEventListener('click', function(e) {
-      if (!rosterPopup.contains(e.target)) closeRosterPopup();
+const trials = [['raidButton', 'raidTrials'], ['soloButton', 'soloTrials']];
+trials.forEach(([buttonId, panelId]) => {
+  document.getElementById(buttonId).onclick = () => {
+    const opening = document.getElementById(panelId).hidden;
+    trials.forEach(([b, p]) => {
+      const on = opening && p === panelId;
+      document.getElementById(p).hidden = !on;
+      document.getElementById(b).setAttribute('aria-expanded', on);
     });
+  };
+});
 
-    // ── BROADCASTS ──
-    function switchBroadcastTab(tab) {
-      var isMilestones = tab === 'milestones';
-      document.getElementById('panel-milestones').style.display = isMilestones ? 'block' : 'none';
-      document.getElementById('panel-collections').style.display = isMilestones ? 'none' : 'block';
-      document.getElementById('tab-milestones-btn').style.color = isMilestones ? 'var(--gold)' : 'var(--text-dim)';
-      document.getElementById('tab-collections-btn').style.color = isMilestones ? 'var(--text-dim)' : 'var(--gold)';
-      document.getElementById('tab-milestones-btn').style.borderBottom = isMilestones ? '2px solid #d45f20' : '2px solid transparent';
-      document.getElementById('tab-collections-btn').style.borderBottom = isMilestones ? '2px solid transparent' : '2px solid #d45f20';
-    }
+document.getElementById('gear').replaceChildren(...GEAR.map(([name, file]) => {
+  const tile = el('span');
+  tile.title = name;
+  tile.append(img(WIKI + file + '.png', name));
+  return tile;
+}));
 
-    function getTimeAgo(dateStr) {
-      if (!dateStr) return '';
-      var diff = Date.now() - new Date(dateStr).getTime();
-      var mins = Math.floor(diff / 60000);
-      var hrs = Math.floor(diff / 3600000);
-      var days = Math.floor(diff / 86400000);
-      if (mins < 60) return mins + 'm ago';
-      if (hrs < 24) return hrs + 'h ago';
-      return days + 'd ago';
-    }
+fetch('/diary-times.json').then((r) => r.json()).then((data) => {
+  const table = document.getElementById('diary');
+  const head = el('tr');
+  head.append(el('th'), ...data.columns.map((c) => el('th', '', c)));
+  table.append(head, ...data.rows.map((row) => {
+    const tr = el('tr');
+    tr.append(el('td', '', row.label), ...row.times.map((t) => el('td', '', t || '–')));
+    return tr;
+  }));
+});
 
-    function getMilestoneLabel(m) {
-      var skillLower = (m.skill || '').toLowerCase();
-      if (skillLower === 'ehp') return Number(m.xp).toLocaleString() + ' EHP';
-      if (skillLower === 'ehb') return Number(m.xp).toLocaleString() + ' EHB';
-      if (m.type === 'Pvm') return Number(m.xp).toLocaleString() + ' KC';
-      if (m.milestone === 'Level') return 'Level ' + m.xp;
-      return (m.xp >= 1000000 ? Math.floor(m.xp / 1000000) + 'M' : Number(m.xp).toLocaleString()) + ' XP';
-    }
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach((tab) => {
+  tab.onclick = () => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    document.getElementById('allLoot').hidden = tab.getAttribute('aria-controls') !== 'drops';
+  };
+});
 
-    function loadMilestones() {
-      fetch('/api/milestones').then(function(r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function(data) {
-        document.getElementById('milestonesLoading').style.display = 'none';
-        var list = document.getElementById('milestonesList');
-        list.style.display = 'block';
-        for (var i = 0; i < Math.min(data.length, 30); i++) {
-          var m = data[i];
-          var sub = getMilestoneLabel(m);
-          var row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
-          var img = document.createElement('img');
-          img.src = m.icon || ''; img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
-          img.onerror = function() { this.style.display = 'none'; };
-          var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
-          var nameSpan = document.createElement('button');
-          nameSpan.className = 'player-link';
-          nameSpan.textContent = m.username;
-          nameSpan.onclick = (function(name) { return function(e) { showRosterPopup(name, e); }; })(m.username);
-          var skillSpan = document.createElement('span');
-          skillSpan.style.cssText = 'color:var(--text-dim);font-size:0.74rem;';
-          skillSpan.textContent = ' — ' + m.skill;
-          var nameRow = document.createElement('div');
-          nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-          nameRow.appendChild(nameSpan); nameRow.appendChild(skillSpan);
-          var subRow = document.createElement('div'); subRow.style.cssText = 'font-size:0.74rem;color:var(--text);'; subRow.textContent = sub;
-          info.appendChild(nameRow); info.appendChild(subRow);
-          var time = document.createElement('div'); time.style.cssText = 'font-family:Cinzel,serif;font-size:0.72rem;color:var(--text);white-space:nowrap;letter-spacing:0.05em;'; time.textContent = getTimeAgo(m.date);
-          row.appendChild(img); row.appendChild(info); row.appendChild(time);
-          list.appendChild(row);
-        }
-      }).catch(function() { document.getElementById('milestonesLoading').textContent = 'Could not load milestones.'; });
-    }
+function milestoneLabel(m) {
+  const skill = (m.skill || '').toLowerCase();
+  if (skill === 'ehp' || skill === 'ehb') return Number(m.xp).toLocaleString() + ' ' + skill.toUpperCase();
+  if (m.type === 'Pvm') return m.skill + ' · ' + Number(m.xp).toLocaleString() + ' KC';
+  if (m.milestone === 'Level') return m.skill + ' · Level ' + m.xp;
+  return m.skill + ' · ' + (m.xp >= 1e6 ? Math.floor(m.xp / 1e6) + 'M' : Number(m.xp).toLocaleString()) + ' XP';
+}
 
-    function loadCollections() {
-      fetch('/api/collections').then(function(r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      }).then(function(data) {
-        document.getElementById('collectionsLoading').style.display = 'none';
-        var list = document.getElementById('collectionsList');
-        list.style.display = 'block';
-        for (var i = 0; i < Math.min(data.length, 30); i++) {
-          var m = data[i];
-          var row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.65rem 1.25rem;border-bottom:1px solid var(--border);';
-          var img = document.createElement('img'); img.src = m.icon || ''; img.style.cssText = 'width:22px;height:22px;object-fit:contain;flex-shrink:0;';
-          img.onerror = function() { this.style.display = 'none'; };
-          var info = document.createElement('div'); info.style.cssText = 'flex:1;min-width:0;';
-          var nameRow = document.createElement('div'); nameRow.style.cssText = 'font-family:Cinzel,serif;font-size:0.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-          var playerSpan = document.createElement('button');
-          playerSpan.className = 'player-link';
-          playerSpan.textContent = m.player;
-          playerSpan.onclick = (function(name) { return function(e) { showRosterPopup(name, e); }; })(m.player);
-          nameRow.appendChild(playerSpan);
-          if (m.notable) {
-            var badge = document.createElement('span'); badge.style.cssText = 'font-size:0.55rem;background:rgba(212,95,32,0.2);color:var(--gold);font-family:Cinzel,serif;padding:0.1rem 0.35rem;border:1px solid var(--gold-dim);margin-left:0.4rem;'; badge.textContent = 'NOTABLE'; nameRow.appendChild(badge);
-          }
-          var itemRow = document.createElement('div'); itemRow.style.cssText = 'font-size:0.74rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'; itemRow.textContent = m.name;
-          info.appendChild(nameRow); info.appendChild(itemRow);
-          var time = document.createElement('div'); time.style.cssText = 'font-family:Cinzel,serif;font-size:0.72rem;color:var(--text);white-space:nowrap;letter-spacing:0.05em;'; time.textContent = getTimeAgo(m.date);
-          row.appendChild(img); row.appendChild(info); row.appendChild(time);
-          list.appendChild(row);
-        }
-      }).catch(function() { document.getElementById('collectionsLoading').textContent = 'Could not load collections.'; });
-    }
+function broadcastRow(player, icon, text, date) {
+  const row = el('div', 'row');
+  const item = el('span', 'item');
+  item.append(img(icon), el('span', '', text));
+  row.append(el('strong', '', player), item, el('span', 'fact muted', shortDate(date)));
+  row.lastChild.style.textAlign = 'right';
+  return row;
+}
 
+load('/api/milestones', document.getElementById('milestones'), (m) => broadcastRow(m.username, m.icon, milestoneLabel(m), m.date));
+load('/api/collections', document.getElementById('collections'), (c) => broadcastRow(c.player, c.icon, c.name, c.date));
 
-    // ── LOOT TRACKER ──
-    (function() {
-      var SOURCES = [
-        { key:'tob', label:'Theatre of Blood', short:'ToB', icon:'/api/icons?id=theatre_of_blood' },
-        { key:'cox', label:'Chambers of Xeric', short:'CoX', icon:'/api/icons?id=chambers_of_xeric' },
-        { key:'toa', label:'Tombs of Amascut', short:'ToA', icon:'/api/icons?id=tombs_of_amascut_expert' },
-        { key:'tfa', label:'The Fractured Archive', short:'TFA', icon:'https://oldschool.runescape.wiki/images/Archive_Guardian_icon.png' },
-        { key:'nex', label:'Nex', short:'Nex', icon:'/api/icons?id=nex' },
-        { key:'nightmare', label:"The Nightmare & Phosani's", short:'Nightmare', icon:'/api/icons?id=phosanis_nightmare' },
-        { key:'yama', label:'Yama', short:'Yama', icon:'/api/icons?id=yama' },
-        { key:'delve', label:'Doom of Mokhaiotl', short:'Delve', icon:'/api/icons?id=doom_of_mokhaiotl' },
-      ];
-      var ITEM_DISPLAY = {
-        'scythe of vitur (uncharged)':'Scythe of Vitur','scythe of vitur':'Scythe of Vitur',
-        'ghrazi rapier':'Ghrazi Rapier','sanguinesti staff (uncharged)':'Sanguinesti Staff','sanguinesti staff':'Sanguinesti Staff',
-        'justiciar faceguard':'Justiciar Faceguard','justiciar chestguard':'Justiciar Chestguard','justiciar legguards':'Justiciar Legguards',
-        'avernic defender hilt':'Avernic Defender Hilt','twisted bow':'Twisted Bow','kodai insignia':'Kodai Insignia',
-        'elder maul':'Elder Maul','dragon claws':'Dragon Claws','ancestral hat':'Ancestral Hat',
-        'ancestral robe top':'Ancestral Robe Top','ancestral robe bottom':'Ancestral Robe Bottom',
-        'dexterous prayer scroll':'Dexterous Prayer Scroll','arcane prayer scroll':'Arcane Prayer Scroll',
-        "dinh's bulwark":"Dinh's Bulwark",'dragon hunter crossbow':'Dragon Hunter Crossbow','twisted buckler':'Twisted Buckler',
-        "tumeken's shadow (uncharged)":"Tumeken's Shadow","tumeken's shadow":"Tumeken's Shadow",
-        "elidinis' ward":"Elidinis' Ward",'masori mask':'Masori Mask','masori body':'Masori Body','masori chaps':'Masori Chaps',
-        "osmumten's fang":"Osmumten's Fang",'lightbearer':'Lightbearer','cursed phalanx':'Cursed Phalanx',
-        'zaryte vambraces':'Zaryte Vambraces','torva full helm (damaged)':'Torva Full Helm',
-        'torva platebody (damaged)':'Torva Platebody','torva platelegs (damaged)':'Torva Platelegs',
-        'nihil horn':'Nihil Horn','ancient hilt':'Ancient Hilt',
-        'eye of ayak (uncharged)':'Eye of Ayak','eye of ayak':'Eye of Ayak',
-        'avernic treads':'Avernic Treads','mokhaiotl cloth':'Mokhaiotl Cloth',
-        'rondache':'Rondache',"zorya's tome (uncharged)":"Zorya's Tome","zorya's tome":"Zorya's Tome",
-        'horn of bran':'Horn of Bran','ascension crossbows':'Ascension Crossbows',
-        'obligator (uncharged)':'Obligator','obligator':'Obligator',
-        'nightmare staff':'Nightmare Staff',"inquisitor's mace":"Inquisitor's Mace","inquisitor's great helm":"Inquisitor's Great Helm",
-        "inquisitor's hauberk":"Inquisitor's Hauberk","inquisitor's plateskirt":"Inquisitor's Plateskirt",
-        'eldritch orb':'Eldritch Orb','harmonised orb':'Harmonised Orb','volatile orb':'Volatile Orb',
-        'oathplate helm':'Oathplate Helm','oathplate chest':'Oathplate Chest','oathplate legs':'Oathplate Legs',
-        'soulflame horn':'Soulflame Horn',
-      };
-      var ICON_NAMES = {
-        'scythe of vitur':'Scythe of Vitur (uncharged)',
-        'eye of ayak':'Eye of Ayak (uncharged)',
-      };
+load('/api/drops?recent=1', document.getElementById('drops'), (d) => {
+  const row = el('div', 'row');
+  const item = el('span', 'item');
+  item.append(img(itemIcon(d.item)), el('span', '', itemName(d.item)));
+  const when = el('span', 'fact muted', shortDate(d.timestamp));
+  when.style.textAlign = 'right';
+  row.append(el('strong', '', d.player), item, el('span', 'fact muted', d.source), el('span', 'value', gp(d.value)), when);
+  return row;
+});
 
-      var lootFilter = 'all';
-      var yearSelect = document.getElementById('lootYearSelect');
-      var monthSelect = document.getElementById('lootMonthSelect');
-      var curYear = new Date().getFullYear();
-      for (var y = curYear; y >= 2023; y--) {
-        var o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.appendChild(o);
-      }
-      monthSelect.value = new Date().getMonth() + 1;
-
-      window.setLootFilter = function(filter, btn) {
-        lootFilter = filter;
-        document.querySelectorAll('.loot-filter-btn').forEach(function(b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        yearSelect.classList.toggle('visible', filter === 'year' || filter === 'month');
-        monthSelect.classList.toggle('visible', filter === 'month');
-        loadLoot();
-      };
-
-      function formatGp(val) {
-        if (val >= 1000000000) return (val/1000000000).toFixed(2)+'B';
-        if (val >= 1000000) return (val/1000000).toFixed(1)+'M';
-        if (val >= 1000) return (val/1000).toFixed(0)+'K';
-        return Number(val).toLocaleString();
-      }
-
-      window.loadLoot = function() {
-        document.getElementById('lootLoading').style.display = 'block';
-        document.getElementById('lootColumns').style.display = 'none';
-        var url = '/api/drops?filter=' + lootFilter;
-        if (lootFilter === 'year' || lootFilter === 'month') url += '&year=' + yearSelect.value;
-        if (lootFilter === 'month') url += '&month=' + monthSelect.value;
-        fetch(url).then(function(r) { return r.json(); }).then(function(drops) {
-          var totalGp = drops.reduce(function(s, d) { return s + (Number(d.total_value) || 0); }, 0);
-          var totalDrops = drops.reduce(function(s, d) { return s + (Number(d.count) || 0); }, 0);
-          document.getElementById('lootGpTotal').textContent = formatGp(totalGp) + ' GP';
-          document.getElementById('lootDropCount').textContent = totalDrops.toLocaleString() + ' unique drops tracked';
-          var bySource = {};
-          SOURCES.forEach(function(s) { bySource[s.key] = []; });
-          var merged = {};
-          drops.forEach(function(d) {
-            if (!bySource[d.source]) return;
-            var key = d.source + '|' + d.item.toLowerCase().replace(' (uncharged)', '');
-            if (merged[key]) {
-              merged[key].count += Number(d.count);
-              return;
-            }
-            merged[key] = { source: d.source, item: d.item, count: Number(d.count) };
-            bySource[d.source].push(merged[key]);
-          });
-          SOURCES.forEach(function(s) { bySource[s.key].sort(function(a, b) { return b.count - a.count; }); });
-          var container = document.getElementById('lootColumns');
-          container.innerHTML = '';
-          SOURCES.forEach(function(src) {
-            var col = document.createElement('div'); col.className = 'loot-col';
-            var hdr = document.createElement('div'); hdr.className = 'loot-col-header';
-            hdr.innerHTML = '<img class="loot-col-icon" src="'+src.icon+'" alt="" onerror="this.style.display=\'none\'"/><div><div class="loot-col-title">'+src.short+'</div><div class="loot-col-subtitle">'+src.label+'</div></div>';
-            col.appendChild(hdr);
-            var items = bySource[src.key];
-            var list = document.createElement('div'); list.className = 'loot-item-list';
-            if (!items.length) {
-              list.innerHTML = '<div class="loot-empty">No drops yet</div>';
-            } else {
-              items.forEach(function(d) {
-                var ik = d.item.toLowerCase();
-                var row = document.createElement('div'); row.className = 'loot-item-row';
-                var iconName = ICON_NAMES[ik.replace(' (uncharged)', '')] || d.item;
-                var iconSrc = 'https://oldschool.runescape.wiki/images/' + encodeURIComponent(iconName.replace(/ /g, '_')) + '.png';
-                var dn = ITEM_DISPLAY[ik] || d.item;
-                row.innerHTML = '<img class="loot-item-img" src="'+iconSrc+'" alt="" onerror="this.style.display=\'none\'"/>' +
-                  '<span class="loot-item-name">'+dn+'</span><span class="loot-item-count">'+Number(d.count).toLocaleString()+'</span>';
-                list.appendChild(row);
-              });
-            }
-            col.appendChild(list);
-            container.appendChild(col);
-          });
-          document.getElementById('lootLoading').style.display = 'none';
-          container.style.display = 'grid';
-        }).catch(function() { document.getElementById('lootLoading').textContent = 'Could not load loot data.'; });
-      };
-
-      loadLoot();
-    })();
-
-    loadMilestones();
-    loadCollections();
-    loadDiaryTimes();
-  </script>
+fetch('/api/events')
+  .then((r) => r.json())
+  .then((events) => {
+    const box = document.getElementById('events');
+    const upcoming = events
+      .filter((e) => new Date(e.start) >= new Date())
+      .sort((a, b) => new Date(a.start) - new Date(b.start))
+      .slice(0, 4);
+    if (!upcoming.length) return showEmpty(box, 'No events scheduled.');
+    box.replaceChildren(...upcoming.map((e) => {
+      const start = new Date(e.start);
+      const time = start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const item = el('div', 'event');
+      const when = el('div', 'fact', shortDate(start) + ' · ' + time);
+      when.style.color = 'var(--ember)';
+      item.append(when, el('div', '', e.name));
+      return item;
+    }));
+  })
+  .catch(() => showEmpty(document.getElementById('events'), 'Could not load right now.'));
+</script>
 </body>
 </html>

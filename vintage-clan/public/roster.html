@@ -1,277 +1,225 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Vintage — Roster</title>
-<link rel="stylesheet" href="/styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.roster { padding-top: 80px; padding-bottom: 120px; }
+.roster h1 { font-size: clamp(88px, 12vw, 160px); color: var(--ember); }
+.tab-head { margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--text); }
+.search { display: flex; align-items: center; gap: 16px; padding-bottom: 10px; }
+.search input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
+.search input:focus { outline: none; border-color: var(--ember); }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 16px 12px 12px 0; text-align: left; }
+th button { padding: 0; border: 0; background: transparent; color: var(--stone); }
+th button[aria-sort] { color: var(--text); }
+td { padding: 0 12px 0 0; height: 56px; border-bottom: 1px solid var(--line); }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: #151210; }
+.rank { display: flex; align-items: center; gap: 8px; color: var(--stone); }
+.rank img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
+.num { font-family: 'DM Mono', monospace; }
+.pts { color: var(--ember); }
+dialog { width: min(640px, calc(100vw - 32px)); max-height: 85vh; padding: 0; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--line); }
+.dialog-head h2 { font-size: 40px; color: var(--ember); }
+.dialog-head button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--text); }
+.dialog-body { padding: 24px; }
+.totals { display: flex; gap: 40px; }
+.totals .num { font-size: 28px; }
+.kc { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: 24px; }
+.kc div { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.kc img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+.kc span:nth-child(2) { flex: 1; }
+@media (max-width: 800px) {
+  .search input { width: 100%; }
+  .search { width: 100%; }
+  .hide-small { display: none; }
+}
+</style>
 </head>
 <body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
 <nav>
-  <a href="/" class="nav-logo">
-    <img src="/Logo_Export_Outline_2k.png" alt="Vintage"/>
-    VINTAGE
-  </a>
-  <ul class="nav-links">
-    <li><a href="/">Home</a></li>
-    <li><a href="/roster" class="active">Roster</a></li>
-    <li><a href="/events">Events</a></li>
-  </ul>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster" aria-current="page">Roster</a>
 </nav>
-<div class="page">
-  <div class="tab-bar">
-    <button class="tab-btn active" onclick="switchTab('roster',this)">Members</button>
-    <button class="tab-btn" onclick="switchTab('bosses',this)">Boss Leaderboard</button>
-  </div>
-  <div class="tab-panel active" id="tab-roster">
-    <div class="controls">
-      <div style="display:flex;align-items:center;gap:1rem">
-        <input class="search-box" type="text" placeholder="Search player..." oninput="searchRoster(this.value)"/>
-        <span class="member-count" id="memberCount"></span>
-      </div>
-    </div>
-    <div id="rosterLoading" class="loading-msg"><div class="spinner"></div>LOADING MEMBERS...</div>
-    <div id="rosterError" style="display:none;text-align:center;padding:2rem;color:#d46060;font-family:'Cinzel',serif;font-size:0.75rem;border:1px solid rgba(212,96,96,0.2);background:rgba(212,96,96,0.05)"></div>
-    <table class="roster-table" id="rosterTable" style="display:none">
-      <thead><tr>
-        <th onclick="setSort('index')" id="th-index"># ↕</th>
-        <th onclick="setSort('name')" id="th-name">Player ↕</th>
-        <th onclick="setSort('rank')" id="th-rank">Rank ↕</th>
-        <th onclick="setSort('ehb')" id="th-ehb">EHB ↕</th>
-        <th onclick="setSort('join_date')" id="th-join_date">Joined ↕</th>
-        <th></th>
-      </tr></thead>
-      <tbody id="rosterBody"></tbody>
-    </table>
-  </div>
-  <div class="tab-panel" id="tab-bosses">
-    <div class="boss-selector">
-      <span class="boss-selector-label">Select a boss</span>
-      <div class="boss-btn-grid" id="bossBtnGrid"></div>
-    </div>
-    <div id="bossLoading" class="loading-msg" style="display:none"><div class="spinner"></div>LOADING...</div>
-    <div id="bossView" style="display:none">
-      <div class="podium-section"><div class="podium" id="podium"></div></div>
-      <table class="leaderboard-table">
-        <thead><tr><th>#</th><th>Player</th><th>Kill Count</th></tr></thead>
-        <tbody id="leaderboardBody"></tbody>
-      </table>
-    </div>
-    <div id="bossEmpty" style="display:none;text-align:center;padding:4rem;color:var(--text-faint);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em">SELECT A BOSS TO VIEW THE LEADERBOARD</div>
-  </div>
+<span></span>
+</header>
+
+<main class="wrap roster">
+<h1 class="shout">Roster</h1>
+<div class="tab-head">
+<h2 class="shout" style="font-size:30px;padding-bottom:12px">Members</h2>
+<div class="search" id="searchBox">
+<span class="fact muted" id="memberCount"></span>
+<input type="search" id="search" placeholder="Search player" aria-label="Search player">
 </div>
-<div class="modal" id="playerModal">
-  <div class="modal-backdrop" onclick="closeModal()"></div>
-  <div class="modal-box">
-    <div class="modal-header">
-      <span class="modal-title" id="modalName"></span>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
-  </div>
 </div>
+
+<section id="members">
+<table>
+<thead><tr>
+<th><button class="fact" data-sort="name">Player</button></th>
+<th><button class="fact" data-sort="rank" aria-sort="ascending">Rank</button></th>
+<th><button class="fact" data-sort="points">Points</button></th>
+<th><button class="fact" data-sort="ehb">EHB</button></th>
+<th class="hide-small"><button class="fact" data-sort="join_date">Joined</button></th>
+</tr></thead>
+<tbody id="rosterBody"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+</table>
+</section>
+
+</main>
+
+<dialog id="player" aria-labelledby="playerName">
+<div class="dialog-head"><h2 class="shout" id="playerName"></h2><button id="playerClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+<div class="dialog-body" id="playerBody"></div>
+</dialog>
+
 <script>
-const BOSS_ICONS={"Abyssal Sire":"/api/icons?id=abyssal_sire","Alchemical Hydra":"/api/icons?id=alchemical_hydra","Amoxliatl":"/api/icons?id=amoxliatl","Araxxor":"/api/icons?id=araxxor","Artio":"/api/icons?id=artio","Barrows Chests":"/api/icons?id=barrows_chests","Bryophyta":"/api/icons?id=bryophyta","Brutus":"/api/icons?id=brutus","Callisto":"/api/icons?id=callisto","Calvarion":"/api/icons?id=calvarion","Cerberus":"/api/icons?id=cerberus","Chambers of Xeric":"/api/icons?id=chambers_of_xeric","Chambers of Xeric Challenge Mode":"/api/icons?id=chambers_of_xeric_challenge_mode","Chaos Elemental":"/api/icons?id=chaos_elemental","Chaos Fanatic":"/api/icons?id=chaos_fanatic","Commander Zilyana":"/api/icons?id=commander_zilyana","Corporeal Beast":"/api/icons?id=corporeal_beast","Crazy Archaeologist":"/api/icons?id=crazy_archeologist","Dagannoth Prime":"/api/icons?id=dagannoth_prime","Dagannoth Rex":"/api/icons?id=dagannoth_rex","Dagannoth Supreme":"/api/icons?id=dagannoth_supreme","Deranged Archaeologist":"/api/icons?id=deranged_archeologist","Doom of Mokhaiotl":"/api/icons?id=doom_of_mokhaiotl","Duke Sucellus":"/api/icons?id=duke_sucellus","General Graardor":"/api/icons?id=general_graardor","Giant Mole":"/api/icons?id=giant_mole","Grotesque Guardians":"/api/icons?id=grotesque_guardians","Hespori":"/api/icons?id=hespori","Kalphite Queen":"/api/icons?id=kalphite_queen","King Black Dragon":"/api/icons?id=king_black_dragon","Kraken":"/api/icons?id=kraken","KreeArra":"/api/icons?id=kreearra","Kril Tsutsaroth":"/api/icons?id=kril_tsutsaroth","Lunar Chests":"/api/icons?id=lunar_chests","Mimic":"/api/icons?id=mimic","Nex":"/api/icons?id=nex","The Nightmare":"/api/icons?id=nightmare","Phosanis Nightmare":"/api/icons?id=phosanis_nightmare","Obor":"/api/icons?id=obor","Phantom Muspah":"/api/icons?id=phantom_muspah","Sarachnis":"/api/icons?id=sarachnis","Scorpia":"/api/icons?id=scorpia","Scurrius":"/api/icons?id=scurrius","Shellbane Gryphon":"/api/icons?id=shellbane_gryphon","Skotizo":"/api/icons?id=skotizo","Sol Heredit":"/api/icons?id=sol_heredit","Spindel":"/api/icons?id=spindel","Tempoross":"/api/icons?id=tempoross","The Gauntlet":"/api/icons?id=the_gauntlet","The Corrupted Gauntlet":"/api/icons?id=the_corrupted_gauntlet","The Hueycoatl":"/api/icons?id=the_hueycoatl","The Leviathan":"/api/icons?id=the_leviathan","The Whisperer":"/api/icons?id=the_whisperer","Theatre of Blood":"/api/icons?id=theatre_of_blood","Theatre of Blood Challenge Mode":"/api/icons?id=theatre_of_blood_hard_mode","Thermonuclear Smoke Devil":"/api/icons?id=thermonuclear_smoke_devil","Tombs of Amascut":"/api/icons?id=tombs_of_amascut","Tombs of Amascut Expert":"/api/icons?id=tombs_of_amascut_expert","TzKal-Zuk":"/api/icons?id=tzkal_zuk","TzTok-Jad":"/api/icons?id=tztok_jad","Vardorvis":"/api/icons?id=vardorvis","Venenatis":"/api/icons?id=venenatis","Vetion":"/api/icons?id=vetion","Vorkath":"/api/icons?id=vorkath","Wintertodt":"/api/icons?id=wintertodt","Yama":"/api/icons?id=yama","Zalcano":"/api/icons?id=zalcano","Zulrah":"/api/icons?id=zulrah"};
-
-let allMembers=[],activeBoss=null;
-
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function switchTab(tab,btn){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('tab-'+tab).classList.add('active');
-}
-
-const RANK_ORDER=['owner','deputy_owner','administrator','astral','smiter','beast','captain','lieutenant','marshal','colonel','sergeant','corporal','minion','recruit','helper','member'];
-const RANK_MAP={
-  owner:        {color:'#d45f20',label:'Leader',        icon:'/api/icons?id=rank_owner'},
-  deputy_owner: {color:'#d4804a',label:'Senior Staff',  icon:'/api/icons?id=rank_deputy_owner'},
-  administrator:{color:'#d46060',label:'Staff',         icon:'/api/icons?id=rank_administrator'},
-  astral:       {color:'#c0a0e0',label:'Astral',        icon:'/api/icons?id=rank_astral'},
-  smiter:       {color:'#9ab0d4',label:'Event Winner',  icon:'/api/icons?id=rank_smiter'},
-  beast:        {color:'#9ab0d4',label:'Master',        icon:'/api/icons?id=rank_beast'},
-  captain:      {color:'#9ab0d4',label:'Champion',      icon:'/api/icons?id=rank_captain'},
-  lieutenant:   {color:'#9ab0d4',label:'Elder',         icon:'/api/icons?id=rank_lieutenant'},
-  marshal:      {color:'#b09070',label:'Veteran',       icon:'/api/icons?id=rank_marshal'},
-  colonel:      {color:'#b09070',label:'Senior Member', icon:'/api/icons?id=rank_colonel'},
-  sergeant:     {color:'#b09070',label:'Full Member',   icon:'/api/icons?id=rank_sergeant'},
-  corporal:     {color:'#9a7d60',label:'New Member',    icon:'/api/icons?id=rank_corporal'},
-  minion:       {color:'#7a6050',label:'Minion',        icon:'/api/icons?id=rank_minion'},
-  recruit:      {color:'#7a6050',label:'Trial Member',  icon:'/api/icons?id=rank_recruit'},
-  helper:       {color:'#7a6050',label:'Helper',        icon:'/api/icons?id=rank_helper'},
-  member:       {color:'#9a7d60',label:'Member',        icon:'/api/icons?id=rank_member'},
+const BOSS_ICONS = {"Abyssal Sire":"/api/icons?id=abyssal_sire","Alchemical Hydra":"/api/icons?id=alchemical_hydra","Amoxliatl":"/api/icons?id=amoxliatl","Araxxor":"/api/icons?id=araxxor","Artio":"/api/icons?id=artio","Barrows Chests":"/api/icons?id=barrows_chests","Bryophyta":"/api/icons?id=bryophyta","Brutus":"/api/icons?id=brutus","Callisto":"/api/icons?id=callisto","Calvarion":"/api/icons?id=calvarion","Cerberus":"/api/icons?id=cerberus","Chambers of Xeric":"/api/icons?id=chambers_of_xeric","Chambers of Xeric Challenge Mode":"/api/icons?id=chambers_of_xeric_challenge_mode","Chaos Elemental":"/api/icons?id=chaos_elemental","Chaos Fanatic":"/api/icons?id=chaos_fanatic","Commander Zilyana":"/api/icons?id=commander_zilyana","Corporeal Beast":"/api/icons?id=corporeal_beast","Crazy Archaeologist":"/api/icons?id=crazy_archeologist","Dagannoth Prime":"/api/icons?id=dagannoth_prime","Dagannoth Rex":"/api/icons?id=dagannoth_rex","Dagannoth Supreme":"/api/icons?id=dagannoth_supreme","Deranged Archaeologist":"/api/icons?id=deranged_archeologist","Doom of Mokhaiotl":"/api/icons?id=doom_of_mokhaiotl","Duke Sucellus":"/api/icons?id=duke_sucellus","General Graardor":"/api/icons?id=general_graardor","Giant Mole":"/api/icons?id=giant_mole","Grotesque Guardians":"/api/icons?id=grotesque_guardians","Hespori":"/api/icons?id=hespori","Kalphite Queen":"/api/icons?id=kalphite_queen","King Black Dragon":"/api/icons?id=king_black_dragon","Kraken":"/api/icons?id=kraken","KreeArra":"/api/icons?id=kreearra","Kril Tsutsaroth":"/api/icons?id=kril_tsutsaroth","Lunar Chests":"/api/icons?id=lunar_chests","Mimic":"/api/icons?id=mimic","Nex":"/api/icons?id=nex","The Nightmare":"/api/icons?id=nightmare","Phosanis Nightmare":"/api/icons?id=phosanis_nightmare","Obor":"/api/icons?id=obor","Phantom Muspah":"/api/icons?id=phantom_muspah","Sarachnis":"/api/icons?id=sarachnis","Scorpia":"/api/icons?id=scorpia","Scurrius":"/api/icons?id=scurrius","Shellbane Gryphon":"/api/icons?id=shellbane_gryphon","Skotizo":"/api/icons?id=skotizo","Sol Heredit":"/api/icons?id=sol_heredit","Spindel":"/api/icons?id=spindel","Tempoross":"/api/icons?id=tempoross","The Gauntlet":"/api/icons?id=the_gauntlet","The Corrupted Gauntlet":"/api/icons?id=the_corrupted_gauntlet","The Hueycoatl":"/api/icons?id=the_hueycoatl","The Leviathan":"/api/icons?id=the_leviathan","The Whisperer":"/api/icons?id=the_whisperer","Theatre of Blood":"/api/icons?id=theatre_of_blood","Theatre of Blood Challenge Mode":"/api/icons?id=theatre_of_blood_hard_mode","Thermonuclear Smoke Devil":"/api/icons?id=thermonuclear_smoke_devil","Tombs of Amascut":"/api/icons?id=tombs_of_amascut","Tombs of Amascut Expert":"/api/icons?id=tombs_of_amascut_expert","TzKal-Zuk":"/api/icons?id=tzkal_zuk","TzTok-Jad":"/api/icons?id=tztok_jad","Vardorvis":"/api/icons?id=vardorvis","Venenatis":"/api/icons?id=venenatis","Vetion":"/api/icons?id=vetion","Vorkath":"/api/icons?id=vorkath","Wintertodt":"/api/icons?id=wintertodt","Yama":"/api/icons?id=yama","Zalcano":"/api/icons?id=zalcano","Zulrah":"/api/icons?id=zulrah"};
+const RANK_ORDER = ['owner','deputy_owner','administrator','astral','smiter','beast','captain','lieutenant','marshal','colonel','sergeant','corporal','minion','recruit','helper','member'];
+const RANK_MAP = {
+  owner:        {label:'Leader',        icon:'/api/icons?id=rank_owner'},
+  deputy_owner: {label:'Senior Staff',  icon:'/api/icons?id=rank_deputy_owner'},
+  administrator:{label:'Staff',         icon:'/api/icons?id=rank_administrator'},
+  astral:       {label:'Astral',        icon:'/api/icons?id=rank_astral'},
+  smiter:       {label:'Event Winner',  icon:'/api/icons?id=rank_smiter'},
+  beast:        {label:'Master',        icon:'/api/icons?id=rank_beast'},
+  captain:      {label:'Champion',      icon:'/api/icons?id=rank_captain'},
+  lieutenant:   {label:'Elder',         icon:'/api/icons?id=rank_lieutenant'},
+  marshal:      {label:'Veteran',       icon:'/api/icons?id=rank_marshal'},
+  colonel:      {label:'Senior Member', icon:'/api/icons?id=rank_colonel'},
+  sergeant:     {label:'Full Member',   icon:'/api/icons?id=rank_sergeant'},
+  corporal:     {label:'New Member',    icon:'/api/icons?id=rank_corporal'},
+  minion:       {label:'Minion',        icon:'/api/icons?id=rank_minion'},
+  recruit:      {label:'Trial Member',  icon:'/api/icons?id=rank_recruit'},
+  helper:       {label:'Helper',        icon:'/api/icons?id=rank_helper'},
+  member:       {label:'Member',        icon:'/api/icons?id=rank_member'},
 };
 
-async function loadAll(){
-  try{
-    const data=await fetch('/api/members').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
-    if(!Array.isArray(data))throw new Error('Bad response');
-    allMembers=data.map(m=>({
-      name:m.name,
-      ehb:parseFloat(m.ehb||0),
-      last_updated:m.last_updated||'',
-      join_date:m.join_date||'',
-      rank:m.rank||'Member',
-      bosses:m.bosses||{}
-    }));
-    allMembers.sort((a,b)=>b.ehb-a.ehb);
-    document.getElementById('rosterLoading').style.display='none';
-    document.getElementById('rosterTable').style.display='table';
-    renderRoster(allMembers);
-    buildBossButtons();
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
 
-    // Auto-open modal if ?player= param is present
-    const urlParams=new URLSearchParams(window.location.search);
-    const playerParam=urlParams.get('player');
-    if(playerParam){
-      // Find case-insensitive match
-      const match=allMembers.find(m=>m.name.toLowerCase()===playerParam.toLowerCase());
-      if(match) openModal(match.name);
-    }
-  }catch(e){
-    document.getElementById('rosterLoading').style.display='none';
-    const err=document.getElementById('rosterError');
-    err.style.display='block';
-    err.textContent='Could not load members from TempleOSRS.';
+function icon(src) {
+  const node = el('img');
+  node.src = src;
+  node.alt = '';
+  node.loading = 'lazy';
+  node.onerror = () => { node.style.visibility = 'hidden'; };
+  return node;
+}
+
+function rankOf(m) {
+  return RANK_MAP[(m.rank || '').toLowerCase().replace(' ', '_')] || RANK_MAP.member;
+}
+
+let members = [];
+let sortKey = 'rank';
+let sortDir = 1;
+
+document.querySelectorAll('th button').forEach((button) => {
+  button.onclick = () => {
+    const key = button.dataset.sort;
+    if (sortKey === key) sortDir *= -1;
+    else { sortKey = key; sortDir = key === 'name' || key === 'rank' ? 1 : -1; }
+    document.querySelectorAll('th button').forEach((b) => b.removeAttribute('aria-sort'));
+    button.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+    renderRoster();
+  };
+});
+document.getElementById('search').oninput = renderRoster;
+
+function sortValue(m) {
+  if (sortKey === 'name') return m.name.toLowerCase();
+  if (sortKey === 'rank') {
+    const i = RANK_ORDER.indexOf((m.rank || '').toLowerCase().replace(' ', '_'));
+    return i === -1 ? RANK_ORDER.length : i;
   }
+  if (sortKey === 'join_date') return m.join_date ? new Date(m.join_date).getTime() : 0;
+  if (sortKey === 'points') return m.points ?? -1;
+  return m.ehb;
 }
 
-function renderRoster(members){
-  document.getElementById('memberCount').textContent=members.length+' members';
-  document.getElementById('rosterBody').innerHTML=members.map((m,i)=>{
-    const joined=m.join_date?new Date(m.join_date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
-    const r=RANK_MAP[m.rank?.toLowerCase()?.replace(' ','_')]||RANK_MAP['member'];
-    return `<tr onclick="openModal('${esc(m.name)}')">
-      <td class="rank-num">${i+1}</td>
-      <td><span class="member-name">${esc(m.name)}</span></td>
-      <td><span style="color:${r.color};font-family:'Cinzel',serif;font-size:0.72rem;display:flex;align-items:center;gap:0.4rem">
-        <img src="${r.icon}" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated" onerror="this.style.display='none'"/>
-        ${r.label}
-      </span></td>
-      <td><span class="ehb-val">${m.ehb.toFixed(1)}</span></td>
-      <td class="date-val">${joined}</td>
-      <td style="color:var(--gold-dim);font-size:0.75rem">→</td>
-    </tr>`;
-  }).join('');
+function renderRoster() {
+  const query = document.getElementById('search').value.toLowerCase();
+  const list = members
+    .filter((m) => m.name.toLowerCase().includes(query))
+    .sort((a, b) => (sortValue(a) > sortValue(b) ? 1 : sortValue(a) < sortValue(b) ? -1 : 0) * sortDir);
+  document.getElementById('memberCount').textContent = list.length + ' members';
+  document.getElementById('rosterBody').replaceChildren(...list.map((m) => {
+    const r = rankOf(m);
+    const row = el('tr');
+    const rank = el('span', 'rank');
+    rank.append(icon(r.icon), el('span', '', r.label));
+    const cells = [el('td'), el('td'), el('td', 'num pts', m.points == null ? '–' : m.points.toLocaleString()), el('td', 'num', m.ehb.toFixed(1)), el('td', 'fact muted hide-small', m.join_date ? new Date(m.join_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–')];
+    cells[0].append(el('strong', '', m.name));
+    cells[1].append(rank);
+    row.append(...cells);
+    row.onclick = () => openPlayer(m);
+    return row;
+  }));
 }
 
-let currentSort='rank',sortDir=-1,searchQuery='';
+const dialog = document.getElementById('player');
+document.getElementById('playerClose').onclick = () => dialog.close();
+dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); };
 
-function setSort(key){
-  if(currentSort===key)sortDir*=-1;
-  else{currentSort=key;sortDir=(key==='name'||key==='rank')?1:-1;}
-  document.querySelectorAll('.roster-table th[id]').forEach(th=>{
-    const k=th.id.replace('th-','');
-    th.textContent=th.textContent.replace(/ [↑↓↕]/,'')+(k===currentSort?(sortDir===-1?' ↓':' ↑'):' ↕');
+function openPlayer(m) {
+  document.getElementById('playerName').textContent = m.name;
+  const bosses = Object.entries(m.bosses).filter(([, kc]) => kc > 0).sort((a, b) => b[1] - a[1]);
+  const totals = el('div', 'totals');
+  [[m.ehb.toFixed(1), 'EHB'], [bosses.reduce((s, [, kc]) => s + kc, 0).toLocaleString(), 'Total KC']].forEach(([value, label]) => {
+    const box = el('div');
+    box.append(el('div', 'num', value), el('div', 'fact muted', label));
+    totals.append(box);
   });
-  applyRoster();
-}
-
-function searchRoster(q){searchQuery=q;applyRoster();}
-
-function applyRoster(){
-  let list=[...allMembers];
-  if(searchQuery)list=list.filter(m=>m.name.toLowerCase().includes(searchQuery.toLowerCase()));
-  list.sort((a,b)=>{
-    let av=a[currentSort],bv=b[currentSort];
-    if(currentSort==='name'){av=(av||'').toLowerCase();bv=(bv||'').toLowerCase();return av<bv?-sortDir:av>bv?sortDir:0;}
-    if(currentSort==='rank'){
-      av=RANK_ORDER.indexOf((av||'none').toLowerCase().replace(' ','_'));
-      bv=RANK_ORDER.indexOf((bv||'none').toLowerCase().replace(' ','_'));
-      if(av===-1)av=RANK_ORDER.length;if(bv===-1)bv=RANK_ORDER.length;
-      return(av-bv)*sortDir;
-    }
-    if(currentSort==='join_date'){av=av?new Date(av).getTime():0;bv=bv?new Date(bv).getTime():0;}
-    if(currentSort==='index')return 0;
-    return(bv-av)*sortDir*-1;
+  const list = el('div', 'kc');
+  bosses.forEach(([name, kc]) => {
+    const row = el('div');
+    row.append(icon(BOSS_ICONS[name] || ''), el('span', '', name), el('span', 'num value', Number(kc).toLocaleString()));
+    list.append(row);
   });
-  renderRoster(list);
+  const temple = el('a', 'fact', 'View full profile on TempleOSRS →');
+  temple.href = 'https://templeosrs.com/player/overview.php?player=' + encodeURIComponent(m.name);
+  temple.target = '_blank';
+  temple.rel = 'noopener';
+  temple.style.cssText = 'display:inline-block;margin-top:24px';
+  document.getElementById('playerBody').replaceChildren(totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), temple);
+  dialog.showModal();
 }
 
-function buildBossButtons(){
-  document.getElementById('bossBtnGrid').innerHTML=Object.keys(BOSS_ICONS).map(name=>{
-    if(!allMembers.some(m=>(m.bosses[name]||0)>0))return'';
-    return`<button class="boss-btn" onclick="selectBoss('${esc(name)}',this)"><img src="${BOSS_ICONS[name]}" alt="" onerror="this.style.display='none'"/>${esc(name)}</button>`;
-  }).join('');
-}
-
-function selectBoss(bossName,btn){
-  activeBoss=bossName;
-  document.querySelectorAll('.boss-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  const ranked=allMembers.map(m=>({name:m.name,kc:parseInt(m.bosses[bossName]||0)})).filter(m=>m.kc>0).sort((a,b)=>b.kc-a.kc);
-  document.getElementById('bossEmpty').style.display='none';
-  document.getElementById('bossView').style.display='block';
-  renderPodium(ranked,bossName);
-  renderLeaderboard(ranked);
-}
-
-function renderPodium(ranked,bossName){
-  const icon=BOSS_ICONS[bossName]||'';
-  const medals=['🥇','🥈','🥉'];
-  const cls=['first','second','third'];
-  const base=['gold','silver','bronze'];
-  const lbl=['1ST','2ND','3RD'];
-  document.getElementById('podium').innerHTML=[0,1,2].map(i=>{
-    const p=ranked[i];if(!p)return'';
-    return`<div class="podium-place ${cls[i]}" onclick="openModal('${esc(p.name)}')">
-      <div class="podium-card">
-        <div class="podium-avatar">${icon?`<img src="${icon}" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated" onerror="this.style.display='none'"/>`:medals[i]}</div>
-        <div class="podium-name">${esc(p.name)}</div>
-        <div class="podium-kc">${Number(p.kc).toLocaleString()}</div>
-        <div class="podium-kc-label">Kill Count</div>
-      </div>
-      <div class="podium-base ${base[i]}">${lbl[i]}</div>
-    </div>`;
-  }).join('');
-}
-
-function renderLeaderboard(ranked){
-  document.getElementById('leaderboardBody').innerHTML=ranked.slice(0,25).map((p,i)=>`
-    <tr onclick="openModal('${esc(p.name)}')">
-      <td class="rank-num ${i<3?'top3':''}">${i+1}</td>
-      <td><span class="member-name">${esc(p.name)}</span></td>
-      <td><span class="lb-kc">${Number(p.kc).toLocaleString()}</span></td>
-    </tr>`).join('');
-}
-
-function openModal(name){
-  const modal=document.getElementById('playerModal');
-  const body=document.getElementById('modalBody');
-  document.getElementById('modalName').textContent=name;
-  modal.classList.add('open');
-  const member=allMembers.find(m=>m.name===name);
-  if(!member){body.innerHTML='<p style="color:var(--text-faint)">Member not found.</p>';return;}
-  const bosses=Object.entries(member.bosses||{}).filter(([,kc])=>kc>0).sort((a,b)=>b[1]-a[1]);
-  body.innerHTML=`
-    <div class="stat-grid">
-      <div class="stat-box"><span class="stat-val">${member.ehb.toFixed(1)}</span><span class="stat-label">EHB</span></div>
-      <div class="stat-box"><span class="stat-val">${bosses.reduce((s,[,kc])=>s+kc,0).toLocaleString()}</span><span class="stat-label">Total KC</span></div>
-    </div>
-    ${bosses.length?`
-    <div class="boss-section-title">Boss Kill Counts</div>
-    <div class="boss-grid-modal">
-      ${bosses.map(([n,kc])=>`
-        <div class="boss-entry">
-          <img class="boss-icon" src="${BOSS_ICONS[n]||''}" alt="${n}" onerror="this.style.display='none'"/>
-          <span class="boss-name-sm">${n}</span>
-          <span class="boss-kc">${Number(kc).toLocaleString()}</span>
-        </div>`).join('')}
-    </div>`:'<p style="color:var(--text-faint);font-size:0.9rem;font-style:italic;margin-top:1rem">No boss data tracked yet.</p>'}
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)">
-      <a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank"
-         style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;color:var(--gold-dim);text-transform:uppercase;text-decoration:none">
-        View full profile on TempleOSRS →
-      </a>
-    </div>`;
-}
-
-function closeModal(){document.getElementById('playerModal').classList.remove('open');}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-document.getElementById('bossEmpty').style.display='block';
-loadAll();
+fetch('/api/members')
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    members = data
+      .filter((m) => !m.alt)
+      .map((m) => ({ name: m.name, ehb: parseFloat(m.ehb || 0), join_date: m.join_date || '', rank: m.rank || 'Member', bosses: m.bosses || {}, points: m.points ?? null }))
+      .sort((a, b) => b.ehb - a.ehb);
+    renderRoster();
+    const wanted = new URLSearchParams(location.search).get('player');
+    const match = wanted && members.find((m) => m.name.toLowerCase() === wanted.toLowerCase());
+    if (match) openPlayer(match);
+  })
+  .catch(() => {
+    document.getElementById('rosterBody').replaceChildren(el('tr'));
+    document.getElementById('rosterBody').firstChild.append(el('td', 'muted', 'Could not load members from TempleOSRS.'));
+  });
 </script>
 </body>
 </html>

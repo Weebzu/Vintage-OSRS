@@ -32,13 +32,44 @@ async function writeCache(payload) {
   await supabase.from('api_cache').upsert({ key: CACHE_KEY, data: payload, cached_at: new Date().toISOString() });
 }
 
+const BOT_RANKS = {
+  'new member': 'corporal', 'full member': 'sergeant', senior: 'colonel',
+  veteran: 'marshal', elder: 'lieutenant', champion: 'captain',
+};
+const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'astral', 'smiter', 'beast', 'helper', 'minion', 'recruit']);
+
+const rsnKey = name => name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+
+async function withClanData(members) {
+  const [{ data: accounts }, { data: alts }] = await Promise.all([
+    supabase.from('member_accounts').select('rsn, discord_user_id').not('discord_user_id', 'is', null),
+    supabase.from('roster_alts').select('rsn'),
+  ]);
+  const altNames = new Set((alts || []).map(a => rsnKey(a.rsn)));
+  const ids = (accounts || []).map(a => a.discord_user_id);
+  const bot = {};
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data } = await supabase.from('members').select('discord_user_id, points, joined_at, rank').in('discord_user_id', ids.slice(i, i + 200));
+    (data || []).forEach(m => { bot[m.discord_user_id] = m; });
+  }
+  const byRsn = {};
+  (accounts || []).forEach(a => { byRsn[a.rsn.toLowerCase()] = bot[a.discord_user_id]; });
+  return members.map(m => {
+    const b = byRsn[m.name.toLowerCase()];
+    const joined = b?.joined_at && new Date(/^\d+$/.test(b.joined_at) ? Number(b.joined_at) : b.joined_at);
+    const botRank = BOT_RANKS[b?.rank?.toLowerCase()];
+    const rank = botRank && !IN_GAME_ONLY.has(m.rank) ? botRank : m.rank;
+    return { ...m, rank, alt: altNames.has(rsnKey(m.name)), points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
+  });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
   res.setHeader('Cache-Control', 'public, s-maxage=10800');
 
   const cached = await readCache();
-  if (cached) return res.status(200).json(cached);
+  if (cached) return res.status(200).json(await withClanData(cached));
 
   try {
     const [templeRes, womRes] = await Promise.all([
@@ -114,11 +145,11 @@ module.exports = async (req, res) => {
     }).filter(m => m.name !== 'Unknown');
 
     await writeCache(members);
-    res.status(200).json(members);
+    res.status(200).json(await withClanData(members));
   } catch (err) {
     console.error('Members API error:', err.message);
     const stale = await readCache().catch(() => null);
-    if (stale) return res.status(200).json(stale);
+    if (stale) return res.status(200).json(await withClanData(stale));
     res.status(502).json({ error: 'Could not fetch data', detail: err.message });
   }
 };

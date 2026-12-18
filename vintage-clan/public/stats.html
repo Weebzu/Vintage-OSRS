@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.stats { padding-top: 80px; padding-bottom: 120px; }
+.stats-head { margin-top: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 40px; }
+.stats h1 { font-size: clamp(88px, 12vw, 160px); color: var(--ember); }
+.tab-head { margin-top: 56px; margin-bottom: 40px; display: flex; gap: 28px; border-bottom: 1px solid var(--text); overflow-x: auto; }
+.tab-head button { padding: 0 0 12px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--stone); font-size: 30px; white-space: nowrap; }
+.tab-head button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--ember); }
+.bosses { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px; }
+.bosses button { min-height: 52px; padding: 0 12px; border: 1px solid var(--line); background: transparent; color: var(--text); display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px; }
+.bosses button[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--ember-dark); }
+.bosses img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+.podium { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.podium a { padding: 24px; min-height: 160px; background: #151210; color: var(--text); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; text-decoration: none; }
+.podium a:first-child { background: var(--ember); color: var(--ember-dark); }
+.podium .shout { font-size: 34px; }
+.podium .num, .board .num { font-family: 'DM Mono', monospace; }
+.podium .num { font-size: 24px; }
+.board { margin-top: 24px; }
+.board .row { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.board a { text-decoration: none; font-weight: 700; }
+@media (max-width: 800px) {
+  .tab-head button { font-size: 22px; }
+  .podium { grid-template-columns: minmax(0, 1fr); }
+}
+.totals { display: flex; gap: 40px; }
+.totals div div:first-child { font: 500 28px 'DM Mono', monospace; }
+.filters { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 4px; }
+.filters button, .filters select { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); background: transparent; color: var(--text); }
+.filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.filters select { font: 500 12px 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+.filters select[hidden] { display: none; }
+.sources { margin-top: 80px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 72px 24px; }
+.source-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; border-bottom: 1px solid var(--text); padding-bottom: 10px; }
+.source-head .shout { font-size: 40px; }
+.source .row { grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; font-size: 15px; }
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats" aria-current="page">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+</nav>
+<span></span>
+</header>
+
+<main class="wrap stats">
+<h1 class="shout">Stats</h1>
+<div class="tab-head" role="tablist">
+<button class="shout" role="tab" aria-selected="true" aria-controls="loot">Loot</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="leaderboards">Boss leaderboards</button>
+</div>
+<section id="loot" role="tabpanel">
+<div class="stats-head">
+<div class="totals">
+<div><div id="totalGp" class="value" style="text-align:left">–</div><div class="fact muted" style="margin-top:4px">GP looted</div></div>
+<div><div id="totalDrops">–</div><div class="fact muted" style="margin-top:4px">Drops tracked</div></div>
+</div>
+</div>
+<div class="filters">
+<button class="fact" data-filter="all" aria-pressed="true">All time</button>
+<button class="fact" data-filter="year" aria-pressed="false">By year</button>
+<button class="fact" data-filter="month" aria-pressed="false">By month</button>
+<select id="year" aria-label="Year" hidden></select>
+<select id="month" aria-label="Month" hidden></select>
+</div>
+<div class="sources" id="sources"><p class="empty muted">Loading…</p></div>
+</section>
+<section id="leaderboards" role="tabpanel" hidden>
+<div class="bosses" id="bosses"><p class="empty muted">Loading…</p></div>
+<p class="empty muted" id="bossEmpty">Select a boss to view the leaderboard.</p>
+<div id="bossView" hidden>
+<div class="podium" id="podium"></div>
+<div class="board" id="board"></div>
+</div>
+</section>
+</main>
+
+<script>
+const SOURCES = [
+  ['tob', 'ToB', 'Theatre of Blood'],
+  ['cox', 'CoX', 'Chambers of Xeric'],
+  ['toa', 'ToA', 'Tombs of Amascut'],
+  ['tfa', 'TFA', 'Fractured Archive'],
+  ['nex', 'Nex', ''],
+  ['nightmare', 'Nightmare', "+ Phosani's"],
+  ['yama', 'Yama', ''],
+  ['delve', 'Delve', 'Doom of Mokhaiotl'],
+];
+const WIKI = 'https://oldschool.runescape.wiki/images/';
+const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function itemName(name) {
+  return name.replace(' (uncharged)', '').replace(' (damaged)', '');
+}
+
+function itemIcon(name) {
+  const icon = el('img');
+  icon.src = WIKI + encodeURIComponent((ICON_NAMES[itemName(name).toLowerCase()] || name).replace(/ /g, '_')) + '.png';
+  icon.alt = '';
+  icon.loading = 'lazy';
+  icon.onerror = () => { icon.style.visibility = 'hidden'; };
+  return icon;
+}
+
+function gp(value) {
+  const n = Number(value);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  return n.toLocaleString();
+}
+
+const year = document.getElementById('year');
+const month = document.getElementById('month');
+for (let y = new Date().getFullYear(); y >= 2023; y--) year.append(new Option(y, y));
+for (let m = 1; m <= 12; m++) month.append(new Option(new Date(2000, m - 1).toLocaleString('en-GB', { month: 'long' }), m));
+month.value = new Date().getMonth() + 1;
+
+let filter = 'all';
+const buttons = document.querySelectorAll('.filters button');
+buttons.forEach((button) => {
+  button.onclick = () => {
+    filter = button.dataset.filter;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', b === button));
+    year.hidden = filter === 'all';
+    month.hidden = filter !== 'month';
+    loadLoot();
+  };
+});
+year.onchange = loadLoot;
+month.onchange = loadLoot;
+
+function loadLoot() {
+  const box = document.getElementById('sources');
+  let url = '/api/drops?filter=' + filter;
+  if (filter !== 'all') url += '&year=' + year.value;
+  if (filter === 'month') url += '&month=' + month.value;
+
+  fetch(url)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((drops) => {
+      document.getElementById('totalGp').textContent = gp(drops.reduce((s, d) => s + Number(d.total_value || 0), 0));
+      document.getElementById('totalDrops').textContent = drops.reduce((s, d) => s + Number(d.count || 0), 0).toLocaleString();
+
+      const merged = {};
+      drops.forEach((d) => {
+        const key = d.source + '|' + itemName(d.item).toLowerCase();
+        if (merged[key]) merged[key].count += Number(d.count);
+        else merged[key] = { source: d.source, item: d.item, count: Number(d.count) };
+      });
+      const items = Object.values(merged).sort((a, b) => b.count - a.count);
+
+      box.replaceChildren(...SOURCES.map(([key, short, label]) => {
+        const column = el('div', 'source');
+        const head = el('div', 'source-head');
+        head.append(el('span', 'shout', short));
+        if (label) head.append(el('span', 'fact muted', label));
+        column.append(head);
+        const rows = items.filter((i) => i.source === key);
+        if (!rows.length) column.append(el('p', 'empty muted', 'No drops yet.'));
+        rows.forEach((i) => {
+          const row = el('div', 'row');
+          const item = el('span', 'item');
+          item.append(itemIcon(i.item), el('span', '', itemName(i.item)));
+          row.append(item, el('span', 'value', i.count.toLocaleString()));
+          column.append(row);
+        });
+        return column;
+      }));
+    })
+    .catch(() => box.replaceChildren(el('p', 'empty muted', 'Could not load right now.')));
+}
+
+loadLoot();
+
+const BOSS_ICONS = {"Abyssal Sire":"/api/icons?id=abyssal_sire","Alchemical Hydra":"/api/icons?id=alchemical_hydra","Amoxliatl":"/api/icons?id=amoxliatl","Araxxor":"/api/icons?id=araxxor","Artio":"/api/icons?id=artio","Barrows Chests":"/api/icons?id=barrows_chests","Bryophyta":"/api/icons?id=bryophyta","Brutus":"/api/icons?id=brutus","Callisto":"/api/icons?id=callisto","Calvarion":"/api/icons?id=calvarion","Cerberus":"/api/icons?id=cerberus","Chambers of Xeric":"/api/icons?id=chambers_of_xeric","Chambers of Xeric Challenge Mode":"/api/icons?id=chambers_of_xeric_challenge_mode","Chaos Elemental":"/api/icons?id=chaos_elemental","Chaos Fanatic":"/api/icons?id=chaos_fanatic","Commander Zilyana":"/api/icons?id=commander_zilyana","Corporeal Beast":"/api/icons?id=corporeal_beast","Crazy Archaeologist":"/api/icons?id=crazy_archeologist","Dagannoth Prime":"/api/icons?id=dagannoth_prime","Dagannoth Rex":"/api/icons?id=dagannoth_rex","Dagannoth Supreme":"/api/icons?id=dagannoth_supreme","Deranged Archaeologist":"/api/icons?id=deranged_archeologist","Doom of Mokhaiotl":"/api/icons?id=doom_of_mokhaiotl","Duke Sucellus":"/api/icons?id=duke_sucellus","General Graardor":"/api/icons?id=general_graardor","Giant Mole":"/api/icons?id=giant_mole","Grotesque Guardians":"/api/icons?id=grotesque_guardians","Hespori":"/api/icons?id=hespori","Kalphite Queen":"/api/icons?id=kalphite_queen","King Black Dragon":"/api/icons?id=king_black_dragon","Kraken":"/api/icons?id=kraken","KreeArra":"/api/icons?id=kreearra","Kril Tsutsaroth":"/api/icons?id=kril_tsutsaroth","Lunar Chests":"/api/icons?id=lunar_chests","Mimic":"/api/icons?id=mimic","Nex":"/api/icons?id=nex","The Nightmare":"/api/icons?id=nightmare","Phosanis Nightmare":"/api/icons?id=phosanis_nightmare","Obor":"/api/icons?id=obor","Phantom Muspah":"/api/icons?id=phantom_muspah","Sarachnis":"/api/icons?id=sarachnis","Scorpia":"/api/icons?id=scorpia","Scurrius":"/api/icons?id=scurrius","Shellbane Gryphon":"/api/icons?id=shellbane_gryphon","Skotizo":"/api/icons?id=skotizo","Sol Heredit":"/api/icons?id=sol_heredit","Spindel":"/api/icons?id=spindel","Tempoross":"/api/icons?id=tempoross","The Gauntlet":"/api/icons?id=the_gauntlet","The Corrupted Gauntlet":"/api/icons?id=the_corrupted_gauntlet","The Hueycoatl":"/api/icons?id=the_hueycoatl","The Leviathan":"/api/icons?id=the_leviathan","The Whisperer":"/api/icons?id=the_whisperer","Theatre of Blood":"/api/icons?id=theatre_of_blood","Theatre of Blood Challenge Mode":"/api/icons?id=theatre_of_blood_hard_mode","Thermonuclear Smoke Devil":"/api/icons?id=thermonuclear_smoke_devil","Tombs of Amascut":"/api/icons?id=tombs_of_amascut","Tombs of Amascut Expert":"/api/icons?id=tombs_of_amascut_expert","TzKal-Zuk":"/api/icons?id=tzkal_zuk","TzTok-Jad":"/api/icons?id=tztok_jad","Vardorvis":"/api/icons?id=vardorvis","Venenatis":"/api/icons?id=venenatis","Vetion":"/api/icons?id=vetion","Vorkath":"/api/icons?id=vorkath","Wintertodt":"/api/icons?id=wintertodt","Yama":"/api/icons?id=yama","Zalcano":"/api/icons?id=zalcano","Zulrah":"/api/icons?id=zulrah"};
+
+const tabs = document.querySelectorAll('.tab-head button');
+tabs.forEach((tab) => {
+  tab.onclick = () => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  };
+});
+
+function bossIcon(src) {
+  const node = el('img');
+  node.src = src;
+  node.alt = '';
+  node.loading = 'lazy';
+  node.onerror = () => { node.style.visibility = 'hidden'; };
+  return node;
+}
+
+function playerLink(name, className) {
+  const link = el('a', className, name);
+  link.href = '/roster?player=' + encodeURIComponent(name);
+  return link;
+}
+
+let members = [];
+
+function selectBoss(name, button) {
+  document.querySelectorAll('.bosses button').forEach((b) => b.setAttribute('aria-pressed', b === button));
+  const ranked = members
+    .map((m) => ({ name: m.name, kc: Number((m.bosses || {})[name] || 0) }))
+    .filter((p) => p.kc > 0)
+    .sort((a, b) => b.kc - a.kc);
+  document.getElementById('bossEmpty').hidden = true;
+  document.getElementById('bossView').hidden = false;
+  document.getElementById('podium').replaceChildren(...ranked.slice(0, 3).map((p, i) => {
+    const card = el('a');
+    card.href = '/roster?player=' + encodeURIComponent(p.name);
+    card.append(el('span', 'fact', ['1st', '2nd', '3rd'][i]), el('span', 'shout', p.name), el('span', 'num', p.kc.toLocaleString() + ' KC'));
+    return card;
+  }));
+  document.getElementById('board').replaceChildren(...ranked.slice(0, 25).map((p, i) => {
+    const row = el('div', 'row');
+    row.append(el('span', 'num muted', i + 1), playerLink(p.name), el('span', 'value', p.kc.toLocaleString()));
+    return row;
+  }));
+}
+
+fetch('/api/members')
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    members = data;
+    document.getElementById('bosses').replaceChildren(...Object.keys(BOSS_ICONS)
+      .filter((name) => members.some((m) => ((m.bosses || {})[name] || 0) > 0))
+      .map((name) => {
+        const button = el('button');
+        button.setAttribute('aria-pressed', false);
+        button.append(bossIcon(BOSS_ICONS[name]), el('span', '', name));
+        button.onclick = () => selectBoss(name, button);
+        return button;
+      }));
+  })
+  .catch(() => document.getElementById('bosses').replaceChildren(el('p', 'empty muted', 'Could not load leaderboards right now.')));
+</script>
+</body>
+</html>
