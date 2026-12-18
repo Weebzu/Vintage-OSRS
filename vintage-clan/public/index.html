@@ -28,6 +28,7 @@
 .req strong { font-weight: 600; }
 .gear { margin-top: 16px; padding: 12px; width: fit-content; max-width: 100%; display: grid; grid-template-columns: repeat(7, 52px); gap: 4px; background: rgba(26, 12, 5, 0.22); }
 .gear span { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: var(--ember-tile); }
+.gear span.spacer { background: transparent; }
 .gear img { max-width: 36px; max-height: 32px; }
 .trial-toggle { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .trial-toggle button { min-height: 64px; padding: 0 24px; border: 1px solid var(--ember-dark); background: transparent; color: var(--ember-dark); display: flex; align-items: center; justify-content: space-between; font-size: 28px; }
@@ -57,6 +58,7 @@
   .trial-toggle button { font-size: 20px; padding: 0 16px; }
   .req .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .gear { grid-template-columns: repeat(auto-fill, 52px); width: auto; }
+  .gear span.spacer { display: none; }
   .drops .row { grid-template-columns: minmax(0, 1fr) auto; }
   .drops .row > :nth-child(3), .drops .row > :nth-child(5) { display: none; }
   .broadcasts .row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 0; }
@@ -99,7 +101,9 @@
 <a class="btn btn-dark" href="https://discord.gg/vintageosrs" style="margin-top:32px">Apply on Discord</a>
 </div>
 <div class="req">
-<div class="row"><span class="fact">Gear</span><div><strong>2× Death charge unlocked (<a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference">Rite of vile transference</a>)</strong><div class="gear" id="gear"></div></div></div>
+<div class="row"><span class="fact">Gear</span><div><strong>2× Death charge unlocked (<a href="https://oldschool.runescape.wiki/w/Rite_of_vile_transference" target="_blank">Rite of vile transference</a>)</strong>
+<div><strong>Zeal Unlocked (<a href="https://oldschool.runescape.wiki/w/Horn_of_Bran" target="_blank">Horn of Bran</a>)</strong></div>
+<div class="gear" id="gear"></div></div></div>
 <div class="row"><span class="fact">Combat</span><strong>126</strong></div>
 <div class="trial-toggle">
 <button class="shout" id="teamButton" aria-expanded="false" aria-controls="teamTrials">Team Trials<svg class="chevron" width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
@@ -110,9 +114,9 @@
 <div style="padding:20px 0">
 <div class="fact" style="color:var(--ember-label)">Application times</div>
 <div class="tiles">
-<div><span class="shout">ToB 4-scale</span><span>Sub 14:45</span></div>
-<div><span class="shout">ToB 3-scale</span><span>Sub 16:00</span></div>
-<div><span class="shout">ToB Duo</span><span>[TIME]</span></div>
+<div><span class="shout">ToB Duo</span><span>Sub 19:00</span></div>
+<div><span class="shout">ToB 3-scale</span><span>Sub 14:00</span></div>
+<div><span class="shout">ToB 4-scale</span><span>Sub 12:30</span></div>
 </div>
 </div>
 </div>
@@ -120,10 +124,10 @@
 <div style="padding:20px 0">
 <div class="fact" style="color:var(--ember-label)">Application times</div>
 <div class="tiles">
-<div><span class="shout">Inferno</span><span>[TIME]</span></div>
-<div><span class="shout">Colosseum</span><span>[TIME]</span></div>
-<div><span class="shout">Fight Caves</span><span>[TIME]</span></div>
-<div><span class="shout">Solo CM</span><span>[TIME]</span></div>
+<div><span class="shout">Solo CM</span><span>Sub 24:00</span></div>
+<div><span class="shout">Fight Caves</span><span>Sub 19:00</span></div>
+<div><span class="shout">Inferno</span><span>Sub 42:00</span></div>
+<div><span class="shout">Colosseum</span><span>Sub 15:00</span></div>
 </div>
 </div>
 </div>
@@ -153,46 +157,64 @@
 </main>
 
 <script>
+// 7-column grid. null = empty spacer cell
 const GEAR = [
   ['Torva full helm', 'Torva_full_helm'],
   ['Masori mask (f)', 'Masori_mask_%28f%29'],
   ['Ancestral hat', 'Ancestral_hat'],
+  ["Inquisitor's great helm", "Inquisitor's_great_helm"],
   ['Oathplate chest', 'Oathplate_chest'],
   ['Void ranger helm', 'Void_ranger_helm'],
   ['Elite void top', 'Elite_void_top'],
+
   ['Torva platebody', 'Torva_platebody'],
   ['Masori body (f)', 'Masori_body_%28f%29'],
   ['Ancestral robe top', 'Ancestral_robe_top'],
+  ["Inquisitor's hauberk", "Inquisitor's_hauberk"],
   ['Oathplate legs', 'Oathplate_legs'],
   ['Void knight gloves', 'Void_knight_gloves'],
   ['Elite void robe', 'Elite_void_robe'],
+
   ['Torva platelegs', 'Torva_platelegs'],
   ['Masori chaps (f)', 'Masori_chaps_%28f%29'],
   ['Ancestral robe bottom', 'Ancestral_robe_bottom'],
+  ["Inquisitor's plateskirt", "Inquisitor's_plateskirt"],
   ['Avernic treads (max)', 'Avernic_treads_%28max%29'],
   ['Ultor ring', 'Ultor_ring'],
   ['Lightbearer', 'Lightbearer'],
+
   ['Scythe of Vitur', 'Scythe_of_Vitur_%28uncharged%29'],
   ['Twisted bow', 'Twisted_bow'],
   ["Tumeken's shadow", 'Tumeken%27s_shadow_%28uncharged%29'],
+  ['Obligator', 'Obligator'],
   ['Amulet of rancour', 'Amulet_of_rancour'],
-  ['Necklace of anguish', 'Necklace_of_anguish'],
+  ['Necklace of rupture', 'Necklace_of_rupture'],
   ['Occult necklace', 'Occult_necklace'],
+
   ['Infernal cape', 'Infernal_cape'],
   ["Dizana's quiver", 'Dizana%27s_quiver'],
   ['Imbued Saradomin cape', 'Imbued_Saradomin_cape'],
   ['Elder maul', 'Elder_maul'],
-  ['Zaryte crossbow', 'Zaryte_crossbow'],
-  ['Eye of Ayak', 'Eye_of_Ayak_%28uncharged%29'],
+  ['Bandos godsword', 'Bandos_godsword'],
+  ['Tonalztics of Ralos', 'Tonalztics_of_Ralos'],
+
+  null,
   ['Ferocious gloves', 'Ferocious_gloves'],
   ['Zaryte vambraces', 'Zaryte_vambraces'],
   ['Confliction gauntlets', 'Confliction_gauntlets'],
-  ['Voidwaker', 'Voidwaker'],
-  ['Tonalztics of Ralos', 'Tonalztics_of_Ralos'],
-  ['Dragon claws', 'Dragon_claws'],
   ["Osmumten's fang", 'Osmumten%27s_fang'],
   ['Avernic defender', 'Avernic_defender'],
-  ['Bandos godsword', 'Bandos_godsword']
+  ['Ascension crossbows', 'Ascension_crossbows'],
+
+  null,
+  ['Dragon claws', 'Dragon_claws'],
+  ['Zaryte crossbow', 'Zaryte_crossbow'],
+  ["Zorya's tome", "Zorya's_tome"],
+  ['Crimson kisten', 'Crimson_kisten'],
+  ['Voidwaker', 'Voidwaker'],
+  ['Eye of Ayak', 'Eye_of_Ayak_%28uncharged%29'],
+
+  null,
 ];
 const WIKI = '/api/icons?wiki=';
 const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
@@ -273,8 +295,13 @@ trials.forEach(([buttonId, panelId]) => {
   };
 });
 
-document.getElementById('gear').replaceChildren(...GEAR.map(([name, file]) => {
+document.getElementById('gear').replaceChildren(...GEAR.map((item) => {
   const tile = el('span');
+  if (!item) {
+    tile.className = 'spacer';
+    return tile;
+  }
+  const [name, file] = item;
   tile.title = name;
   tile.append(img(WIKI + file, name));
   return tile;
