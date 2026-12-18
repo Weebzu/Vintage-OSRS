@@ -36,7 +36,7 @@ const BOT_RANKS = {
   'new member': 'corporal', 'full member': 'sergeant', senior: 'colonel',
   veteran: 'marshal', elder: 'lieutenant', champion: 'captain',
 };
-const PROGRESSION = new Set([...Object.values(BOT_RANKS), 'member']);
+const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'astral', 'smiter', 'beast', 'helper', 'minion', 'recruit']);
 
 async function withButterbot(members) {
   const { data: accounts } = await supabase
@@ -55,7 +55,7 @@ async function withButterbot(members) {
     const b = byRsn[m.name.toLowerCase()];
     const joined = b?.joined_at && new Date(/^\d+$/.test(b.joined_at) ? Number(b.joined_at) : b.joined_at);
     const botRank = BOT_RANKS[b?.rank?.toLowerCase()];
-    const rank = botRank && PROGRESSION.has(m.rank) ? botRank : m.rank;
+    const rank = botRank && !IN_GAME_ONLY.has(m.rank) ? botRank : m.rank;
     return { ...m, rank, points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
   });
 }
