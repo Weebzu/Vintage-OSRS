@@ -13,6 +13,17 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
+  if (req.query.recent) {
+    const { data, error } = await supabase
+      .from('drops')
+      .select('player, item, source, value, timestamp')
+      .order('timestamp', { ascending: false })
+      .limit(8);
+    if (error) return res.status(500).json({ error: error.message });
+    res.setHeader('Cache-Control', 'public, s-maxage=60');
+    return res.status(200).json(data);
+  }
+
   const { filter, year, month } = req.query;
   const range = filter && filter !== 'all' ? dateRange(filter, year, month) : null;
   if (filter && filter !== 'all' && !range) return res.status(400).json({ error: 'Invalid year or month' });

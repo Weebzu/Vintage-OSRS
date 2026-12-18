@@ -1,0 +1,51 @@
+:root {
+  --bg: #0d0b0a;
+  --text: #e8e4e0;
+  --stone: #8a847f;
+  --line: #24201d;
+  --ember: #c4622e;
+  --ember-dark: #1a0c05;
+  --ember-label: #3d1a08;
+  --ember-tile: #ab5426;
+  --ember-line: #a85022;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 17px/1.3 Archivo, sans-serif; }
+a { color: var(--text); }
+a:hover { color: var(--ember); }
+img { display: block; }
+button { font: inherit; cursor: pointer; }
+
+.shout { font-family: Archivo, sans-serif; font-stretch: 62%; font-weight: 800; line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase; margin: 0; }
+.fact { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.muted { color: var(--stone); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+
+.site-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: 16px; padding-bottom: 16px; }
+.site-header nav { display: flex; gap: 40px; }
+.site-header nav a { padding: 14px 0; text-decoration: none; color: var(--stone); }
+.site-header nav a[aria-current="page"] { color: var(--text); }
+
+.row { display: grid; gap: 16px; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); }
+.item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.item img { width: 36px; height: 32px; object-fit: contain; flex-shrink: 0; }
+.value { font-family: 'DM Mono', monospace; color: var(--ember); text-align: right; }
+.empty { padding: 20px 0; }
+
+.btn { display: inline-flex; align-items: center; gap: 16px; min-height: 52px; padding: 0 28px; border: 0; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.16em; text-decoration: none; text-transform: uppercase; }
+.btn-ember { background: var(--ember); color: var(--ember-dark); }
+.btn-ember:hover { color: var(--ember-dark); }
+.btn-dark { background: var(--ember-dark); color: var(--ember); }
+.icon-btn { width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); color: var(--text); }
+.chevron { transition: transform 0.2s; }
+[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+@media (max-width: 800px) {
+  .wrap { padding: 0 16px; }
+  .site-header nav { gap: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}

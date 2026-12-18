@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clan loot · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.stats { padding-top: 80px; padding-bottom: 120px; }
+.stats-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 40px; }
+.stats-head h1 { font-size: clamp(88px, 12vw, 160px); color: var(--ember); }
+.totals { display: flex; gap: 40px; }
+.totals div div:first-child { font: 500 28px 'DM Mono', monospace; }
+.filters { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 4px; }
+.filters button, .filters select { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); background: transparent; color: var(--text); }
+.filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.filters select { font: 500 12px 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+.filters select[hidden] { display: none; }
+.sources { margin-top: 80px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 72px 24px; }
+.source-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; border-bottom: 1px solid var(--text); padding-bottom: 10px; }
+.source-head .shout { font-size: 40px; }
+.source .row { grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; font-size: 15px; }
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats" aria-current="page">Stats</a>
+<a class="fact" href="/events">Events</a>
+<a class="fact" href="/roster">Roster</a>
+</nav>
+<span></span>
+</header>
+
+<main class="wrap stats">
+<div class="stats-head">
+<h1 class="shout">Clan loot</h1>
+<div class="totals">
+<div><div id="totalGp" class="value" style="text-align:left">–</div><div class="fact muted" style="margin-top:4px">GP looted</div></div>
+<div><div id="totalDrops">–</div><div class="fact muted" style="margin-top:4px">Drops tracked</div></div>
+</div>
+</div>
+<div class="filters">
+<button class="fact" data-filter="all" aria-pressed="true">All time</button>
+<button class="fact" data-filter="year" aria-pressed="false">By year</button>
+<button class="fact" data-filter="month" aria-pressed="false">By month</button>
+<select id="year" aria-label="Year" hidden></select>
+<select id="month" aria-label="Month" hidden></select>
+</div>
+<div class="sources" id="sources"><p class="empty muted">Loading…</p></div>
+</main>
+
+<script>
+const SOURCES = [
+  ['tob', 'ToB', 'Theatre of Blood'],
+  ['cox', 'CoX', 'Chambers of Xeric'],
+  ['toa', 'ToA', 'Tombs of Amascut'],
+  ['tfa', 'TFA', 'Fractured Archive'],
+  ['nex', 'Nex', ''],
+  ['nightmare', 'Nightmare', "+ Phosani's"],
+  ['yama', 'Yama', ''],
+  ['delve', 'Delve', 'Doom of Mokhaiotl'],
+];
+const WIKI = 'https://oldschool.runescape.wiki/images/';
+const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function itemName(name) {
+  return name.replace(' (uncharged)', '').replace(' (damaged)', '');
+}
+
+function itemIcon(name) {
+  const icon = el('img');
+  icon.src = WIKI + encodeURIComponent((ICON_NAMES[itemName(name).toLowerCase()] || name).replace(/ /g, '_')) + '.png';
+  icon.alt = '';
+  icon.loading = 'lazy';
+  icon.onerror = () => { icon.style.visibility = 'hidden'; };
+  return icon;
+}
+
+function gp(value) {
+  const n = Number(value);
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  return n.toLocaleString();
+}
+
+const year = document.getElementById('year');
+const month = document.getElementById('month');
+for (let y = new Date().getFullYear(); y >= 2023; y--) year.append(new Option(y, y));
+for (let m = 1; m <= 12; m++) month.append(new Option(new Date(2000, m - 1).toLocaleString('en-GB', { month: 'long' }), m));
+month.value = new Date().getMonth() + 1;
+
+let filter = 'all';
+const buttons = document.querySelectorAll('.filters button');
+buttons.forEach((button) => {
+  button.onclick = () => {
+    filter = button.dataset.filter;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', b === button));
+    year.hidden = filter === 'all';
+    month.hidden = filter !== 'month';
+    loadLoot();
+  };
+});
+year.onchange = loadLoot;
+month.onchange = loadLoot;
+
+function loadLoot() {
+  const box = document.getElementById('sources');
+  let url = '/api/drops?filter=' + filter;
+  if (filter !== 'all') url += '&year=' + year.value;
+  if (filter === 'month') url += '&month=' + month.value;
+
+  fetch(url)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((drops) => {
+      document.getElementById('totalGp').textContent = gp(drops.reduce((s, d) => s + Number(d.total_value || 0), 0));
+      document.getElementById('totalDrops').textContent = drops.reduce((s, d) => s + Number(d.count || 0), 0).toLocaleString();
+
+      const merged = {};
+      drops.forEach((d) => {
+        const key = d.source + '|' + itemName(d.item).toLowerCase();
+        if (merged[key]) merged[key].count += Number(d.count);
+        else merged[key] = { source: d.source, item: d.item, count: Number(d.count) };
+      });
+      const items = Object.values(merged).sort((a, b) => b.count - a.count);
+
+      box.replaceChildren(...SOURCES.map(([key, short, label]) => {
+        const column = el('div', 'source');
+        const head = el('div', 'source-head');
+        head.append(el('span', 'shout', short));
+        if (label) head.append(el('span', 'fact muted', label));
+        column.append(head);
+        const rows = items.filter((i) => i.source === key);
+        if (!rows.length) column.append(el('p', 'empty muted', 'No drops yet.'));
+        rows.forEach((i) => {
+          const row = el('div', 'row');
+          const item = el('span', 'item');
+          item.append(itemIcon(i.item), el('span', '', itemName(i.item)));
+          row.append(item, el('span', 'value', i.count.toLocaleString()));
+          column.append(row);
+        });
+        return column;
+      }));
+    })
+    .catch(() => box.replaceChildren(el('p', 'empty muted', 'Could not load right now.')));
+}
+
+loadLoot();
+</script>
+</body>
+</html>

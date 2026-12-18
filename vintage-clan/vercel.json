@@ -3,6 +3,7 @@
     { "source": "/api/auth/:action", "destination": "/api/auth?action=:action" },
     { "source": "/events-admin", "destination": "/events-admin.html" },
     { "source": "/events", "destination": "/events.html" },
-    { "source": "/roster", "destination": "/roster.html" }
+    { "source": "/roster", "destination": "/roster.html" },
+    { "source": "/stats", "destination": "/stats.html" }
   ]
 }
