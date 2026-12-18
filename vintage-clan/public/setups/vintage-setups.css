@@ -1,0 +1,78 @@
+/* Vintage skin for the synced inventorySetups app. Loaded after css/style.css,
+   so it only re-themes: palette, fonts, header, and the sticky sidebar offset. */
+@font-face { font-family: Archivo; src: url('/fonts/archivo.woff2') format('woff2'); font-weight: 400 800; font-stretch: 62% 100%; font-display: swap; }
+@font-face { font-family: 'DM Mono'; src: url('/fonts/dm-mono-500.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* remap the setups app's palette onto Vintage's */
+  --bg: #0d0b0a;
+  --panel: #161210;
+  --panel-2: #1d1815;
+  --border: #24201d;
+  --text: #e8e4e0;
+  --text-dim: #8a847f;
+  --text-faint: #5c5651;
+  --accent: #be6535;
+  --accent-dim: #a3562d;
+  --danger: #b5483a;
+  --success: #6d9b7a;
+  --header-h: 72px;
+}
+
+html, body { background: var(--bg); color: var(--text); font-family: Archivo, sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; }
+html { scrollbar-color: #3a3430 var(--bg); }
+::selection { background: var(--accent); color: #1a0c05; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:hover { text-decoration: none; color: #cc7443; }
+img { image-rendering: auto; }
+
+/* Vintage header (same look as /roster, /stats) */
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+.fact { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.site-header { position: sticky; top: 0; z-index: 20; background: var(--bg); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--header-h); padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); max-width: none; }
+.site-header img { display: block; }
+.site-header nav { display: flex; gap: 40px; }
+.site-header nav a { padding: 14px 0; text-decoration: none; color: var(--text-dim); border-bottom: 2px solid transparent; transition: color 0.15s; }
+.site-header nav a:hover { color: var(--text); }
+.site-header nav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+
+/* Header stays pinned; the sidebar sticks directly beneath it and fills the rest of the window */
+.sidebar { width: 264px; top: var(--header-h); height: calc(100vh - var(--header-h)); border-right-color: var(--border); }
+.layout { min-height: calc(100vh - var(--header-h)); }
+
+/* Sidebar widgets/buttons: same type as the "Join Vintage" button
+   (DM Mono, uppercase, wide tracking, ember when active) */
+.format-toggle button.format-btn,
+.export-all-btn,
+.highlight-reset-btn,
+.sidebar-search,
+.highlight-hex {
+  font-family: 'DM Mono', monospace;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.format-toggle button.format-btn { flex: 1 1 auto; padding: 5px 6px; font-size: 10px; letter-spacing: 0.06em; white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
+.format-toggle button.format-btn:hover { color: var(--text); }
+.format-toggle button.format-btn.is-active { background: var(--accent); color: #1a0c05; }
+.export-all-btn { padding: 6px 0; transition: border-color 0.15s, color 0.15s; }
+.export-all-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sidebar-search { padding-top: 6px; padding-bottom: 6px; }
+.sidebar-search::placeholder { letter-spacing: 0.1em; }
+
+/* Headings and controls in the Vintage voice */
+h1, h2, .main h1, .main h2 { font-family: Archivo, sans-serif; font-stretch: 62%; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 0.95; }
+h1, .main h1 { color: var(--accent); }
+.format-toggle-label, .sidebar-search::placeholder { font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+button, input, select, textarea { font-family: inherit; border-radius: 0 !important; }
+.btn, .btn-primary, .export-all-btn, .format-toggle button { border-radius: 0; }
+.btn-primary { background: var(--accent); color: #1a0c05; border-color: var(--accent); }
+.btn-primary:hover { background: #cc7443; border-color: #cc7443; color: #1a0c05; }
+
+@media (max-width: 800px) {
+  .wrap { padding: 0 16px; }
+  .site-header nav { gap: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
