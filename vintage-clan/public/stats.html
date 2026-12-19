@@ -35,6 +35,7 @@
 .totals div div:first-child { font: 500 28px 'DM Mono', monospace; }
 .filters { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 4px; }
 .filters select[hidden] { display: none; }
+.seasonal { margin: 16px 0 0; }
 .sources { margin-top: 80px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 72px 24px; }
 .source-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 4px 12px; border-bottom: 1px solid var(--text); padding-bottom: 10px; }
 .source-head .shout { font-size: 40px; }
@@ -73,6 +74,7 @@
 <select class="control" id="year" aria-label="Year" hidden></select>
 <select class="control" id="month" aria-label="Month" hidden></select>
 </div>
+<p class="seasonal fact muted" id="seasonal" hidden></p>
 <div class="sources" id="sources"><p class="empty muted">Loading…</p></div>
 </section>
 <section id="leaderboards" role="tabpanel" hidden>
@@ -134,7 +136,35 @@ buttons.forEach((button) => {
 year.onchange = loadLoot;
 month.onchange = loadLoot;
 
+// Drops from Leagues and Deadman worlds are broadcast in clan chat like any other
+const SEASONAL = [
+  ['Deadman: Apocalypse', '2023-08-25', '2023-09-16'],
+  ['Leagues IV: Trailblazer Reloaded', '2023-11-15', '2024-01-10'],
+  ['Deadman: Armageddon', '2024-07-19', '2024-08-03'],
+  ['Leagues V: Raging Echoes', '2024-11-27', '2025-01-22'],
+  ['Deadman: Annihilation', '2026-01-30', '2026-02-20'],
+  ['Leagues VI: Demonic Pacts', '2026-04-15', '2026-06-11'],
+];
+
+function shortDay(iso) {
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function showSeasonal() {
+  const y = Number(year.value);
+  const m = Number(month.value);
+  const from = filter === 'all' ? '0000' : filter === 'year' ? `${y}-01-01` : `${y}-${String(m).padStart(2, '0')}-01`;
+  const to = filter === 'all' ? '9999' : filter === 'year' ? `${y + 1}-01-01` : new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+  const events = SEASONAL.filter(([, start, end]) => start < to && end >= from);
+  const note = document.getElementById('seasonal');
+  note.hidden = !events.length;
+  note.textContent = filter === 'all'
+    ? '* Includes drops from Leagues and Deadman worlds'
+    : '* Includes drops from ' + events.map(([name, start, end]) => `${name} (${shortDay(start)} – ${shortDay(end)})`).join(', ');
+}
+
 function loadLoot() {
+  showSeasonal();
   const box = document.getElementById('sources');
   let url = '/api/drops?filter=' + filter;
   if (filter !== 'all') url += '&year=' + year.value;
