@@ -23,7 +23,12 @@
 html, body { background: var(--bg); color: var(--text); font-family: Archivo, sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; }
 html { scrollbar-color: #3a3430 var(--bg); }
 ::selection { background: var(--accent); color: #1a0c05; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Focus: draw the ring inside the element so scrolling containers don't clip it,
+   and give text fields a single accent border instead of border + outline. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+.sidebar-search:focus, .setup-name-input:focus, .highlight-hex:focus,
+.converter-card select:focus, .converter-card textarea:focus { border-color: var(--accent); box-shadow: none; outline: none; }
 a:hover { text-decoration: none; color: #cc7443; }
 img { image-rendering: auto; }
 
@@ -38,8 +43,11 @@ img { image-rendering: auto; }
 .site-header nav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
 
 /* Header stays pinned; the sidebar sticks directly beneath it and fills the rest of the window */
-.sidebar { width: 264px; top: var(--header-h); height: calc(100vh - var(--header-h)); border-right-color: var(--border); }
+.sidebar { top: var(--header-h); height: calc(100vh - var(--header-h)); border-right-color: var(--border); }
 .layout { min-height: calc(100vh - var(--header-h)); }
+
+/* If a browser renders the labels wider, the buttons wrap onto two rows instead of being clipped */
+.format-toggle { flex-wrap: wrap; }
 
 /* Sidebar widgets/buttons: same type as the "Join Vintage" button
    (DM Mono, uppercase, wide tracking, ember when active) */
@@ -54,7 +62,7 @@ img { image-rendering: auto; }
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.format-toggle button.format-btn { flex: 1 1 auto; padding: 5px 6px; font-size: 10px; letter-spacing: 0.06em; white-space: nowrap; transition: background-color 0.15s, color 0.15s; }
+.format-toggle button.format-btn { flex: 1 1 auto; padding: 5px 3px; font-size: 9px; letter-spacing: 0.02em; white-space: nowrap; text-align: center; transition: background-color 0.15s, color 0.15s; }
 .format-toggle button.format-btn:hover { color: var(--text); }
 .format-toggle button.format-btn.is-active { background: var(--accent); color: #1a0c05; }
 .export-all-btn { padding: 6px 0; transition: border-color 0.15s, color 0.15s; }
