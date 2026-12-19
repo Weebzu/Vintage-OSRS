@@ -146,10 +146,6 @@ const SEASONAL = [
   ['Leagues VI: Demonic Pacts', '2026-04-15', '2026-06-11'],
 ];
 
-function shortDay(iso) {
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
 function showSeasonal() {
   const y = Number(year.value);
   const m = Number(month.value);
@@ -159,8 +155,8 @@ function showSeasonal() {
   const note = document.getElementById('seasonal');
   note.hidden = !events.length;
   note.textContent = filter === 'all'
-    ? '* Includes drops from Leagues and Deadman worlds'
-    : '* Includes drops from ' + events.map(([name, start, end]) => `${name} (${shortDay(start)} – ${shortDay(end)})`).join(', ');
+    ? 'Includes drops from Leagues and Deadman worlds'
+    : 'Includes drops from ' + events.map(([name]) => name).join(', ');
 }
 
 function loadLoot() {
