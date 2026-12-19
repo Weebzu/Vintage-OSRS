@@ -119,9 +119,11 @@ const month = document.getElementById('month');
 for (let y = new Date().getFullYear(); y >= 2023; y--) year.append(new Option(y, y));
 for (let m = 1; m <= 12; m++) month.append(new Option(new Date(2000, m - 1).toLocaleString('en-GB', { month: 'long' }), m));
 month.value = new Date().getMonth() + 1;
+dropdown(year);
+dropdown(month);
 
 let filter = 'all';
-const buttons = document.querySelectorAll('.filters button');
+const buttons = document.querySelectorAll('[data-filter]');
 buttons.forEach((button) => {
   button.onclick = () => {
     filter = button.dataset.filter;
