@@ -33,19 +33,6 @@ module.exports = async (req, res) => {
     date_filter: range ? `and timestamp >= '${range.from}' and timestamp < '${range.to}'` : ''
   });
 
-  if (error) {
-    console.error('RPC error, falling back:', error.message);
-    let query = supabase
-      .from('drops')
-      .select('item, source, value')
-      .order('timestamp', { ascending: false })
-      .limit(100000);
-    if (range) query = query.gte('timestamp', range.from).lt('timestamp', range.to);
-
-    const { data: fallbackData, error: fallbackError } = await query;
-    if (fallbackError) return res.status(500).json({ error: fallbackError.message });
-    return res.status(200).json(fallbackData);
-  }
-
+  if (error) return res.status(500).json({ error: error.message });
   return res.status(200).json(data);
 };
