@@ -49,6 +49,8 @@
 .feed-head a[hidden] { display: none; }
 .drops .row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 96px 80px 72px; }
 .broadcasts .row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 72px; }
+.broadcasts { max-height: 456px; }
+.broadcasts, .drops { min-height: 456px; padding-right: 16px; }
 .events-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--text); padding-bottom: 12px; }
 .events-head h2 { font-size: 34px; }
 .event { padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -148,8 +150,8 @@
 </div>
 <a class="fact" id="allLoot" href="/stats" hidden>All loot →</a>
 </div>
-<div class="broadcasts" id="milestones" role="tabpanel"><p class="empty muted">Loading…</p></div>
-<div class="broadcasts" id="collections" role="tabpanel" hidden></div>
+<div class="broadcasts scroll" id="milestones" role="tabpanel"><p class="empty muted">Loading…</p></div>
+<div class="broadcasts scroll" id="collections" role="tabpanel" hidden></div>
 <div class="drops" id="drops" role="tabpanel" hidden></div>
 </div>
 <div>
