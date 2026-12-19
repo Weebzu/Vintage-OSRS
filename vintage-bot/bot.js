@@ -16,7 +16,7 @@ const BOT_SECRET      = process.env.BOT_SECRET;
 
 const BACKFILL_FROM = process.env.BACKFILL_FROM
   ? new Date(process.env.BACKFILL_FROM).getTime()
-  : Date.now() - 3 * 24 * 60 * 60 * 1000;
+  : Date.now() - 6 * 60 * 60 * 1000;
 
 function isDropMessage(content) {
   return content.includes('received special loot from a raid') || content.includes('received a drop');
@@ -62,9 +62,8 @@ async function backfill(channel) {
     const relevant = [];
     for (const msg of sorted) {
       if (msg.createdTimestamp < BACKFILL_FROM) {
-        console.log('[backfill] Reached cutoff, stopping.');
         done = true;
-        break;
+        continue;
       }
       const content = msg.content;
       if (!content) continue;
