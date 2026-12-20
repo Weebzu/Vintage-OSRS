@@ -1,0 +1,25 @@
+{
+  "id": "1328496929595723847",
+  "title": "Xarpus",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1370764350729748502",
+      "author": "Vintage",
+      "posted": "2025-05-10T14:08:08.784000+00:00",
+      "edited": null,
+      "content": "# Xarpus",
+      "images": [
+        "1370764350578757742.webp"
+      ]
+    },
+    {
+      "id": "1370764367838187662",
+      "author": "Vintage",
+      "posted": "2025-05-10T14:08:12.863000+00:00",
+      "edited": "2026-12-09T19:00:16.489000+00:00",
+      "content": "## Spec Order:\n- **Mage and Mdps do 1 Maul - 1 Ralos (1:1)**\n- **Rdps does Maul-Scy (1:0)**\n  - If the defense is over 25, Rdps backup bgs specs",
+      "images": []
+    }
+  ]
+}
