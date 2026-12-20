@@ -1,0 +1,33 @@
+{
+  "id": "1457892754163105802",
+  "title": "Xarpus",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1457892754163105802",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:25:18.930000+00:00",
+      "edited": null,
+      "content": "Xarpus",
+      "images": [
+        "1457892754435608764.png"
+      ]
+    },
+    {
+      "id": "1457892868504027158",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:25:46.191000+00:00",
+      "edited": null,
+      "content": "# <:Xarpus:1370875757085200496> Xarpus\n\n## P1: Exhumed Procedure\n\n- Everyone go to their Sote corner.\n- When an exhumed spawns that's not in your corner, nudge towards the middle.\n- If another exhumed spawns, whoever of the two people that have nudged towards it is closer, gets it.\n- The guy that was standing on the older exhumed then takes over the corner of the guy that took the newer exhumed.\n\n## P3: 22121\n\n- Hit 1: Instantly in `22121`\n- Hit 2: do `21` before `22121`\n- Hit 3: do `2121` before `22121`\n- Hit 4 \"Rag hit\": do a claw spec/scratch and you'll be on `2121 22121`.\n  - Note that the first `2` includes the claw.\n- Hit 5: Fix with your blowpipe and you'll be on Hit 2: `21 22121` where the blowpipe counts as part of your first `2`.\n  - You can also opt to chally spec here, putting you on `chally 1 22121`",
+      "images": []
+    },
+    {
+      "id": "1457893026885275882",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:26:23.952000+00:00",
+      "edited": "2026-12-09T13:21:47.520000+00:00",
+      "content": "## <:Mage:1306426742352642099> Mage\n- 1x <:eldermaul:1093272964113383475>  1x <:Ralos:1365325860168532080>  \n## <:icebarrage:1150148773947920535> MFrz\n- 1x <:scythe:1310716373177077881>  1x <:Ralos:1365325860168532080>  \n- If xarpus is above 25 defense, backup ralos (scythe ralos scythe ralos)\n- If no need to backup , <:dclaws:1110957823690539088>  Post-screech\n## <:Melee:1306426961228202156> MDPS\n- 1x <:eldermaul:1093272964113383475>\n-  <:dclaws:1110957823690539088>  Post-screech. If 0 hammers land, re-hammer\n## <:range:1306426761193590854> RDPS\n- 1x <:eldermaul:1093272964113383475>  \n-  <:dclaws:1110957823690539088>  Post-screech. If 0 hammers land, re-hammer",
+      "images": []
+    }
+  ]
+}

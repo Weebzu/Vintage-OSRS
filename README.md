@@ -37,6 +37,17 @@ To add gear to the join section, add it to `GEAR` in `vintage-clan/public/items.
 
 Links to other websites open in a new tab automatically (see `public/site.js`), so there's no need to add `target="_blank"`.
 
+## Guides
+
+The Guides page is built from the clan's Discord guide forums, in two steps.
+
+1. **Import.** In the repo's **Actions** tab, run **Import guides**. It copies every post, image and emoji from the guide forums into `vintage-clan/public/guides/library` and opens a pull request listing what is new, edited or no longer in Discord. Nothing is deleted: posts removed from Discord stay in the library, marked `inDiscord: false`. Nothing on the site changes until that pull request is merged.
+2. **Layout.** `vintage-clan/public/guides/layout.json` decides what the site shows: which raids and guides appear, the order of the rooms (`chapters`), side pages such as inventories (`extras`), the roles and their icons, and any replacement room images (`art`).
+
+To add a guide forum, add its channel ID to `GUIDE_FORUMS` in `.github/workflows/import-guides.yml`, run the import, then add the guide to `layout.json`.
+
+Guide writers: a heading containing a role name (for example `## Mage`) starts that role's section, which the role selector can hide or show. Everything else is shown to everyone.
+
 ## Making a change
 
 1. Create a branch, make your change and push it.

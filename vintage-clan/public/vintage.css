@@ -68,12 +68,20 @@ button { font: inherit; cursor: pointer; }
 .control { min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; transition: border-color 0.15s, color 0.15s; }
 .control:hover { border-color: var(--stone); }
 .control[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--ember-dark); }
-select.control { appearance: none; min-width: 120px; padding-right: 44px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='%23be6535' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 16px center; }
-select.control option { background: var(--surface); color: var(--text); }
+.dropdown { position: relative; }
+.dropdown select, .dropdown:has(select[hidden]) { display: none; }
+.dropdown > .control { min-width: 140px; padding-right: 44px; text-align: left; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='%23be6535' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 16px center; }
+.dropdown > .control[aria-expanded="true"] { border-color: var(--ember); }
+.dropdown-list { position: absolute; top: calc(100% + 4px); left: 0; z-index: 10; min-width: 100%; max-height: 320px; margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; background: var(--bg); border: 1px solid var(--line-strong); }
+.dropdown-list li { padding: 11px 18px; font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--stone); cursor: pointer; }
+.dropdown-list li:hover, .dropdown-list li:focus { outline: none; background: var(--surface); color: var(--text); }
+.dropdown-list li[aria-selected="true"] { color: var(--ember); }
 
 @media (max-width: 800px) {
   .wrap { padding: 0 16px; }
-  .site-header nav { gap: 20px; }
+  .site-header { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+  .site-header > span { display: none; }
+  .site-header nav { gap: 18px; justify-content: flex-end; overflow-x: auto; scrollbar-width: none; }
   .tabs { gap: 16px; }
   .tabs button { font-size: 22px; }
 }

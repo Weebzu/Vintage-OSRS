@@ -1,0 +1,33 @@
+{
+  "id": "1457890059037708309",
+  "title": "Plugins",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1457890059037708309",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:14:36.362000+00:00",
+      "edited": null,
+      "content": "# Plugins",
+      "images": [
+        "1457890059549282498.jpg"
+      ]
+    },
+    {
+      "id": "1457890174930391162",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:15:03.993000+00:00",
+      "edited": null,
+      "content": "## ToB QoL\n\n- General quality of life changes for ToB.\n- Many optional settings that are up to personal preference, below are the recommended minimum settings.\n\n-# Maiden\n- Display Crab Proc ✅\n- Display Crab Health: Hitpoints\n\n-# Nylocas\n- Instance Timer: ✅ \n\n-# Sotetseg\n- Instance Timer: Both\n- Hide White Screen ✅ \n- Show Chosen Text ✅ \n\n-# Xarpus\n- Instance Timer: ✅ \n\n-# Verzik\n- Verzik Reds Health Overlay: ✅\n\n-# Time Tracking Settings\n- Display Room Times: All\n- Display Splits ✅",
+      "images": []
+    },
+    {
+      "id": "1457890402513457304",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:15:58.253000+00:00",
+      "edited": null,
+      "content": "## ToB Predicted Hit\n\n- Shows a Live HP on Maiden that accounts for projectiles in the air.\n- Greatly improves accuracy of crab procs for the freeze roles.\n-# Maiden\n- Maiden Live HP ✅ \n- Update on tick only ✅ \n- Sync hits <:cross:862106091949391882> \n- Update Threshold: `0.1`\n\n## Radius Markers\n\nUsed to show true tiles on nylos in the Nylocas room so you can see where splits will spawn when bigs pop.\n\nImport: https://pastebin.com/MhTJK0hN\n\n## Better NPC Highlight\n\n- Used to show true tiles on certain NPCs and in Nylo to show where Bigs will spawn their smalls when they pop.\n- Alternative to Radius Markers.\n\n## Advanced Raid Tracker\n\n- Plugin that can show a tick-by-tick breakdown of what happened in an encounter, allowing easy review of mistakes.\n- Plugin also keeps track of all your raids so you can see advanced stats and see your improvements.",
+      "images": []
+    }
+  ]
+}

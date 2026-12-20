@@ -1,0 +1,126 @@
+{
+  "raids": [
+    {
+      "id": "cox",
+      "short": "CoX",
+      "name": "Chambers of Xeric",
+      "guides": []
+    },
+    {
+      "id": "tob",
+      "short": "ToB",
+      "name": "Theatre of Blood",
+      "guides": [
+        {
+          "id": "4s",
+          "title": "4s",
+          "library": "tob4s",
+          "roles": [
+            {
+              "name": "Mage",
+              "match": [
+                "mage"
+              ],
+              "icon": "1306426742352642099.png"
+            },
+            {
+              "name": "MFrz",
+              "match": [
+                "mfrz"
+              ],
+              "icon": "1150148773947920535.png"
+            },
+            {
+              "name": "MDPS",
+              "match": [
+                "mdps"
+              ],
+              "icon": "1306426961228202156.png"
+            },
+            {
+              "name": "RDPS",
+              "match": [
+                "rdps",
+                "range"
+              ],
+              "icon": "1306426761193590854.png"
+            }
+          ],
+          "chapters": [
+            "1457899214007963648",
+            "1457897858291204106",
+            "1457895024900571371",
+            "1457894290159177738",
+            "1457892754163105802",
+            "1457891030467608702"
+          ],
+          "extras": [
+            "1457900153343053834",
+            "1457890059037708309"
+          ]
+        },
+        {
+          "id": "3s",
+          "title": "3s",
+          "library": "tob3s",
+          "roles": [
+            {
+              "name": "Mage",
+              "match": [
+                "mage"
+              ],
+              "icon": "1306426742352642099.png"
+            },
+            {
+              "name": "MDPS",
+              "match": [
+                "mdps"
+              ],
+              "icon": "1306426961228202156.png"
+            },
+            {
+              "name": "RDPS",
+              "match": [
+                "rdps",
+                "range"
+              ],
+              "icon": "1306426761193590854.png"
+            }
+          ],
+          "chapters": [
+            "1328492395838308433",
+            "1328494179591913484",
+            "1328494833802674187",
+            "1328496647415795752",
+            "1328496929595723847",
+            "1328497454165004368"
+          ],
+          "extras": [
+            "1328505974801039482"
+          ],
+          "art": {
+            "1328497454165004368": "tob4s/images/1457891030757277932.png"
+          }
+        }
+      ]
+    },
+    {
+      "id": "toa",
+      "short": "ToA",
+      "name": "Tombs of Amascut",
+      "guides": []
+    },
+    {
+      "id": "tfa",
+      "short": "TFA",
+      "name": "The Fractured Archive",
+      "guides": []
+    },
+    {
+      "id": "solo",
+      "short": "Solo",
+      "name": "[text TBD]",
+      "guides": []
+    }
+  ]
+}

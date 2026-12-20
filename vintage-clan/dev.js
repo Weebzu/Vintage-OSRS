@@ -10,7 +10,7 @@ const LIVE = 'vintageosrs.com';
 const PUBLIC = path.join(__dirname, 'public');
 const TYPES = {
   '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain',
 };
 
 function proxy(req, res) {
@@ -27,9 +27,10 @@ function serve(req, res) {
   const file = path.join(PUBLIC, url.endsWith('/') ? url + 'index.html' : path.extname(url) ? url : url + '.html');
   if (url === '/setups') { res.writeHead(302, { Location: '/setups/' }); return res.end(); }
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
-  fs.readFile(file, (err, data) => {
+  const page = url.startsWith('/guides/') && !path.extname(url) ? path.join(PUBLIC, 'guides.html') : file;
+  fs.readFile(page, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(page)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   });
 }
