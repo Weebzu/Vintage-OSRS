@@ -149,14 +149,12 @@ const SEASONAL = [
 function showSeasonal() {
   const y = Number(year.value);
   const m = Number(month.value);
-  const from = filter === 'all' ? '0000' : filter === 'year' ? `${y}-01-01` : `${y}-${String(m).padStart(2, '0')}-01`;
-  const to = filter === 'all' ? '9999' : filter === 'year' ? `${y + 1}-01-01` : new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+  const from = `${y}-${String(m).padStart(2, '0')}-01`;
+  const to = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
   const events = SEASONAL.filter(([, start, end]) => start < to && end >= from);
   const note = document.getElementById('seasonal');
-  note.hidden = !events.length;
-  note.textContent = filter === 'all'
-    ? 'Includes drops from Leagues and Deadman worlds'
-    : 'Includes drops from ' + events.map(([name]) => name).join(', ');
+  note.hidden = filter !== 'month' || !events.length;
+  note.textContent = 'Includes drops from ' + events.map(([name]) => name).join(', ');
 }
 
 function loadLoot() {
