@@ -8,7 +8,7 @@
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vintage.css">
 <style>
-.guides { padding-bottom: 120px; }
+.guides { padding-top: 80px; padding-bottom: 120px; }
 .toc { margin-top: 56px; border-top: 1px solid var(--text); }
 .raid > button { width: 100%; min-height: 96px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); display: grid; grid-template-columns: 200px minmax(0, 1fr) auto auto; gap: 24px; align-items: center; text-align: left; }
 .raid > button .shout { font-size: 56px; transition: color 0.15s; }
@@ -38,7 +38,7 @@
 .crumbs a { color: var(--stone); text-decoration: none; }
 .crumbs a:hover { color: var(--ember); }
 .guide-title { margin-top: 12px; font-size: clamp(72px, 10vw, 136px); color: var(--ember); }
-.guide-head { margin-top: 48px; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+.guide-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
 .extras { display: flex; gap: 4px; margin-bottom: 18px; }
 .extras a { display: inline-flex; align-items: center; text-decoration: none; }
 .extras a.on { border-color: var(--ember); color: var(--ember); }
@@ -65,16 +65,20 @@
 .chapter h3 { margin: 40px 0 8px; font: 800 30px/1 Archivo, sans-serif; font-stretch: 62%; text-transform: uppercase; color: var(--ember); }
 .chapter h4 { margin: 28px 0 6px; font-size: 20px; font-weight: 700; }
 .chapter h5 { margin: 22px 0 4px; font-size: 17px; font-weight: 700; }
-.chapter .role-head { margin-top: 32px; padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--ember); }
+.chapter .role-head { margin-top: 32px; padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--ember); font: 700 20px/1.3 Archivo, sans-serif; text-transform: none; color: var(--text); }
 .chapter .sub { margin: 20px 0 4px; color: var(--stone); }
 .chapter .label { margin: 18px 0 2px; font-weight: 700; color: var(--text); }
 .chapter p, .chapter li { color: #cfc9c3; font-size: 16px; line-height: 1.6; }
 .chapter p { margin: 8px 0; }
 .chapter ul { margin: 6px 0; padding: 0; list-style: none; }
-.chapter li { position: relative; padding-left: 20px; margin: 4px 0; }
-.chapter li::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 6px; height: 6px; background: var(--ember); }
+.chapter ol { margin: 6px 0; padding-left: 22px; }
+.chapter ol li { padding-left: 4px; }
+.chapter ol li::marker { color: var(--ember); font-family: 'DM Mono', monospace; }
+.chapter li { margin: 4px 0; }
+.chapter ul li { position: relative; padding-left: 20px; }
+.chapter ul li::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 6px; height: 6px; background: var(--ember); }
 .chapter li.nested { margin-left: 22px; }
-.chapter li.nested::before { background: var(--stone); }
+.chapter ul li.nested::before { background: var(--stone); }
 .chapter code { padding: 1px 6px; background: var(--surface); font: 500 14px 'DM Mono', monospace; color: var(--text); }
 .chapter strong { color: var(--text); }
 .chapter a { color: var(--text); text-decoration-color: var(--ember); }
@@ -134,25 +138,30 @@ const plain = (text) => text.replace(/<a?:\w+:\d+>/g, '').replace(/[*_`]/g, '').
 
 function inline(text) {
   const out = document.createDocumentFragment();
-  const pattern = /<(a?):(\w+):(\d+)>|(?:\*\*|__)(.+?)(?:\*\*|__)|`([^`]+)`|(https?:\/\/[^\s)]+)|\*([^*\s][^*]*?)\*|\b_([^_\s][^_]*?)_\b/g;
+  const pattern = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|<(a?):(\w+):(\d+)>|(?:\*\*|__)(.+?)(?:\*\*|__)|`([^`]+)`|(https?:\/\/[^\s)]+)|\*([^*\s][^*]*?)\*|\b_([^_\s][^_]*?)_\b/g;
   let last = 0;
   for (const m of text.matchAll(pattern)) {
     out.append(text.slice(last, m.index));
-    if (m[3]) {
-      const img = el('img', 'emoji');
-      img.src = `${LIBRARY}emojis/${m[3]}.${m[1] ? 'gif' : 'png'}`;
-      img.alt = m[2];
-      out.append(img);
-    } else if (m[4]) {
-      const b = el('strong');
-      b.append(inline(m[4]));
-      out.append(b);
-    } else if (m[5]) out.append(el('code', '', m[5]));
-    else if (m[6]) {
-      const a = el('a', '', m[6].replace(/^https?:\/\/(www\.)?/, '').slice(0, 48));
-      a.href = m[6];
+    if (m[1]) {
+      const a = el('a');
+      a.href = m[2];
+      a.append(inline(m[1]));
       out.append(a);
-    } else out.append(el('em', '', m[7] || m[8]));
+    } else if (m[5]) {
+      const img = el('img', 'emoji');
+      img.src = `${LIBRARY}emojis/${m[5]}.${m[3] ? 'gif' : 'png'}`;
+      img.alt = m[4];
+      out.append(img);
+    } else if (m[6]) {
+      const b = el('strong');
+      b.append(inline(m[6]));
+      out.append(b);
+    } else if (m[7]) out.append(el('code', '', m[7]));
+    else if (m[8]) {
+      const a = el('a', '', m[8].replace(/^https?:\/\/(www\.)?/, '').slice(0, 48));
+      a.href = m[8];
+      out.append(a);
+    } else out.append(el('em', '', m[9] || m[10]));
     last = m.index + m[0].length;
   }
   out.append(text.slice(last));
@@ -172,36 +181,53 @@ function renderPost(post, guide) {
   let role = null;
   let roleLevel = 0;
   let list = null;
+  let skipping = false;
   const add = (node) => { node.dataset.role = role || ''; blocks.push(node); };
+  const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
+
+  const texts = post.messages.filter((m, i) => !isBanner(m, i)).map((m) => m.content).join('\n');
+  const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.title).map(([, h]) => h.length);
+  const shift = !levels.includes(1) && levels.includes(2) ? 1 : 0;
 
   post.messages.forEach((m, i) => {
-    const banner = i === 0 && !m.content.includes('\n') && m.content.length < 60;
-    const lines = banner ? [] : m.content.split('\n').filter((l) => !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
+    const banner = isBanner(m, i);
+    const lines = banner ? [] : m.content.split('\n').filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
     let para = null;
     lines.forEach((raw) => {
       const line = raw.replace(/^(__|\*\*)(#{1,3}\s.*?)\1$/, '$2');
       const heading = line.match(/^(#{1,3})\s+(.*)/);
+      if (skipping && !(heading && heading[1].length === 1)) return;
+      skipping = false;
       const sub = line.match(/^-#\s+(.*)/);
-      const item = line.match(/^(\s*)[-*]\s+(.*)/);
+      const item = line.match(/^(\s*)(?:[-*]|(\d+)\.)\s+(.*)/);
       if (heading) {
         const level = heading[1].length;
-        const match = guide.roles?.find((r) => r.match.includes(plain(heading[2]).toLowerCase()));
+        const match = isRole(heading[2]);
         if (match) { role = match.name; roleLevel = level; }
         else if (role && level <= roleLevel) role = null;
-        if (level === 1 && plain(heading[2]) === post.title) { para = list = null; return; }
-        const h = el(['h3', 'h4', 'h5'][level - 1], match ? 'role-head' : '');
+        para = list = null;
+        if (level === 1 && plain(heading[2]) === post.title) return;
+        if (level === 1 && guide.setups && /setups?$/i.test(plain(heading[2]))) {
+          skipping = true;
+          const a = el('a', 'video');
+          a.href = guide.setups;
+          a.append(el('span', 'fact', 'Setups'), el('span', '', 'Inventory Setups'));
+          add(a);
+          return;
+        }
+        const h = el(['h3', 'h4', 'h5'][Math.max(level - shift, 1) - 1], match ? 'role-head' : '');
         h.append(inline(heading[2]));
         add(h);
-        para = list = null;
       } else if (sub) {
         const label = el('div', 'fact sub');
         label.append(inline(sub[1].replace(/\*\*/g, '')));
         add(label);
         para = list = null;
-      } else if (item && item[2].trim()) {
-        if (!list) { list = el('ul'); add(list); }
+      } else if (item && item[3].trim()) {
+        const tag = item[2] ? 'OL' : 'UL';
+        if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); add(list); }
         const li = el('li', item[1].length >= 2 ? 'nested' : '');
-        li.append(inline(item[2]));
+        li.append(inline(item[3]));
         list.append(li);
         para = null;
       } else if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\/\S+$/.test(line.trim())) {
@@ -216,8 +242,8 @@ function renderPost(post, guide) {
         list = null;
       } else para = list = null;
     });
+    if (banner || skipping) return;
     m.images.forEach((file) => {
-      if (banner) return;
       const img = el('img', 'shot');
       img.src = `${LIBRARY}${guide.library}/images/${file}`;
       img.alt = '';
@@ -226,6 +252,10 @@ function renderPost(post, guide) {
     });
   });
   return blocks;
+}
+
+function isBanner(m, i) {
+  return i === 0 && !m.content.includes('\n') && m.content.length < 60;
 }
 
 function index() {
@@ -282,6 +312,11 @@ function index() {
           a.append(img, el('span', 'fact', post.title));
           rooms.append(a);
         });
+        (guide.links || []).forEach((l) => {
+          const a = el('a', 'control', l.title);
+          a.href = l.href;
+          extras.append(a);
+        });
         const open = el('a', 'btn btn-ember', 'Open guide');
         open.href = `/guides/${raid.id}-${guide.id}`;
         const foot = el('div', 'panel-foot');
@@ -329,6 +364,12 @@ async function guide(raid, g, chapter) {
   g.extras.forEach((id) => {
     const a = el('a', id === current ? 'control on' : 'control', posts[id].title);
     a.href = link(id);
+    extras.append(a);
+  });
+
+  (g.links || []).forEach((l) => {
+    const a = el('a', 'control', l.title);
+    a.href = l.href;
     extras.append(a);
   });
 
