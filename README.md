@@ -42,7 +42,7 @@ Links to other websites open in a new tab automatically (see `public/site.js`), 
 The Guides page is built from the clan's Discord guide forums, in two steps.
 
 1. **Import.** In the repo's **Actions** tab, run **Import guides**. It copies every post, image and emoji from the guide forums into `vintage-clan/public/guides/library` and opens a pull request listing what is new, edited or no longer in Discord. Nothing is deleted: posts removed from Discord stay in the library, marked `inDiscord: false`. Nothing on the site changes until that pull request is merged.
-2. **Layout.** `vintage-clan/public/guides/layout.json` decides what the site shows: which raids and guides appear, the order of the rooms (`chapters`), side pages such as inventories (`extras`), links to other pages (`links`), the roles and their icons, any replacement room images (`art`), and any Discord images to leave out (`hide`).
+2. **Layout.** `vintage-clan/public/guides/layout.json` decides what the site shows: which raids and guides appear, the order of the rooms (`chapters`), side pages such as inventories (`extras`), links to other pages (`links`), the roles and their icons, renamed pages (`titles`), any replacement room images (`art`), and any Discord images to leave out (`hide`).
 
 To add a guide forum, add its channel ID to `GUIDE_FORUMS` in `.github/workflows/import-guides.yml`, run the import, then add the guide to `layout.json`.
 
