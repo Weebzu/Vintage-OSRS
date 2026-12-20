@@ -367,6 +367,7 @@ const BOSSES = [
         key: "trio",
         label: "Trio",
         notes: "Trio guide - https://discord.com/channels/284739382219505665/1243257965323092040",
+        guide: "/guides/tob-3s",
         setups: [
           {
             label: "Mage",
@@ -392,6 +393,7 @@ const BOSSES = [
       {
         key: "4s",
         label: "4s",
+        guide: "/guides/tob-4s",
         notes: "4s guide - https://discord.com/channels/284739382219505665/1243257983605932144",
         setups:[
           {

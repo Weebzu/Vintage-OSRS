@@ -57,7 +57,14 @@
           "extras": [
             "1457900153343053834",
             "1457890059037708309"
-          ]
+          ],
+          "links": [
+            {
+              "title": "Inventory Setups",
+              "href": "/setups/#theatre-of-blood/4s"
+            }
+          ],
+          "setups": "/setups/#theatre-of-blood/4s"
         },
         {
           "id": "3s",
@@ -95,12 +102,17 @@
             "1328496929595723847",
             "1328497454165004368"
           ],
-          "extras": [
-            "1328505974801039482"
-          ],
+          "extras": [],
           "art": {
             "1328497454165004368": "tob4s/images/1457891030757277932.png"
-          }
+          },
+          "links": [
+            {
+              "title": "Inventory Setups",
+              "href": "/setups/#theatre-of-blood/trio"
+            }
+          ],
+          "setups": "/setups/#theatre-of-blood/trio"
         }
       ]
     },

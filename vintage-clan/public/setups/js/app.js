@@ -1063,6 +1063,7 @@ function getBossModes(boss) {
         key: m.key,
         label: m.label || m.key,
         notes: m.notes || null,
+        guide: m.guide || null,
         setups: m.setups,
       }));
   }
@@ -1121,6 +1122,12 @@ function renderBossPage(boss, modeParam) {
     header.appendChild(wikiLink);
   }
 
+  const guideLink = document.createElement("a");
+  guideLink.className = "boss-wiki-link";
+  guideLink.textContent = "Guide →";
+  guideLink.hidden = true;
+  header.appendChild(guideLink);
+
   main.appendChild(header);
 
   const bossNotes = renderNotesToggle(boss.notes, "boss-notes");
@@ -1136,8 +1143,14 @@ function renderBossPage(boss, modeParam) {
     return;
   }
 
+  const showGuide = (mode) => {
+    guideLink.hidden = !mode.guide;
+    if (mode.guide) guideLink.href = mode.guide;
+  };
+
   if (modes.length === 1) {
     const mode = modes[0];
+    showGuide(mode);
     const block = document.createElement("div");
     block.className = "setup-block is-visible";
     block.dataset.mode = mode.key;
@@ -1181,6 +1194,7 @@ function renderBossPage(boss, modeParam) {
     buttons.forEach((b) => b.classList.toggle("is-active", b.dataset.mode === key));
     blocks.forEach((b) => b.classList.toggle("is-visible", b.dataset.mode === key));
     const mode = modes.find((m) => m.key === key);
+    showGuide(mode);
     setBossHash(boss, mode.label);
   };
 
