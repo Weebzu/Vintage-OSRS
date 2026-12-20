@@ -55,6 +55,17 @@ async function saveImage(attachment, dir) {
   return file;
 }
 
+async function saveEmojis(content) {
+  const dir = path.join(LIBRARY, 'emojis');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [, animated, , id] of content.matchAll(/<(a?):(\w+):(\d+)>/g)) {
+    const file = path.join(dir, `${id}.${animated ? 'gif' : 'png'}`);
+    if (fs.existsSync(file)) continue;
+    const res = await fetch(`https://cdn.discordapp.com/emojis/${id}.${animated ? 'gif' : 'png'}?size=48`);
+    if (res.ok) fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  }
+}
+
 async function importForum(id, summary) {
   const forum = await discord(`/channels/${id}`);
   const dir = path.join(LIBRARY, slug(forum.name));
@@ -77,6 +88,7 @@ async function importForum(id, summary) {
     for (const m of messages) {
       const files = [];
       for (const a of m.attachments) if ((a.content_type || '').startsWith('image/')) files.push(await saveImage(a, images));
+      await saveEmojis(m.content);
       post.messages.push({ id: m.id, author: m.author.global_name || m.author.username, posted: m.timestamp, edited: m.edited_timestamp, content: m.content, images: files.filter(Boolean) });
     }
     const postFile = path.join(dir, `${thread.id}.json`);

@@ -27,6 +27,7 @@ jobs:
 
       - name: Save to the library
         run: |
+          git pull --rebase
           git add vintage-clan/public/guides/library
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
