@@ -64,7 +64,10 @@
               "href": "/setups/#theatre-of-blood/4s"
             }
           ],
-          "setups": "/setups/#theatre-of-blood/4s"
+          "setups": "/setups/#theatre-of-blood/4s",
+          "hide": [
+            "1579860523724312758.png"
+          ]
         },
         {
           "id": "3s",

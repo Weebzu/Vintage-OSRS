@@ -243,7 +243,7 @@ function renderPost(post, guide) {
       } else para = list = null;
     });
     if (banner || skipping) return;
-    m.images.forEach((file) => {
+    m.images.filter((file) => !guide.hide?.includes(file)).forEach((file) => {
       const img = el('img', 'shot');
       img.src = `${LIBRARY}${guide.library}/images/${file}`;
       img.alt = '';
