@@ -22,7 +22,7 @@ jobs:
       - name: Import from Discord
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
-          GUIDE_FORUMS: '1243257983605932144'
+          GUIDE_FORUMS: '1243257983605932144,1243257965323092040'
         run: node scripts/import-guides.js
 
       - name: Save to the library
