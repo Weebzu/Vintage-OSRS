@@ -1,0 +1,57 @@
+{
+  "id": "1457899214007963648",
+  "title": "Maiden",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1457899214007963648",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:50:59.077000+00:00",
+      "edited": null,
+      "content": "Maiden",
+      "images": [
+        "1457899214330789918.png"
+      ]
+    },
+    {
+      "id": "1457899497949499402",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:52:06.774000+00:00",
+      "edited": "2026-12-11T13:03:34.527000+00:00",
+      "content": "# <:maiden:1370875751922143313> Maiden \n\n## <:Mage:1306426742352642099>  Mage\n\n-  Sip surge pot immediately after Ralos speccing.\n- Use TOB Predicted Hit plugin [check Plugin guide at the end of this guide]\n- On an 18s proc, you should pull up closer to your targets so you hit the existing crabs too.\n\n*Entry*:\n- Accurate TBow -> Ralos Spec -> Accurate Tbow -> Continue rapid bowing until proc.\n- Make sure to sip surge pot \n- backup ralos if defense is over 60\n\n*70s proc*:\n- Delay 1 tick and freeze N1.\n- Freeze S2.\n- Since you delayed a tick on N1, you should move 2 tiles closer so that your bow projectile still lands on tick with the scythes.\n- Bow twice and look at Maidens hp, if it is under 53.5% it will be a 12 and you should get ready to freeze 50s. \n- If your MFrz is late, catch 3s and bow once.\n- If it is not a 12, zcb to push a 15. \n\n*50s proc*:\n- Freeze N1 and S2, if no S2 then freeze the clump.\n- Chin the clump 3 times from 4-6 tiles away, prioritizing your 1st chin on 50s 3s, then the other 2 chins on the highest hp 50s 4s\n- If your MFrz is late, catch 3s before chinning. \n- Tbow from the tbow line after chinning as you are back on tick with your MFrz\n- If you did not ZCB the 50s push, you will ZCB Maiden together with your MFrz when the live HP falls below 38%.\n\n\n*30s proc*:\n- Freeze N1 and S2. If the clump is still healthy delay a tick freezing the S2. \n- If either S2 or N1 don't spawn, barrage the clump instead.\n- Scythe until dead.\n- If the mfrz is late or the crabs proc'd early, ayak fill on Maiden and then freeze 4s, clumping them. \n- Make sure to only stand south when not venged and let your MFrz take venges.\n\nAdvanced:\n- You should aim to ice rush S2 if there is no N1 spawn on 70s. Doing so will gain you a bow. \n- You can also ice rush S2 on 50s spawn instead of barraging the clump. The 70s usually don't need the extra barrage damage. \n- If it will be a natty 12 on 50s, it is better to zcb 12 rather than to hold your zcb for 30s",
+      "images": []
+    },
+    {
+      "id": "1457899620943401010",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:52:36.098000+00:00",
+      "edited": "2026-12-11T12:58:06.525000+00:00",
+      "content": "## <:icebarrage:1150148773947920535> MFrz\n- On an 18s proc, you should pull up closer to your targets so you hit the existing crabs too.\n- If at any point  you are late to freezing a crab, immediately comm via VC or ping.\n\n*Entry*:\n- Rapid TBow -> BP -> Ralos Spec -> Rapid Tbow -> Continue rapid bowing until proc.\n- sip surge pot after the ralos spec\n- When freezing 3s, remember to click S3 to hit the clump as well.\n\n*70s proc*:\n- Freeze S1, N234.\n- Tbow until 50s proc.\n- If late, your Mage will catch 3s, meaning you need to catch 4s.\n\n*50s proc*:\n- Freeze S1, N234.\n- If a crab doesn't spawn, freeze the clump.\n- If late, your Mage will catch 3s, meaning you need to catch 4s.\n- Tbow until Maiden is around 38% hp, then ZCB together with the Mage to force the 30s proc.\n- If Maiden is at ~34% after your freeze 4s do NOT zcb,get ready to freeze instead.\n\n*30s proc*:\n- Freeze S1, N2, 3s, and 4s\n- If late, your Mage will catch 4s.\n- If a crab doesn't spawn, freeze the clump.\n- Scythe until dead.\n- Make sure to not stand south of Maiden, so you can take venges off prayer.\n\n*Advanced*:\n- You should aim to ice rush S2 if there is no S1 spawn on 70s. Doing so will gain a bow on your Mage.\n- You can also ice rush S2 on 50s spawn. Since Ranger is clawing the S1 now, there is not a lot of value on barraging the s1 again or barraging the 70s. \n\n-# VODs\nhttps://www.youtube.com/playlist?list=PL-aB188gSnUiF3yXhA_vsmFfESB-ABqUH",
+      "images": []
+    },
+    {
+      "id": "1457899681316208824",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:52:50.492000+00:00",
+      "edited": "2026-12-08T14:17:20.918000+00:00",
+      "content": "## <:range:1306426761193590854> RDPS\n- Cast SBS before entering the room.\n- Make sure to venge off cooldown.\n- Stay south of Maiden unless you intend on taking a Veng (walk east to faciliate this).\n\n*Entry*:\n- Rapid Tbow -> Elder maul spec. Summon thrall as soon as possible.\n- Stagger your entry by walking a tile before the TBow line to be \"behind\" the MDPS. This makes them tank the first hit allowing you to Maul without chancing a drain.\n- On your first scythe after Maiden has done an attack: SBS -> death charge.\n- Scythe Maiden until 70s.\n\n*70s proc*:\n- Scythe Maiden until 50s.\n- Make sure have cast Death Charge before the 50s proc.\n\n*50s proc*:\n- Claw the 70s S1.\n- If still alive, scythe it to ensure it dies to get DC\n- If no 70s S1, hold your claw for the 50s S1\n- Scythe until 30s proc.\n\n*30s proc*:\n- Claw the 50s S1, if no 50s S1 then claw maiden\n\n*Additional information*:\n- Usually it is very important to be on tick, but because of ZCBs freezers will be able to control when 30s proc, and therefore being on tick is not important for 30s.",
+      "images": []
+    },
+    {
+      "id": "1457899739172311221",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:53:04.286000+00:00",
+      "edited": null,
+      "content": "## <:Melee:1306426961228202156> MDPS\n- Cast SBS before entering the room. \n- Make sure to venge off cooldown and flinch so your ranger can take venges.\n\n*Entry*:\n- ZCB bolt rag -> Scythe. Summon thrall as soon as possible.\n- On your first scythe after Maiden has done an attack: SBS -> death charge.\n- Scythe Maiden until 70s proc.\n\n*70s proc*:\n- Scythe Maiden until 50s.\n- Make sure to death charge before the 50s proc.\n\n*50s proc*:\n- Scythe **70s** N1.\n- Dinhs N2.\n- Scythe N1 or N2 if >25hp or Maiden. Make sure to scythe 70s crabs as those are going to look soon after.\n- Sip surge pot and ZCB spec Maiden.\n- Refer to the appendix for appropriate Dinhs tiles and alternatives in case of blood or no N2 spawn.\n\n*30s proc*:\n- Scythe Maiden until dead.\n- Make sure to veng your freezers and heal other them as needed.\n\n*Additional information*:\n- It is *NOT* worth to hit crabs sub 25 hp.",
+      "images": []
+    },
+    {
+      "id": "1457899917879148574",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:53:46.893000+00:00",
+      "edited": null,
+      "content": "https://www.youtube.com/watch?v=8R5t0xOjI18",
+      "images": []
+    }
+  ]
+}

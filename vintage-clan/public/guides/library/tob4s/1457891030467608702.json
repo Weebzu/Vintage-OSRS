@@ -1,0 +1,101 @@
+{
+  "id": "1457891030467608702",
+  "title": "Verzik Vitur",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1457891030467608702",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:18:27.969000+00:00",
+      "edited": null,
+      "content": "Verzik Vitur",
+      "images": [
+        "1457891030757277932.png"
+      ]
+    },
+    {
+      "id": "1457891219148636264",
+      "author": "Vintage",
+      "posted": "2026-01-06T00:19:12.954000+00:00",
+      "edited": null,
+      "content": "#  <:Verzik:1370875998781833216>  P1\n\n- Turn on mage pray and piety.\n- Summon melee thrall and re-sbs.\n- Max hit is 68, spam brews after every hit. Remember to not pot-lock yourself if you need to sip Surge.",
+      "images": []
+    },
+    {
+      "id": "1579869358417510500",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:36:47.600000+00:00",
+      "edited": null,
+      "content": "",
+      "images": [
+        "1579869357960593428.png"
+      ]
+    },
+    {
+      "id": "1579869381771530256",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:36:53.168000+00:00",
+      "edited": null,
+      "content": "# <:Verzik:1370875998781833216> P2\n\n- Summon thrall and veng yourself and anyone on the Ancients spellbook in prepartion for P3.\n- Sip your restore to be 99 again and then sip your divine to be 118.\n- Remember the MDPS gets Death Charge from the purple crab so they should cast Death Charge after P1 ends.\n\n## East Boak\nhttps://youtu.be/MwIgYKiZHho?si=iBfB7TabUmbNB_em\n\n## West Boak\n- The first two times during west boak that your true tile is on the tile labelled 1, remain there for two ticks before proceeding\n\nhttps://www.youtube.com/watch?v=cho4OkhJ_-U",
+      "images": []
+    },
+    {
+      "id": "1579869437983588472",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:37:06.570000+00:00",
+      "edited": "2026-12-08T14:39:33.707000+00:00",
+      "content": "## Bouncetech\n\n- To maximize 1d reds odds, the P1 chart makes sure everyone has at least 1 Claw spec for the skip.\n- Your last scythe should be on the red crab if Verzik's HP is above 4%, bailing the skip and using the scythe damage to reduce her healing.\n- If you have bailed or failed the skip, non lunar roles should leave the 2nd red crabs to lunar roles for death charge.\n\n-# Example Clips\nhttps://www.youtube.com/watch?v=dEzxdWIiTEs (Getting Bounced)\nhttps://www.youtube.com/watch?v=b_8EgH-gla8 (Double Claw perspective)\nhttps://www.youtube.com/watch?v=FrvXrJ3apBY (Bailing)",
+      "images": []
+    },
+    {
+      "id": "1579869508569403432",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:37:23.399000+00:00",
+      "edited": null,
+      "content": "",
+      "images": [
+        "1579869508212883588.png"
+      ]
+    },
+    {
+      "id": "1579869547278766201",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:37:32.628000+00:00",
+      "edited": null,
+      "content": "## SBS-ing during P2\n\n- You have two options, first is the standard where you place an item 2 tiles away from Verzik.\n- On the hit that would be your missed hit, instead of clicking back, you red-x the item and while _walking_ you cast SBS.\n- Make sure to toggle run on/off appropriately. You need run on for Boak.\n\n- The 2nd option is what's colloquially known as \"horse SBS\".\n- On your 2nd scythe in the cycle, you click back then click verzik and SBS in the same tick. See the clip below for reference.\n- Horse SBS clip: https://www.youtube.com/watch?v=K4Cd1mhOkQc",
+      "images": []
+    },
+    {
+      "id": "1579869584222191619",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:37:41.436000+00:00",
+      "edited": null,
+      "content": "# <:Verzik:1370875998781833216>  P3\n\n- Make sure to brew > super combat every time you're able to.\n- Take venges off prayer if possible.\n- Remember that after brewing you will not be able to cast Vengeance, so sip restores in accordance with your Veng cooldown.",
+      "images": []
+    },
+    {
+      "id": "1579869619357880434",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:37:49.813000+00:00",
+      "edited": null,
+      "content": "## Non-Tank\n\n- Do this movement if you're not chosen as a tank to pop all crabs.\n- The timing to start the movement is 2 ticks after the crabs have started moving.\n- Tile Markers: [To be added]",
+      "images": []
+    },
+    {
+      "id": "1579869816620064788",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:38:36.844000+00:00",
+      "edited": null,
+      "content": "",
+      "images": []
+    },
+    {
+      "id": "1579869865110413374",
+      "author": "Vintage",
+      "posted": "2026-12-08T14:38:48.405000+00:00",
+      "edited": null,
+      "content": "# Tank\n\n- Duck tank. The timing to start the movement is 2 ticks after the crabs have started moving. (You can use radius markers to see their true tile and count 2 movements).\n- Tile Markers:\n- If you have a chally spec, you can chally as shown in the clip but if not you can choose to ayak fill or just eat a shark.\n\n-# Clip\nhttps://www.youtube.com/watch?v=DpHP0uSG3aM",
+      "images": []
+    }
+  ]
+}
