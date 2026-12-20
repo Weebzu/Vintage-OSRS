@@ -15,6 +15,18 @@
     {
       "source": "/stats",
       "destination": "/stats.html"
+    },
+    {
+      "source": "/guides",
+      "destination": "/guides.html"
+    },
+    {
+      "source": "/guides/:guide",
+      "destination": "/guides.html"
+    },
+    {
+      "source": "/guides/:guide/:room",
+      "destination": "/guides.html"
     }
   ],
   "redirects": [

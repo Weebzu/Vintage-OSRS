@@ -1,0 +1,25 @@
+{
+  "id": "1328496647415795752",
+  "title": "Sotetseg",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1370764444082241627",
+      "author": "Vintage",
+      "posted": "2025-05-10T14:08:31.041000+00:00",
+      "edited": null,
+      "content": "# Sotetseg",
+      "images": [
+        "1370764443713273956.webp"
+      ]
+    },
+    {
+      "id": "1370764459080945674",
+      "author": "Vintage",
+      "posted": "2025-05-10T14:08:34.617000+00:00",
+      "edited": "2026-12-09T13:45:01.066000+00:00",
+      "content": "## Spec Order:\n**Mage **- Shadow barrage 1,3 (BU on 1 if shadow barrage misses or if melee misses maul. Can back up p2 if either dps misses and didn't have to BU p1)\n**Range **- 2,3\n**Mdps **- 1,2",
+      "images": []
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+name: Import guides
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Import from Discord
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          GUIDE_FORUMS: '1243257983605932144,1243257965323092040'
+        run: node scripts/import-guides.js | tee summary.txt
+
+      - name: Open a pull request for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add vintage-clan/public/guides/library
+          git diff --cached --quiet && echo "Nothing changed in Discord." && exit 0
+          branch="guides/import-$(date +%Y-%m-%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -m "Import guides from Discord"
+          git push -u origin "$branch"
+          { echo "Guide import from Discord. Nothing on the site changes until this is merged."; echo; sed 's/^/- /' summary.txt; } > body.md
+          gh pr create --title "Guide import $(date +%d\ %b\ %Y)" --body-file body.md --head "$branch"

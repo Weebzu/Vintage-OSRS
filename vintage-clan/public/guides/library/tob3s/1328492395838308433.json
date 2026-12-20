@@ -1,0 +1,41 @@
+{
+  "id": "1328492395838308433",
+  "title": "Maiden",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1370764725595672608",
+      "author": "Vintage",
+      "posted": "2025-05-10T14:09:38.159000+00:00",
+      "edited": null,
+      "content": "# Maiden",
+      "images": [
+        "1370764725675360336.webp"
+      ]
+    },
+    {
+      "id": "1424792977162895380",
+      "author": "Vintage",
+      "posted": "2025-10-06T16:18:37.129000+00:00",
+      "edited": "2026-12-09T13:39:08.844000+00:00",
+      "content": "__## Mage:__\nEntry:\n- Do 1 accurate Tbow -> Ralos spec + Surge -> accurate Tbow\n- backup if needed\n\n70s proc:\n- Priority order of freezing is s1>s2>n2 \n- If no s1 and a s2 it is expected you first tick the s2. Ping your teammates if you are late\n- If no s1 and no s2, freeze the n2 a tick late and eye fill\n- Tbow until 50s proc. Note: if 50s is looking doomed, you can zcb here early to ensure an 18 50s proc. \n\n50s proc:\n- Freeze same, tick fill on clump\n- After freezing 4s, barrage the clump once, then zcb for the 18 push. After the zcb, pre-click the clump to barrage the clump if crabs don't spawn. \n\n\n30s proc:\n- Freeze same\n- Scythe until dead. If you bu ralos'd, claw Maiden\n- Make sure to avoid standing south of Maiden, so you can take venges off prayer.\n\n### Additional information:\n- Doing the entry as stated makes it so you’re 2 ticks behind the ranger and mdps. The travel time from max range with Tbow makes it so your -- hit registers the same tick as the scythes, which is very important for consistent procs.\n- Can stack the 2 with no 3s and eye fill after to clump the s2 in a 124 spawn\n\n__## Range:__\nCast SBS before entering the room. Do NOT cast death charge before entering the room. Make sure to venge off cooldown. Make sure to flinch, so the Mdps can proc veng.\n\n### General Crab Procedure:\n- It is important to look at the crab spawn before deciding which crabs to hit\n- Be ready to flinch back on your scy exp drop so that it’s possible to get to the n2 without losing any ticks\n- Swing on n1 if it spawns while deciding if you need to hit n2 or not\n- On a no n1 spawn and n2 spawn you should be able to scythe the n2 twice. You  can also decide to scy n2 while standing next to boss on the 2nd hit to get 3rd scy hitsplat on maiden",
+      "images": []
+    },
+    {
+      "id": "1424793154753663132",
+      "author": "Vintage",
+      "posted": "2025-10-06T16:19:19.470000+00:00",
+      "edited": "2026-12-09T19:01:19.410000+00:00",
+      "content": "Entry:\n- Tbow -> Maul + Surge. Summon thrall as soon as possible\n- Cast death charge\n- Scythe Maiden until 70s.\n\n70s proc:\n- General crab procedure\n- Zcb right after you hit the crabs in order to push for ideally at least a 15s 50s proc.\n- Scythe Maiden until 50s\n\n50s proc:\nIt is important to keep in mind the proc timing and your team's strategy when deciding what to do next here\nThis is highly varying due to the differences in spawns you can get in trio:\n\n- Since your melee is dinhs'ing and trying to get death charge, you want to prioritize damaging maiden to push 18s 30's proc over hitting south crabs\n- Generally you take care of the leaking 50s crabs -> N2 70s/50s crab -> scythe maiden and let melee deal with south crabs\n\n**Example:**\n- 50s proc as ranger with no n1 with n2 and a 70s s1 you would scythe the n2 twice\n\n30s proc:\n30s will depend on whether or not your melee claws or not:\n- With melee claw stay on maiden and ignore the n1\n- If you get a 1122 spawn on 30s: scythe n2 once and rescythe if it's above 20 hp\n- No melee claw: do the general crab procedure with mdps",
+      "images": []
+    },
+    {
+      "id": "1424793403031556120",
+      "author": "Vintage",
+      "posted": "2025-10-06T16:20:18.664000+00:00",
+      "edited": "2026-12-09T15:51:23.280000+00:00",
+      "content": "__## Mdps:__\nCast SBS before entering the room. Do NOT cast death charge before entering the room. Make sure to venge off cooldown.\n\n### General Crab Procedure:\n-It is important to look at the crab spawn before deciding which crabs to hit\n-Be ready to flinch back on your scy exp drop so that it’s possible to get to the n2 without losing any ticks\n-Swing on n1 if it spawns while deciding if you need to hit n2 or not\n-On a no n1 spawn and n2 spawn you should be able to scythe the n2 twice. You can also decide to scy n2 while standing next to boss on the 2nd hit to get 3rd scy hitsplat on maiden\n\nEntry:\n- Tbow -> ralos + surge. Summon thrall as soon as possible\n- On your first scythe after Maiden has done an attack: SBS -> death charge.\n- Scythe Maiden until 70s proc.\n\n70s proc:\n- General Crab Procedure\n- Scythe Maiden until 50s.\n\n50s proc:\nWhat you do next depends on how fast the proc from 70s to 50s\n- Always start out with general crab procedure\n- The dinhs tile will change based on which crab spawns you get\n- You ideally want to dinhs the 70s s1 at 24 as it's walking in. \n- **Example:** 18s 50s proc: scy n1 dinhs s1 as it's walking in\n- Kill the remaining crabs (your death charge for zcb skip is important )\n- Proceed to scythe Maiden until 30s proc.\n\n30s proc:\n- General Crab Procedure\n- If you didn't regen zcb then claw the n1, if no n1 and n2 is leaking, claw the n2 instead. \n- If 1122 spawn then you need to claw the n1 and then look at the n2's hp, if it's over 50, scythe it with the ranger\n- if you got double dc, then instead of claw do general crab procedure and ZCB spec then Scythe until Maiden is dead",
+      "images": []
+    }
+  ]
+}
