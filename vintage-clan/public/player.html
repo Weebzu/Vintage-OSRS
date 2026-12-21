@@ -61,7 +61,7 @@
 .shot-input { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .drop-zone { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px dashed var(--line-strong); color: var(--stone); font-size: 14px; background: var(--bg); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .drop-zone.has { border-style: solid; border-color: var(--ember); color: var(--text); }
-.reach { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+
 .loading { margin-top: 32px; animation: pulse 1.2s ease-in-out infinite; }
 .loading[hidden] { display: none; }
 button[disabled] { opacity: 0.5; cursor: wait; }
@@ -153,10 +153,9 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="fields">
 <label><span class="fact muted">Activity</span><select name="activity" aria-label="Activity"></select></label>
 <label><span class="fact muted">Time</span><input name="time" placeholder="--:--" aria-label="Time" required></label>
-<div class="shot-field"><span class="fact muted">Screenshot</span><div class="shot-input"><label class="drop-zone" id="dropZone">[text TBD]<input type="file" name="file" accept="image/*" hidden></label><span class="fact muted">or</span><input name="link" placeholder="Image link (Imgur, Gyazo…)" aria-label="Image link"></div></div>
+<div class="shot-field"><span class="fact muted">Screenshot</span><div class="shot-input"><label class="drop-zone" id="dropZone">Attach file<input type="file" name="file" accept="image/*" hidden></label><span class="fact muted">or</span><input name="link" placeholder="Image link (Imgur, Gyazo…)" aria-label="Image link"></div></div>
 <button class="btn btn-ember">Submit</button>
 </div>
-<div class="reach" id="reach"></div>
 <p class="alt-note fact" id="submitNote" hidden></p>
 </form>
 <p class="fact muted" id="trialNote" hidden>[text TBD]</p>
@@ -318,13 +317,9 @@ function submitForm(d, rsn) {
     const a = d.activities.find((x) => String(x.id) === select.value);
     const time = form.time.value.trim();
     let tier = null;
-    if (/^\d{1,2}(:\d{2}){1,2}$/.test(time)) a.times.forEach((limit, i) => { if (limit && seconds(time) <= seconds(limit)) tier = [d.tiers[i], limit]; });
-    document.getElementById('reach').replaceChildren(el('span', 'fact muted', 'This time reaches'), tier ? el('span', 'tier got', `${tier[0]} · ${tier[1]} or under`) : el('span', 'tier', 'No tier yet'));
+    if (/^\d{1,2}(:\d{2}){1,2}$/.test(time)) a.times.forEach((limit, i) => { if (limit && seconds(time) <= seconds(limit)) tier = d.tiers[i]; });
     return tier;
   };
-  select.addEventListener('change', reach);
-  form.time.oninput = reach;
-  reach();
 
   const zone = document.getElementById('dropZone');
   const placeholder = zone.firstChild.textContent;
