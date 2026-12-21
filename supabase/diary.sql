@@ -33,7 +33,6 @@ create table diary_submissions (
   tier text not null,
   image text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
-  note text,
   decided_by text,
   decided_at timestamptz,
   created_at timestamptz not null default now()

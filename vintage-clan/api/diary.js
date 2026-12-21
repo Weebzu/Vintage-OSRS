@@ -148,9 +148,9 @@ async function queue(req, res) {
 async function decide(req, res) {
   const session = requireStaff(req, res);
   if (!session) return;
-  const { id, approve, note } = req.body || {};
+  const { id, approve } = req.body || {};
   const { error } = await supabase.from('diary_submissions').update({
-    status: approve ? 'approved' : 'rejected', note: note || null, decided_by: session.name, decided_at: new Date().toISOString(),
+    status: approve ? 'approved' : 'rejected', decided_by: session.name, decided_at: new Date().toISOString(),
   }).eq('id', id).eq('status', 'pending');
   if (error) return res.status(500).json({ error: error.message });
   return res.status(200).json({ ok: true });
