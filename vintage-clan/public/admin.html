@@ -79,19 +79,6 @@
 .link-form { display: grid; grid-template-columns: 280px 280px auto; gap: 12px; align-items: end; justify-content: start; }
 .link-form label, .event-fields label { display: flex; flex-direction: column; gap: 8px; }
 .field { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 15px Archivo, sans-serif; resize: vertical; }
-.events-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 28px; }
-.events-head .filters { margin: 0; }
-.event-form { margin-top: 20px; padding: 28px; border: 1px solid var(--line); background: var(--surface); }
-.event-form h2 { font-size: 30px; margin: 0 0 20px; }
-.event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.event-fields .wide { grid-column: 1 / -1; }
-.event-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 20px; }
-.events { margin-top: 32px; }
-.events > div { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); }
-.banner { aspect-ratio: 16 / 9; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--stone); font-size: 13px; }
-.events h3 { font-size: 24px; margin: 0 0 8px; }
-.events .meta { display: flex; gap: 18px; flex-wrap: wrap; }
-.event-buttons { display: flex; gap: 4px; }
 .drop-zone { min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); color: var(--stone); font-size: 14px; background: var(--bg); }
 </style>
 </head>
@@ -115,7 +102,6 @@
 <button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
 <button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
 <button class="shout" role="tab" aria-selected="false" data-panel="altsPanel">Alts</button>
-<button class="shout" role="tab" aria-selected="false" data-panel="eventsPanel">Events</button>
 </div></div>
 <div id="reviewPanel">
 <div class="filters">
@@ -171,25 +157,6 @@
 </section>
 </div>
 
-<div id="eventsPanel" hidden>
-<div class="events-head">
-<div class="filters"><button class="control" aria-pressed="true">Upcoming · 3</button><button class="control" aria-pressed="false">Past</button></div>
-<button class="btn btn-ember">+ Create event</button>
-</div>
-<div class="event-form">
-<h2 class="shout">New event</h2>
-<div class="event-fields">
-<label class="wide"><span class="fact muted">Name</span><input class="field" placeholder="[text TBD]"></label>
-<label class="wide"><span class="fact muted">Description</span><textarea class="field" rows="3" placeholder="[text TBD]"></textarea></label>
-<label><span class="fact muted">Starts</span><input class="field" value="27 Dec 2026 · 19:00"></label>
-<label><span class="fact muted">Ends</span><input class="field" value="27 Dec 2026 · 22:00"></label>
-<label><span class="fact muted">Location</span><input class="field" value="World 416 · Vintage FC"></label>
-<label><span class="fact muted">Banner image</span><span class="drop-zone">[text TBD]</span></label>
-</div>
-<div class="event-actions"><button class="control">Cancel</button><button class="btn btn-ember">Create on Discord</button></div>
-</div>
-<div class="events" id="events"></div>
-</div>
 </main>
 
 <script src="/site.js"></script>
@@ -371,31 +338,12 @@ ALTS.forEach(([who, main, alt, when, onTemple, clash]) => {
   document.getElementById('alts').append(row);
 });
 
-const EVENTS = [
-  ['Christmas Bingo', 'Sat 27 Dec · 19:00–22:00', 'World 416 · Vintage FC', 'Created by Weebzu', true],
-  ['ToB Learner Night', 'Tue 30 Dec · 20:00', 'ToB lobby', 'Created by Karl', false],
-  ['New Year Mass CoX', 'Thu 1 Jan · 18:00', 'World 416', 'Created by Bellamuerte', false],
-];
-EVENTS.forEach(([name, when, where, by, notified]) => {
-  const row = el('div');
-  row.append(el('div', 'banner', '[banner]'));
-  const info = el('div');
-  const meta = el('div', 'meta');
-  [when, where, by, notified ? 'Notified' : 'Not notified yet'].forEach((m, i) => meta.append(el('span', 'fact ' + (i === 3 && !notified ? 'warn' : 'muted'), m)));
-  info.append(el('h3', '', name), meta);
-  const buttons = el('div', 'event-buttons');
-  ['Edit', 'Notify', 'Cancel event'].forEach((b) => buttons.append(el('button', 'control', b)));
-  row.append(info, buttons);
-  document.getElementById('events').append(row);
-});
-document.querySelectorAll('.events .warn').forEach((w) => w.style.color = 'var(--ember)');
-
 const adminTabs = document.querySelectorAll('[data-panel]');
 adminTabs.forEach((tab) => tab.onclick = () => adminTabs.forEach((t) => {
   t.setAttribute('aria-selected', t === tab);
   document.getElementById(t.dataset.panel).hidden = t !== tab;
 }));
-const startTab = { setup: 1, alts: 2, events: 3 }[new URLSearchParams(location.search).get('tab')];
+const startTab = { setup: 1, alts: 2 }[new URLSearchParams(location.search).get('tab')];
 if (startTab) adminTabs[startTab].click();
 
 LOG.forEach(([verdict, what, by, when]) => {
