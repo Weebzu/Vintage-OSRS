@@ -39,6 +39,37 @@
   .log .row { grid-template-columns: minmax(0, 1fr) auto; }
   .log .row > :nth-child(3) { display: none; }
 }
+.setup-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
+.setup-head .fact { display: block; margin-bottom: 6px; }
+.setup-head strong { font-size: 56px; color: var(--ember); line-height: 1; }
+.setup-actions { display: flex; gap: 4px; }
+.setup-block { margin-top: 56px; }
+.setup-block h2 { font-size: 34px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0 0 16px; }
+.scale { display: flex; gap: 4px; flex-wrap: wrap; }
+.scale span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ember); color: var(--ember); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+@media (max-width: 1100px) { .grid-wrap { overflow-x: auto; } }
+.activities { width: 100%; border-collapse: collapse; min-width: 980px; }
+.activities th { text-align: left; padding: 0 8px 10px 0; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
+.activities th.tcol { color: var(--ember); text-align: center; }
+.activities td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.boss { display: flex; align-items: center; gap: 10px; }
+.boss img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+.boss .dropdown { flex: 1; min-width: 160px; }
+.boss .dropdown button { white-space: nowrap; }
+.size { display: flex; gap: 4px; }
+.size input, .time { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 14px 'DM Mono', monospace; }
+.size input { width: 110px; }
+.time { width: 100%; text-align: center; }
+.cell-off { width: 100%; min-height: 44px; border: 1px dashed var(--line); background: transparent; color: var(--stone); font: 500 13px 'DM Mono', monospace; cursor: pointer; }
+.type { font-size: 11px; }
+.remove { width: 44px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--stone); cursor: pointer; }
+.add { margin-top: 12px; }
+.sets { display: grid; gap: 4px; }
+.sets > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); }
+.sets strong { font-size: 18px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.chips span { padding: 6px 10px; border: 1px solid var(--line-strong); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.chips .fact { border: 0; padding: 0 6px 0 0; color: var(--stone); }
 </style>
 </head>
 <body>
@@ -58,10 +89,12 @@
 <main class="wrap admin">
 <h1 class="shout page-title">Admin</h1>
 <div class="admin-tabs"><div class="tabs" role="tablist">
-<button class="shout" role="tab" aria-selected="true">Diaries</button>
+<button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
+<button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
 <button class="shout" role="tab" aria-selected="false">Alts</button>
 <button class="shout" role="tab" aria-selected="false">Events</button>
 </div></div>
+<div id="reviewPanel">
 <div class="filters">
 <button class="control" aria-pressed="true">Waiting · 3</button>
 <button class="control" aria-pressed="false">Approved</button>
@@ -73,6 +106,31 @@
 <h2 class="shout">Recent decisions</h2>
 <div id="log"></div>
 </section>
+</div>
+
+<div id="setupPanel" hidden>
+<div class="setup-head">
+<div><span class="fact muted">Diary year</span><strong class="shout">2026</strong></div>
+<div class="setup-actions"><button class="control">Start new diary year</button><button class="btn btn-ember">Save changes</button></div>
+</div>
+
+<section class="setup-block">
+<h2 class="shout">Scale</h2>
+<div class="scale" id="scale"></div>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Activities</h2>
+<div class="grid-wrap"><table class="activities" id="activities"></table></div>
+<button class="control add" id="addActivity">+ Add activity</button>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Achievements</h2>
+<div class="sets" id="sets"></div>
+<button class="control add">+ Add achievement</button>
+</section>
+</div>
 </main>
 
 <script src="/site.js"></script>
@@ -130,6 +188,127 @@ QUEUE.forEach((s) => {
   card.append(shot, claim, decide);
   document.getElementById('queue').append(card);
 });
+
+const BOSSES = {
+  ToB: { icon: 'theatre_of_blood', sizes: ['Duo', 'Trio', '4s', '5s'] },
+  CM: { icon: 'chambers_of_xeric_challenge_mode', sizes: ['Solo', 'Trio', '5s'] },
+  ToA: { icon: 'tombs_of_amascut_expert', sizes: ['300 Solo'] },
+  TFA: { icon: 'the_fractured_archive', sizes: ['Duo', 'Trio'] },
+  'Fight Caves': { icon: 'tztok_jad', sizes: [''] },
+  Inferno: { icon: 'tzkal_zuk', sizes: [''] },
+  Colosseum: { icon: 'sol_heredit', sizes: [''] },
+};
+const SCALE = ['Medium', 'Hard', 'Elite', 'Master'];
+const ALL = [true, true, true, true];
+const MASTER = [false, false, false, true];
+const ACTIVITIES = [
+  ['ToB', 'Duo', ALL], ['ToB', 'Trio', ALL], ['ToB', '4s', ALL], ['ToB', '5s', ALL],
+  ['CM', 'Solo', MASTER], ['CM', 'Trio', [false, false, true, true]], ['CM', '5s', [false, false, true, true]],
+  ['ToA', '300 Solo', MASTER], ['TFA', 'Duo', ALL], ['TFA', 'Trio', ALL],
+  ['Fight Caves', '', MASTER], ['Inferno', '', MASTER], ['Colosseum', '', MASTER],
+];
+const SETS = [['ToB Master', ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s']], ['CM Master', ['CM Solo', 'CM Trio', 'CM 5s']]];
+
+SCALE.forEach((t) => document.getElementById('scale').append(el('span', '', t)));
+document.getElementById('scale').append(Object.assign(el('button', 'control', '+ Add tier'), { type: 'button' }));
+
+const table = document.getElementById('activities');
+const head = el('tr');
+['Boss', 'Size', 'Type'].forEach((h) => head.append(el('th', '', h)));
+SCALE.forEach((t) => head.append(el('th', 'tcol', t)));
+head.append(el('th'));
+table.append(head);
+
+function timeCell(on) {
+  const td = el('td');
+  const fill = (state) => {
+    if (state) {
+      const input = el('input', 'time');
+      input.placeholder = '--:--';
+      input.setAttribute('aria-label', 'Time');
+      td.replaceChildren(input);
+    } else {
+      const off = el('button', 'cell-off', '×');
+      off.type = 'button';
+      off.title = 'Not part of this activity. Click to add.';
+      off.onclick = () => fill(true);
+      td.replaceChildren(off);
+    }
+  };
+  fill(on);
+  return td;
+}
+
+function addRow([boss, size, tiers]) {
+  const tr = el('tr');
+  const bossCell = el('td');
+  const wrap = el('div', 'boss');
+  const icon = el('img');
+  icon.alt = '';
+  const bossSelect = el('select');
+  bossSelect.setAttribute('aria-label', 'Boss');
+  Object.keys(BOSSES).concat('Other').forEach((b) => bossSelect.append(new Option(b, b, false, b === boss)));
+  wrap.append(icon, bossSelect);
+  bossCell.append(wrap);
+
+  const sizeCell = el('td');
+  const sizeWrap = el('div', 'size');
+  const sizeSelect = el('select');
+  sizeSelect.setAttribute('aria-label', 'Size');
+  const custom = el('input');
+  custom.placeholder = 'Custom';
+  custom.setAttribute('aria-label', 'Custom size');
+  sizeWrap.append(sizeSelect, custom);
+  sizeCell.append(sizeWrap);
+
+  const type = el('td', 'fact muted type');
+  const update = () => {
+    const b = BOSSES[bossSelect.value];
+    icon.src = b ? `/icons/metrics/${b.icon}.png` : '/logo.png';
+    const sizes = b ? b.sizes : [];
+    const picked = sizeSelect.value;
+    sizeSelect.replaceChildren(...sizes.map((s) => new Option(s || '—', s, false, s === picked)), new Option('Custom…', 'custom'));
+    sizeSelect.closest('.dropdown')?.querySelector('button').replaceChildren(sizeSelect.selectedOptions[0].text);
+    custom.hidden = sizeSelect.value !== 'custom';
+    const s = sizeSelect.value === 'custom' ? custom.value : sizeSelect.value;
+    type.textContent = !s || /solo/i.test(s) ? 'Solo' : 'Team';
+  };
+  sizeSelect.append(new Option(size || '—', size, true, true));
+  update();
+  dropdown(bossSelect);
+  dropdown(sizeSelect);
+  bossSelect.addEventListener('change', update);
+  sizeSelect.addEventListener('change', update);
+  custom.addEventListener('input', update);
+
+  const remove = el('button', 'remove', '×');
+  remove.type = 'button';
+  remove.setAttribute('aria-label', 'Remove activity');
+  remove.onclick = () => tr.remove();
+  const removeCell = el('td');
+  removeCell.append(remove);
+
+  tr.append(bossCell, sizeCell, type, ...tiers.map(timeCell), removeCell);
+  table.append(tr);
+}
+ACTIVITIES.forEach(addRow);
+document.getElementById('addActivity').onclick = () => addRow(['ToB', 'Duo', ALL]);
+
+SETS.forEach(([name, list]) => {
+  const d = el('div');
+  const chips = el('div', 'chips');
+  chips.append(el('span', 'fact', 'Master in'));
+  list.forEach((a) => chips.append(el('span', '', a)));
+  d.append(el('strong', '', name), chips);
+  document.getElementById('sets').append(d);
+});
+
+const adminTabs = document.querySelectorAll('[data-panel]');
+adminTabs.forEach((tab) => tab.onclick = () => adminTabs.forEach((t) => {
+  t.setAttribute('aria-selected', t === tab);
+  document.getElementById(t.dataset.panel).hidden = t !== tab;
+}));
+if (new URLSearchParams(location.search).get('tab') === 'setup') adminTabs[1].click();
 
 LOG.forEach(([verdict, what, by, when]) => {
   const row = el('div', 'row');
