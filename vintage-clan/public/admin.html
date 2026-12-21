@@ -10,7 +10,7 @@
 <style>
 .admin { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
 .admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
-.filters { margin: 28px 0 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+.waiting-line { margin: 28px 0 8px; }
 .note { margin-top: 16px; color: var(--ember); }
 .note[hidden], [hidden] { display: none !important; }
 .loading { animation: pulse 1.2s ease-in-out infinite; }
@@ -94,11 +94,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </div></div>
 
 <section id="reviewPanel">
-<div class="filters" id="statusFilters">
-<button class="control" aria-pressed="true" data-status="pending">Waiting</button>
-<button class="control" aria-pressed="false" data-status="approved">Approved</button>
-<button class="control" aria-pressed="false" data-status="rejected">Rejected</button>
-</div>
+<p class="fact muted waiting-line" id="waitingLine"></p>
 <div class="queue" id="queue"></div>
 </section>
 
@@ -171,13 +167,11 @@ tabs.forEach((tab) => {
 
 // Review queue
 
-let status = 'pending';
 async function loadQueue() {
-  document.querySelectorAll('#statusFilters button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.status === status));
   const box = document.getElementById('queue');
   box.replaceChildren(el('p', 'fact muted loading', 'Loading…'));
-  const { waiting, items } = await fetch(`/api/diary?action=queue&status=${status}`, { credentials: 'same-origin' }).then((r) => r.json());
-  document.querySelector('[data-status="pending"]').textContent = `Waiting · ${waiting}`;
+  const items = await fetch('/api/diary?action=queue', { credentials: 'same-origin' }).then((r) => r.json());
+  document.getElementById('waitingLine').textContent = `Waiting · ${items.length}`;
   if (!items.length) return box.replaceChildren(el('p', 'empty muted', 'Nothing yet.'));
   box.replaceChildren(...items.map(card));
 }
@@ -204,30 +198,25 @@ function card(s) {
   claim.append(who, facts);
 
   const side = el('div', 'decide');
-  if (s.status === 'pending') {
-    const note = el('textarea');
-    note.placeholder = 'Note (optional)';
-    note.setAttribute('aria-label', 'Note');
-    const buttons = el('div');
-    const decide = (approve) => async (e) => {
-      e.target.disabled = true;
-      const { ok } = await post('decide', { id: s.id, approve, note: note.value.trim() });
-      if (ok) loadQueue();
-      else e.target.disabled = false;
-    };
-    buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
-    side.append(note, buttons);
-  } else {
-    side.append(el('span', 'fact muted', `${s.status === 'approved' ? 'Approved' : 'Rejected'} by ${s.decided_by} · ${shortDate(s.decided_at)}`));
-    if (s.note) side.append(el('p', '', s.note));
-  }
+  const note = el('textarea');
+  note.placeholder = 'Note (optional)';
+  note.setAttribute('aria-label', 'Note');
+  const buttons = el('div');
+  const decide = (approve) => async (e) => {
+    e.target.disabled = true;
+    const { ok } = await post('decide', { id: s.id, approve, note: note.value.trim() });
+    if (!ok) return void (e.target.disabled = false);
+    row.remove();
+    const left = document.querySelectorAll('#queue > div').length;
+    document.getElementById('waitingLine').textContent = `Waiting · ${left}`;
+    if (!left) document.getElementById('queue').replaceChildren(el('p', 'empty muted', 'Nothing yet.'));
+  };
+  buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
+  side.append(note, buttons);
   row.append(shot, claim, side);
   return row;
 }
 
-document.querySelectorAll('#statusFilters button').forEach((b) => {
-  b.onclick = () => { status = b.dataset.status; loadQueue(); };
-});
 
 // Diary setup
 

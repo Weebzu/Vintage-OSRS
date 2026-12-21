@@ -104,6 +104,7 @@ async function account() {
   button.className = 'account-button fact';
   button.setAttribute('aria-expanded', 'false');
   button.append(avatar, Object.assign(document.createElement('span'), { textContent: me.name }));
+  if (me.waiting) button.append(Object.assign(document.createElement('b'), { className: 'waiting', textContent: me.waiting }));
 
   const menu = document.createElement('div');
   menu.className = 'account-menu';
@@ -123,7 +124,7 @@ async function account() {
     const admin = document.createElement('a');
     admin.className = 'fact';
     admin.href = '/admin';
-    admin.textContent = 'Admin';
+    admin.textContent = me.waiting ? `Admin · ${me.waiting} waiting` : 'Admin';
     menu.append(admin);
   }
   const signout = document.createElement('button');

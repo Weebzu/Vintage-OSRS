@@ -7,6 +7,7 @@ const {
   verifySession,
 } = require('./_lib/auth');
 const { linkedAccounts, accountsOf } = require('./_lib/accounts');
+const supabase = require('./_lib/supabase');
 
 const CLIENT_ID     = process.env.EVENTS_CLIENT_ID;
 const CLIENT_SECRET = process.env.EVENTS_CLIENT_SECRET;
@@ -110,7 +111,10 @@ module.exports = async (req, res) => {
     if (!session) return res.status(401).json({ error: 'Not authenticated' });
     const { discord_id, username, name, avatar, rank, is_staff, is_events } = session;
     const main = accountsOf(await linkedAccounts(), discord_id).find((a) => a.main);
-    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events, rsn: main?.rsn || null });
+    const { count: waiting } = is_staff
+      ? await supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+      : { count: 0 };
+    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events, rsn: main?.rsn || null, waiting: waiting || 0 });
   }
 
   // POST /api/auth?action=logout — clear session cookie

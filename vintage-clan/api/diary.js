@@ -135,19 +135,14 @@ async function fetchImage(req, res) {
 
 async function queue(req, res) {
   if (!requireStaff(req, res)) return;
-  const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
   const { data, error } = await supabase.from('diary_submissions')
-    .select('id, rsn, time, tier, image, status, note, decided_by, decided_at, created_at, diary_activities(boss, size)')
-    .eq('status', status).order(status === 'pending' ? 'created_at' : 'decided_at', { ascending: status === 'pending' }).limit(50);
+    .select('id, rsn, time, tier, image, created_at, diary_activities(boss, size)')
+    .eq('status', 'pending').order('created_at').limit(50);
   if (error) return res.status(500).json({ error: error.message });
   const paths = data.map((s) => s.image).filter(Boolean);
   const { data: signed } = paths.length ? await supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] };
   const urls = Object.fromEntries((signed || []).map((s) => [s.path, s.signedUrl]));
-  const { count } = await supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-  return res.status(200).json({
-    waiting: count,
-    items: data.map(({ diary_activities: a, image, ...s }) => ({ ...s, activity: label(a), image: urls[image] || null })),
-  });
+  return res.status(200).json(data.map(({ diary_activities: a, image, ...s }) => ({ ...s, activity: label(a), image: urls[image] || null })));
 }
 
 async function decide(req, res) {

@@ -46,6 +46,7 @@ button { font: inherit; cursor: pointer; }
 .account-button { padding-left: 6px; }
 .account-button img { width: 28px; height: 28px; border-radius: 50%; }
 .account-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 180px; padding: 4px 0; background: var(--bg); border: 1px solid var(--line-strong); }
+.account-button .waiting { min-width: 20px; padding: 2px 6px; background: var(--ember); color: var(--ember-dark); font: 500 11px 'DM Mono', monospace; text-align: center; }
 .account-menu[hidden] { display: none; }
 .account-menu > * { padding: 11px 18px; text-align: left; text-decoration: none; color: var(--stone); background: none; border: 0; cursor: pointer; }
 .account-menu > span { cursor: default; border-bottom: 1px solid var(--line); }
@@ -93,6 +94,7 @@ button { font: inherit; cursor: pointer; }
   .wrap { padding: 0 16px; }
   .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; }
   .signin span, .account-button span { display: none; }
+  .account-button .waiting { display: inline; }
   .signin { padding: 0 10px; }
   .account-button { padding: 0 6px; }
   .site-header nav { gap: 18px; justify-content: flex-end; overflow-x: auto; scrollbar-width: none; }
