@@ -29,14 +29,14 @@
 .accounts .remove { margin-top: 12px; }
 .add-alt { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
 .add-alt[hidden] { display: none; }
-.add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
+.add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; }
+.add-alt input::placeholder { color: var(--stone); text-transform: uppercase; }
 .alt-note { margin-top: 12px; color: var(--ember); }
 .tags { margin-top: 16px; display: flex; gap: 6px; flex-wrap: wrap; }
 .tags:empty { display: none; }
 .tag { padding: 6px 12px; border: 1px solid var(--ember); color: var(--ember); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
 .tag.top { background: var(--ember); color: var(--ember-dark); }
 .badges .tag { border-color: var(--line-strong); color: var(--stone); }
-.private { margin: 0 0 20px; }
 .achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; }
 .achievement { padding: 18px; border: 1px solid var(--line); }
 .achievement.done { border-color: var(--ember); }
@@ -57,6 +57,7 @@
 .fields { display: grid; grid-template-columns: 220px 140px minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 .fields label, .shot-field { display: flex; flex-direction: column; gap: 8px; }
 .fields input:not([type=file]) { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; width: 100%; }
+.fields input.bad { border-color: var(--ember); }
 .fields input::placeholder { color: var(--stone); text-transform: uppercase; }
 .fields .btn { min-height: 44px; }
 .shot-input { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
@@ -143,7 +144,6 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <section class="panel" id="bossesPanel" role="tabpanel" hidden><div class="bosses" id="bosses"></div></section>
 
 <section class="panel" id="diaryPanel" role="tabpanel" hidden>
-<p class="fact muted private">[text TBD]</p>
 <div class="achievements" id="achievements"></div>
 <div class="diary-split">
 <div><h3 class="shout">Team diary</h3><table class="diaries" id="teamDiary"></table></div>
@@ -157,13 +157,11 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="shot-field"><span class="fact muted">Screenshot</span><div class="shot-input"><label class="drop-zone" id="dropZone">Attach file<input type="file" name="file" accept="image/*" hidden></label><span class="fact muted">or</span><input name="link" placeholder="Image link (Imgur, Gyazo…)" aria-label="Image link"></div></div>
 <button class="btn btn-ember">Submit</button>
 </div>
-<p class="alt-note fact" id="submitNote" hidden></p>
 </form>
-<p class="fact muted" id="trialNote" hidden>[text TBD]</p>
 </section>
 </div>
 
-<p class="muted" id="missing" hidden>[text TBD]</p>
+<p class="fact muted" id="missing" hidden>Player not found</p>
 <p class="fact muted loading" id="loading">Loading…</p>
 </main>
 
@@ -216,8 +214,6 @@ tabs.forEach((tab) => {
   });
 });
 
-let profileOwn = false;
-
 function showMissing(name) {
   document.getElementById('loading').hidden = true;
   document.getElementById('name').textContent = name;
@@ -254,7 +250,6 @@ async function start() {
     document.getElementById('numbers').append(d);
   });
 
-  profileOwn = profile.own;
   showAccounts(profile.accounts, profile.own);
   document.getElementById('addAlt').hidden = !profile.own;
   recent(profile.accounts.map((a) => a.rsn));
@@ -301,26 +296,37 @@ async function diary(rsn) {
   table('teamDiary', false);
   table('soloDiary', true);
 
-  if (d.canSubmit) submitForm(d, rsn);
-  else if (d.canSubmit === false && profileOwn) document.getElementById('trialNote').hidden = false;
+  if (d.canSubmit) submitForm(d);
 }
 
 const seconds = (t) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
 
-function submitForm(d, rsn) {
+// Submit stays disabled until the time reaches a tier and a screenshot is attached, so most mistakes can't be sent.
+function submitForm(d) {
+  const open = d.activities.filter((a) => a.times.some(Boolean));
+  if (!open.length) return;
   const form = document.getElementById('submit');
   form.hidden = false;
   const select = form.activity;
-  d.activities.forEach((a) => select.append(new Option(a.label, a.id)));
+  open.forEach((a) => select.append(new Option(a.label, a.id)));
   dropdown(select);
+  const button = form.querySelector('.btn');
 
   const reach = () => {
-    const a = d.activities.find((x) => String(x.id) === select.value);
+    const a = open.find((x) => String(x.id) === select.value);
     const time = form.time.value.trim();
     let tier = null;
     if (/^\d{1,2}(:\d{2}){1,2}$/.test(time)) a.times.forEach((limit, i) => { if (limit && seconds(time) <= seconds(limit)) tier = d.tiers[i]; });
     return tier;
   };
+  const check = () => {
+    button.disabled = !reach() || !(form.file.files[0] || form.link.value.trim());
+    button.textContent = 'Submit';
+    form.link.classList.remove('bad');
+  };
+  select.addEventListener('change', check);
+  form.time.oninput = check;
+  form.link.oninput = check;
 
   const zone = document.getElementById('dropZone');
   const placeholder = zone.firstChild.textContent;
@@ -328,37 +334,31 @@ function submitForm(d, rsn) {
     const file = form.file.files[0];
     zone.firstChild.textContent = file ? file.name : placeholder;
     zone.classList.toggle('has', Boolean(file));
+    check();
   };
+  check();
 
-  const note = document.getElementById('submitNote');
   form.onsubmit = async (e) => {
     e.preventDefault();
-    note.hidden = true;
-    const button = form.querySelector('.btn');
-    const fail = () => {
-      note.textContent = '[text TBD]';
-      note.hidden = false;
-      button.disabled = false;
-      button.textContent = 'Submit';
-    };
-    if (!reach()) return fail();
     button.disabled = true;
     button.textContent = 'Loading…';
-    try {
-      const source = form.file.files[0]
-        || await fetch(`/api/diary?action=image&url=${encodeURIComponent(form.link.value.trim())}`, { credentials: 'same-origin' })
-          .then((r) => (r.ok ? r.blob() : Promise.reject()));
-      const res = await fetch('/api/diary?action=submit', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ activity: Number(select.value), time: form.time.value.trim(), image: await shrink(source) }),
-      });
-      if (!res.ok) return fail();
-    } catch {
-      return fail();
+    const source = form.file.files[0]
+      || await fetch(`/api/diary?action=image&url=${encodeURIComponent(form.link.value.trim())}`, { credentials: 'same-origin' })
+        .then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    if (!source) {
+      form.link.classList.add('bad');
+      button.textContent = 'Check the link';
+      return;
     }
-    location.reload();
+    const res = await fetch('/api/diary?action=submit', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ activity: Number(select.value), time: form.time.value.trim(), image: await shrink(source) }),
+    }).catch(() => null);
+    if (res?.ok) return location.reload();
+    button.disabled = false;
+    button.textContent = 'Try again';
   };
 }
 
@@ -403,7 +403,7 @@ async function changeAlt(method, rsn, button) {
   button.disabled = false;
   button.textContent = label;
   if (!res.ok) {
-    note.textContent = '[text TBD]';
+    note.textContent = { not_on_temple: 'Not found on TempleOSRS', taken: 'Already linked to a member' }[body.error] || 'Try again';
     note.hidden = false;
     return;
   }

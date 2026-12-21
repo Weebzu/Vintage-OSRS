@@ -12,6 +12,13 @@ const IMAGE_HOSTS = ['imgur.com', 'i.imgur.com', 'gyazo.com', 'i.gyazo.com', 'pr
 const seconds = (t) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
 const label = (a) => [a.boss, a.size].filter(Boolean).join(' ');
 
+// Activities that already have submissions can't be removed, so the setup page greys out their remove button.
+async function withUsage(diary) {
+  const { data } = await supabase.from('diary_submissions').select('activity').in('activity', diary.activities.map((a) => a.id));
+  const used = new Set((data || []).map((s) => s.activity));
+  return { ...diary, activities: diary.activities.map((a) => ({ ...a, used: used.has(a.id) })) };
+}
+
 async function loadYear(year) {
   const query = supabase.from('diary_years').select('year, tiers');
   const { data: y } = await (year ? query.eq('year', year) : query.eq('active', true)).single();
@@ -184,7 +191,7 @@ async function saveSetup(req, res) {
   await supabase.from('diary_achievements').delete().eq('year', diary.year);
   const rows = achievements.filter((s) => s.name).map((s) => ({ year: diary.year, name: s.name, activities: s.activities.map((k) => ids[k]).filter(Boolean) }));
   if (rows.length) await supabase.from('diary_achievements').insert(rows);
-  return res.status(200).json(await loadYear());
+  return res.status(200).json(await withUsage(await loadYear()));
 }
 
 // Copies this year's setup into the next year, makes it active, and deletes last year's screenshots. Results are kept.
@@ -214,7 +221,7 @@ async function newYear(req, res) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const action = req.query.action;
-  if (req.method === 'GET' && action === 'setup') return res.status(200).json(await loadYear());
+  if (req.method === 'GET' && action === 'setup') return res.status(200).json(await withUsage(await loadYear()));
   if (req.method === 'GET' && action === 'member') return member(req, res);
   if (req.method === 'GET' && action === 'image') return fetchImage(req, res);
   if (req.method === 'GET' && action === 'queue') return queue(req, res);

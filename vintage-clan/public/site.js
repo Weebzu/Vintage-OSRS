@@ -76,10 +76,10 @@ async function account() {
   slot.className = 'account';
 
   const error = new URLSearchParams(location.search).get('error');
-  if (error === 'not_member' || error === 'auth_failed' || error === 'invalid_state') {
+  if (error === 'not_member') {
     const note = document.createElement('div');
     note.className = 'wrap';
-    note.append(Object.assign(document.createElement('p'), { className: 'signin-note fact', textContent: '[text TBD]' }));
+    note.append(Object.assign(document.createElement('p'), { className: 'signin-note fact', textContent: 'You require a rank in the clan discord to access this page' }));
     slot.closest('header').after(note);
   }
 

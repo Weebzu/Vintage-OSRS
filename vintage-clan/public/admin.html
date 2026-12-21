@@ -11,8 +11,10 @@
 .admin { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
 .admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
 .waiting-line { margin: 28px 0 8px; }
-.note { margin-top: 16px; color: var(--ember); }
-.note[hidden], [hidden] { display: none !important; }
+[hidden] { display: none !important; }
+.field.bad { border-color: var(--ember); }
+.scale input.bad { outline: 1px solid var(--text); }
+button.x[disabled] { opacity: 0.25; cursor: not-allowed; }
 .loading { animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
 button[disabled] { opacity: 0.5; cursor: wait; }
@@ -26,7 +28,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 .claim dd { margin: 0; }
 .tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--ember); color: var(--ember); }
 .decide { display: flex; flex-direction: column; gap: 8px; }
-.field { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 14px Archivo, sans-serif; }
+.field { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; }
+.field::placeholder { color: var(--stone); text-transform: uppercase; }
 .decide > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .decide .btn { justify-content: center; }
 .btn-outline { background: transparent; border: 1px solid var(--line-strong); color: var(--text); }
@@ -84,7 +87,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <main class="wrap admin">
 <h1 class="shout page-title">Admin</h1>
 <p class="fact muted loading" id="loading">Loading…</p>
-<p class="muted" id="denied" hidden>[text TBD]</p>
+<p class="fact muted" id="denied" hidden>You require the Staff role in the clan discord to access this page</p>
 
 <div id="staff" hidden>
 <div class="admin-tabs"><div class="tabs" role="tablist">
@@ -102,7 +105,6 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div><span class="fact muted">Diary year</span><strong class="shout" id="year"></strong></div>
 <div class="setup-actions"><button class="control" id="newYear">Start new diary year</button><button class="btn btn-ember" id="save">Save changes</button></div>
 </div>
-<p class="note fact" id="setupNote" hidden></p>
 
 <section class="setup-block">
 <h2 class="shout">Scale</h2>
@@ -324,7 +326,10 @@ function drawActivities() {
       return td;
     });
     const remove = el('td');
-    remove.append(button('x', '×', () => { activities.splice(i, 1); drawActivities(); drawSets(); }));
+    const x = button('x', '×', () => { activities.splice(i, 1); drawActivities(); drawSets(); });
+    x.disabled = Boolean(a.used);
+    x.title = a.used ? 'Has submissions' : '';
+    remove.append(x);
     tr.append(bossCell, sizeCell, type, ...times, remove);
     return tr;
   }));
@@ -361,24 +366,32 @@ document.getElementById('addActivity').onclick = () => {
 };
 document.getElementById('addSet').onclick = () => { sets.push({ name: '', activities: [] }); drawSets(); };
 
-function setupNote(text) {
-  const note = document.getElementById('setupNote');
-  note.textContent = text;
-  note.hidden = !text;
+const TIME = /^\d{1,2}(:\d{2}){1,2}$/;
+
+// Shows a result on the button itself for a couple of seconds.
+function flash(b, text) {
+  b.textContent = text;
+  setTimeout(() => { b.textContent = b.dataset.label; }, 2000);
 }
 
 document.getElementById('save').onclick = async (e) => {
-  e.target.disabled = true;
-  setupNote('');
+  const save = e.target;
+  save.dataset.label ||= save.textContent;
+  const times = [...document.querySelectorAll('#activities .time')];
+  times.forEach((t) => t.classList.toggle('bad', Boolean(t.value.trim()) && !TIME.test(t.value.trim())));
+  const names = [...document.querySelectorAll('#scale input, #activities .boss .field')];
+  names.forEach((n) => n.classList.toggle('bad', !n.value.trim()));
+  if (document.querySelector('.field.bad, #scale input.bad')) return;
+  save.disabled = true;
   const { ok, body } = await post('setup', {
     tiers,
     activities: activities.map((a) => ({ id: a.id, key: a.key, boss: a.boss, size: a.size, solo: typeOf(a) === 'Solo', times: a.times })),
     achievements: sets,
   });
-  e.target.disabled = false;
-  if (!ok) return setupNote('[text TBD]');
+  save.disabled = false;
+  if (!ok) return flash(save, 'Try again');
   showSetup(body);
-  setupNote('Saved.');
+  flash(save, 'Saved');
 };
 
 const newYear = document.getElementById('newYear');
@@ -387,16 +400,16 @@ newYear.onclick = async () => {
   if (!newYear.dataset.confirm) {
     newYear.dataset.confirm = '1';
     newYear.textContent = `Confirm: start ${next}`;
-    return setupNote('[text TBD]');
+    return;
   }
   newYear.disabled = true;
   const { ok, body } = await post('new-year', {});
   newYear.disabled = false;
   delete newYear.dataset.confirm;
-  newYear.textContent = 'Start new diary year';
-  if (!ok) return setupNote('[text TBD]');
+  newYear.dataset.label = 'Start new diary year';
+  if (!ok) return flash(newYear, 'Try again');
+  newYear.textContent = newYear.dataset.label;
   showSetup(body);
-  setupNote('');
 };
 
 async function start() {
