@@ -31,6 +31,10 @@
 .add-alt[hidden] { display: none; }
 .add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
 .alt-note { margin-top: 12px; color: var(--ember); }
+.loading { margin-top: 32px; animation: pulse 1.2s ease-in-out infinite; }
+.loading[hidden] { display: none; }
+button[disabled] { opacity: 0.5; cursor: wait; }
+@keyframes pulse { 50% { opacity: 0.35; } }
 
 .filters { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
 .recent .row { grid-template-columns: minmax(0, 1fr) auto 64px; max-width: 760px; }
@@ -104,6 +108,7 @@
 </div>
 
 <p class="muted" id="missing" hidden>[text TBD]</p>
+<p class="fact muted loading" id="loading">Loading…</p>
 </main>
 
 <script src="/items.js"></script>
@@ -156,6 +161,7 @@ tabs.forEach((tab) => {
 });
 
 function showMissing(name) {
+  document.getElementById('loading').hidden = true;
   document.getElementById('name').textContent = name;
   document.getElementById('missing').hidden = false;
 }
@@ -179,6 +185,7 @@ async function start() {
   const rankLine = document.getElementById('rank');
   if (rank.icon) rankLine.append(img(rank.icon));
   rankLine.append(rank.label);
+  document.getElementById('loading').hidden = true;
   document.getElementById('found').hidden = false;
 
   const kc = Object.values(member.bosses || {}).reduce((sum, n) => sum + n, 0);
@@ -201,16 +208,19 @@ function showAccounts(accounts, own) {
     card.append(el('strong', '', a.rsn), el('span', 'fact muted', a.main ? 'Main' : 'Alt'));
     if (own && a.added) {
       const remove = el('button', 'control remove', 'Remove');
-      remove.onclick = () => changeAlt('DELETE', a.rsn);
+      remove.onclick = () => changeAlt('DELETE', a.rsn, remove);
       card.append(el('br'), remove);
     }
     return card;
   }));
 }
 
-async function changeAlt(method, rsn) {
+async function changeAlt(method, rsn, button) {
   const note = document.getElementById('altNote');
   note.hidden = true;
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Loading…';
   const res = await fetch('/api/player', {
     method,
     credentials: 'same-origin',
@@ -218,6 +228,8 @@ async function changeAlt(method, rsn) {
     body: JSON.stringify({ rsn }),
   });
   const body = await res.json();
+  button.disabled = false;
+  button.textContent = label;
   if (!res.ok) {
     note.textContent = '[text TBD]';
     note.hidden = false;
@@ -229,7 +241,7 @@ async function changeAlt(method, rsn) {
 
 document.getElementById('addAlt').onsubmit = (e) => {
   e.preventDefault();
-  changeAlt('POST', e.target.rsn.value.trim());
+  changeAlt('POST', e.target.rsn.value.trim(), e.target.querySelector('button'));
 };
 
 function recent(rsns) {
