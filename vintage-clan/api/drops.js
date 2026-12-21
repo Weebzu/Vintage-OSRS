@@ -1,4 +1,5 @@
 const supabase = require('./_lib/supabase');
+const { rsnList } = require('./_lib/rsn');
 
 function dateRange(filter, year, month) {
   const y = Number(year);
@@ -14,11 +15,14 @@ module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
 
   if (req.query.recent) {
-    const { data, error } = await supabase
+    const players = rsnList(req.query.players);
+    let query = supabase
       .from('drops')
       .select('player, item, source, value, timestamp')
       .order('timestamp', { ascending: false })
-      .limit(8);
+      .limit(players.length ? 10 : 8);
+    if (players.length) query = query.or(players.map((p) => `player.ilike.${p}`).join(','));
+    const { data, error } = await query;
     if (error) return res.status(500).json({ error: error.message });
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return res.status(200).json(data);

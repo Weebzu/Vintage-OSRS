@@ -13,6 +13,14 @@
       "destination": "/roster.html"
     },
     {
+      "source": "/player",
+      "destination": "/player.html"
+    },
+    {
+      "source": "/player/:rsn",
+      "destination": "/player.html"
+    },
+    {
       "source": "/stats",
       "destination": "/stats.html"
     },

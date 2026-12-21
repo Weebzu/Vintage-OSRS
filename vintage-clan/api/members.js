@@ -41,12 +41,13 @@ const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'astral'
 const rsnKey = name => name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
 
 async function withClanData(members) {
-  const [{ data: accounts }, { data: alts }, { data: butterbot }] = await Promise.all([
+  const [{ data: accounts }, { data: alts }, { data: siteAlts }, { data: butterbot }] = await Promise.all([
     supabase.from('member_accounts').select('rsn, discord_user_id').not('discord_user_id', 'is', null),
     supabase.from('roster_alts').select('rsn'),
+    supabase.from('member_alts').select('rsn'),
     supabase.from('members').select('discord_user_id, points, joined_at, rank'),
   ]);
-  const altNames = new Set((alts || []).map(a => rsnKey(a.rsn)));
+  const altNames = new Set([...(alts || []), ...(siteAlts || [])].map(a => rsnKey(a.rsn)));
   const bot = {};
   (butterbot || []).forEach(m => { bot[m.discord_user_id] = m; });
   const byRsn = {};

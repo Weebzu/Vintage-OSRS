@@ -112,6 +112,13 @@ async function account() {
   rank.className = 'fact muted';
   rank.textContent = me.rank;
   menu.append(rank);
+  if (me.rsn) {
+    const mine = document.createElement('a');
+    mine.className = 'fact';
+    mine.href = `/player/${encodeURIComponent(me.rsn)}`;
+    mine.textContent = 'For you';
+    menu.append(mine);
+  }
   if (me.is_staff || me.is_events) {
     const events = document.createElement('a');
     events.className = 'fact';

@@ -6,6 +6,7 @@ const {
   buildStateCookie, clearStateCookie,
   verifySession,
 } = require('./_lib/auth');
+const { linkedAccounts, accountsOf } = require('./_lib/accounts');
 
 const CLIENT_ID     = process.env.EVENTS_CLIENT_ID;
 const CLIENT_SECRET = process.env.EVENTS_CLIENT_SECRET;
@@ -108,7 +109,8 @@ module.exports = async (req, res) => {
     const session = verifySession(req);
     if (!session) return res.status(401).json({ error: 'Not authenticated' });
     const { discord_id, username, name, avatar, rank, is_staff, is_events } = session;
-    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events });
+    const main = accountsOf(await linkedAccounts(), discord_id).find((a) => a.main);
+    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events, rsn: main?.rsn || null });
   }
 
   // POST /api/auth?action=logout — clear session cookie

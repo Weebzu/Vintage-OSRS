@@ -2,9 +2,10 @@ const fetch = require('node-fetch');
 
 const supabase = require('./_lib/supabase');
 const USER_AGENT = require('./_lib/user-agent');
+const { rsnKey, rsnList } = require('./_lib/rsn');
 
 const GROUP_ID = 778;
-const CACHE_KEY = 'milestones-v2';
+const CACHE_KEY = 'milestones-v3';
 const METRIC_ALIASES = {
   'the nightmare': 'nightmare',
   runecraft: 'runecrafting',
@@ -41,11 +42,14 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'public, s-maxage=10800, stale-while-revalidate=86400');
 
+  const players = new Set(rsnList(req.query.players).map(rsnKey));
+  const pick = (items) => players.size ? items.filter((m) => players.has(rsnKey(m.username || ''))) : items.slice(0, 50);
+
   const cached = await readCache();
-  if (cached) return res.status(200).json(cached);
+  if (cached) return res.status(200).json(pick(cached));
 
   try {
-    const url = `https://templeosrs.com/api/group_achievements.php?id=${GROUP_ID}&limit=50`;
+    const url = `https://templeosrs.com/api/group_achievements.php?id=${GROUP_ID}&limit=200`;
     const r = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
     if (!r.ok) throw new Error(`TempleOSRS ${r.status}`);
 
@@ -62,11 +66,11 @@ module.exports = async (req, res) => {
     }));
 
     await writeCache(items);
-    res.status(200).json(items);
+    res.status(200).json(pick(items));
   } catch (err) {
     console.error('Milestones error:', err.message);
     const stale = await readCache().catch(() => null);
-    if (stale) return res.status(200).json(stale);
+    if (stale) return res.status(200).json(pick(stale));
     res.status(502).json({ error: err.message });
   }
 };
