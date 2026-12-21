@@ -69,6 +69,30 @@
 .chips { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .chips span { padding: 6px 10px; border: 1px solid var(--line-strong); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
 .chips .fact { border: 0; padding: 0 6px 0 0; color: var(--stone); }
+.alts { display: grid; }
+.alts > div { display: grid; grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 170px 100px 120px; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.alts .head { padding-top: 0; }
+.alts .head span { font-size: 11px; }
+.alts img { width: 36px; height: 36px; border-radius: 50%; }
+.alts strong { font-weight: 600; }
+.alts .warn { color: var(--ember); }
+.link-form { display: grid; grid-template-columns: 280px 280px auto; gap: 12px; align-items: end; justify-content: start; }
+.link-form label, .event-fields label { display: flex; flex-direction: column; gap: 8px; }
+.field { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 15px Archivo, sans-serif; resize: vertical; }
+.events-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 28px; }
+.events-head .filters { margin: 0; }
+.event-form { margin-top: 20px; padding: 28px; border: 1px solid var(--line); background: var(--surface); }
+.event-form h2 { font-size: 30px; margin: 0 0 20px; }
+.event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.event-fields .wide { grid-column: 1 / -1; }
+.event-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 20px; }
+.events { margin-top: 32px; }
+.events > div { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.banner { aspect-ratio: 16 / 9; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--stone); font-size: 13px; }
+.events h3 { font-size: 24px; margin: 0 0 8px; }
+.events .meta { display: flex; gap: 18px; flex-wrap: wrap; }
+.event-buttons { display: flex; gap: 4px; }
+.drop-zone { min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); color: var(--stone); font-size: 14px; background: var(--bg); }
 </style>
 </head>
 <body>
@@ -90,8 +114,8 @@
 <div class="admin-tabs"><div class="tabs" role="tablist">
 <button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
 <button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
-<button class="shout" role="tab" aria-selected="false">Alts</button>
-<button class="shout" role="tab" aria-selected="false">Events</button>
+<button class="shout" role="tab" aria-selected="false" data-panel="altsPanel">Alts</button>
+<button class="shout" role="tab" aria-selected="false" data-panel="eventsPanel">Events</button>
 </div></div>
 <div id="reviewPanel">
 <div class="filters">
@@ -129,6 +153,42 @@
 <div class="sets" id="sets"></div>
 <button class="control add">+ Add achievement</button>
 </section>
+</div>
+
+<div id="altsPanel" hidden>
+<div class="filters">
+<button class="control" aria-pressed="true">All · 42</button>
+<button class="control" aria-pressed="false">Needs a look · 2</button>
+</div>
+<div class="alts" id="alts"></div>
+<section class="setup-block">
+<h2 class="shout">Link an alt</h2>
+<div class="link-form">
+<label><span class="fact muted">Member</span><input class="field" placeholder="Discord name or RSN"></label>
+<label><span class="fact muted">Alt RSN</span><input class="field" placeholder="Alt RSN"></label>
+<button class="btn btn-ember">Link</button>
+</div>
+</section>
+</div>
+
+<div id="eventsPanel" hidden>
+<div class="events-head">
+<div class="filters"><button class="control" aria-pressed="true">Upcoming · 3</button><button class="control" aria-pressed="false">Past</button></div>
+<button class="btn btn-ember">+ Create event</button>
+</div>
+<div class="event-form">
+<h2 class="shout">New event</h2>
+<div class="event-fields">
+<label class="wide"><span class="fact muted">Name</span><input class="field" placeholder="[text TBD]"></label>
+<label class="wide"><span class="fact muted">Description</span><textarea class="field" rows="3" placeholder="[text TBD]"></textarea></label>
+<label><span class="fact muted">Starts</span><input class="field" value="27 Dec 2026 · 19:00"></label>
+<label><span class="fact muted">Ends</span><input class="field" value="27 Dec 2026 · 22:00"></label>
+<label><span class="fact muted">Location</span><input class="field" value="World 416 · Vintage FC"></label>
+<label><span class="fact muted">Banner image</span><span class="drop-zone">[text TBD]</span></label>
+</div>
+<div class="event-actions"><button class="control">Cancel</button><button class="btn btn-ember">Create on Discord</button></div>
+</div>
+<div class="events" id="events"></div>
 </div>
 </main>
 
@@ -290,12 +350,53 @@ SETS.forEach(([name, list]) => {
   document.getElementById('sets').append(d);
 });
 
+const ALTS = [
+  ['Weebzu', 'Weebzu', '[Alt RSN]', '18 Dec', true, false],
+  ['Karl', 'Karl', 'Karl Alt', '15 Dec', true, false],
+  ['Skjug', 'Skjug', 'Iron Skjug', '12 Dec', false, false],
+  ['Bloodsportt', 'Bloodsportt', 'Pointwise', '10 Dec', true, true],
+  ['Spoon', 'Spoon', 'Spoon Pures', '2 Dec', true, false],
+];
+const altHead = el('div', 'head');
+['', 'Member', 'Main', 'Alt', 'Check', 'Added', ''].forEach((h) => altHead.append(el('span', 'fact muted', h)));
+document.getElementById('alts').append(altHead);
+ALTS.forEach(([who, main, alt, when, onTemple, clash]) => {
+  const row = el('div');
+  const avatar = el('img');
+  avatar.src = '/logo.png';
+  avatar.alt = '';
+  const check = el('span', 'fact ' + (clash || !onTemple ? 'warn' : 'muted'), clash ? 'Main of another member' : onTemple ? 'On Temple' : 'Not on Temple');
+  const remove = el('button', 'control', 'Remove');
+  row.append(avatar, el('strong', '', who), el('span', '', main), el('span', '', alt), check, el('span', 'fact muted', when), remove);
+  document.getElementById('alts').append(row);
+});
+
+const EVENTS = [
+  ['Christmas Bingo', 'Sat 27 Dec · 19:00–22:00', 'World 416 · Vintage FC', 'Created by Weebzu', true],
+  ['ToB Learner Night', 'Tue 30 Dec · 20:00', 'ToB lobby', 'Created by Karl', false],
+  ['New Year Mass CoX', 'Thu 1 Jan · 18:00', 'World 416', 'Created by Bellamuerte', false],
+];
+EVENTS.forEach(([name, when, where, by, notified]) => {
+  const row = el('div');
+  row.append(el('div', 'banner', '[banner]'));
+  const info = el('div');
+  const meta = el('div', 'meta');
+  [when, where, by, notified ? 'Notified' : 'Not notified yet'].forEach((m, i) => meta.append(el('span', 'fact ' + (i === 3 && !notified ? 'warn' : 'muted'), m)));
+  info.append(el('h3', '', name), meta);
+  const buttons = el('div', 'event-buttons');
+  ['Edit', 'Notify', 'Cancel event'].forEach((b) => buttons.append(el('button', 'control', b)));
+  row.append(info, buttons);
+  document.getElementById('events').append(row);
+});
+document.querySelectorAll('.events .warn').forEach((w) => w.style.color = 'var(--ember)');
+
 const adminTabs = document.querySelectorAll('[data-panel]');
 adminTabs.forEach((tab) => tab.onclick = () => adminTabs.forEach((t) => {
   t.setAttribute('aria-selected', t === tab);
   document.getElementById(t.dataset.panel).hidden = t !== tab;
 }));
-if (new URLSearchParams(location.search).get('tab') === 'setup') adminTabs[1].click();
+const startTab = { setup: 1, alts: 2, events: 3 }[new URLSearchParams(location.search).get('tab')];
+if (startTab) adminTabs[startTab].click();
 
 LOG.forEach(([verdict, what, by, when]) => {
   const row = el('div', 'row');
