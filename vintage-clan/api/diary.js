@@ -1,0 +1,231 @@
+const crypto = require('crypto');
+const fetch = require('node-fetch');
+const supabase = require('./_lib/supabase');
+const USER_AGENT = require('./_lib/user-agent');
+const { verifySession, requireStaff } = require('./_lib/auth');
+const { cleanRsn, rsnKey } = require('./_lib/rsn');
+const { linkedAccounts, accountsOf } = require('./_lib/accounts');
+
+const TIME = /^\d{1,2}(:\d{2}){1,2}$/;
+const IMAGE_HOSTS = ['imgur.com', 'i.imgur.com', 'gyazo.com', 'i.gyazo.com', 'prnt.sc', 'image.prntscr.com', 'vgy.me', 'i.vgy.me', 'cdn.discordapp.com', 'media.discordapp.net'];
+
+const seconds = (t) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+const label = (a) => [a.boss, a.size].filter(Boolean).join(' ');
+
+async function loadYear(year) {
+  const query = supabase.from('diary_years').select('year, tiers');
+  const { data: y } = await (year ? query.eq('year', year) : query.eq('active', true)).single();
+  if (!y) return null;
+  const [{ data: activities }, { data: achievements }] = await Promise.all([
+    supabase.from('diary_activities').select('id, boss, size, solo, times').eq('year', y.year).order('sort'),
+    supabase.from('diary_achievements').select('id, name, activities').eq('year', y.year).order('id'),
+  ]);
+  return { ...y, activities, achievements };
+}
+
+function reached(diary, activity, time) {
+  let tier = null;
+  activity.times.forEach((limit, i) => { if (limit && seconds(time) <= seconds(limit)) tier = diary.tiers[i]; });
+  return tier;
+}
+
+// Each activity is worth one point per tier reached; the overall tier needs (activities × tier number) points.
+function summarise(diary, submissions) {
+  const rank = (tier) => diary.tiers.indexOf(tier);
+  const rows = diary.activities.map((a) => {
+    const mine = submissions.filter((s) => s.activity === a.id);
+    const best = mine.filter((s) => s.status === 'approved').sort((x, y) => rank(y.tier) - rank(x.tier))[0]?.tier || null;
+    const pending = mine.find((s) => s.status === 'pending')?.tier || null;
+    return { id: a.id, label: label(a), solo: a.solo, best, pending };
+  });
+  const group = (solo) => {
+    const list = rows.filter((r) => r.solo === solo);
+    const score = list.reduce((sum, r) => sum + rank(r.best) + 1, 0);
+    const tier = [...diary.tiers].reverse().find((t) => score >= list.length * (rank(t) + 1)) || null;
+    return { score, of: list.length * diary.tiers.length, tier };
+  };
+  const master = diary.tiers[diary.tiers.length - 1];
+  const achievements = diary.achievements.map((s) => ({
+    name: s.name,
+    done: s.activities.filter((id) => rows.find((r) => r.id === id)?.best === master).length,
+    of: s.activities.length,
+  }));
+  return { rows, team: group(false), solo: group(true), achievements };
+}
+
+async function ownerOf(rsn) {
+  const all = await linkedAccounts();
+  const owner = all.find((a) => rsnKey(a.rsn) === rsnKey(rsn))?.discord_user_id;
+  return { all, owner };
+}
+
+async function member(req, res) {
+  const rsn = cleanRsn(req.query.rsn);
+  const { owner } = await ownerOf(rsn);
+  const diary = await loadYear();
+  if (!owner || !diary) return res.status(200).json({ tags: [], badges: [] });
+
+  const { data: subs } = await supabase.from('diary_submissions')
+    .select('activity, tier, status, diary_activities!inner(year)').eq('discord_user_id', owner).neq('status', 'rejected');
+  const current = summarise(diary, subs.filter((s) => s.diary_activities.year === diary.year));
+
+  const tags = [['Team diary', current.team.tier], ['Solo diary', current.solo.tier]]
+    .filter(([, tier]) => tier).map(([name, tier]) => ({ text: `${name} · ${tier}`, top: tier === diary.tiers[diary.tiers.length - 1] }))
+    .concat(current.achievements.filter((a) => a.of && a.done === a.of).map((a) => ({ text: a.name, top: false })));
+
+  const pastYears = [...new Set(subs.map((s) => s.diary_activities.year))].filter((y) => y !== diary.year).sort((a, b) => b - a);
+  const badges = [];
+  for (const year of pastYears) {
+    const past = summarise(await loadYear(year), subs.filter((s) => s.diary_activities.year === year && s.status === 'approved'));
+    [['Team diary', past.team.tier], ['Solo diary', past.solo.tier]].forEach(([name, tier]) => tier && badges.push(`${year} · ${name} ${tier}`));
+  }
+
+  const session = verifySession(req);
+  const canSee = session && (session.discord_id === owner || session.is_staff);
+  if (!canSee) return res.status(200).json({ tags, badges });
+  return res.status(200).json({
+    tags, badges, year: diary.year, tiers: diary.tiers, ...current,
+    activities: diary.activities.map((a) => ({ id: a.id, label: label(a), times: a.times })),
+    canSubmit: session.discord_id === owner && session.rank !== 'Trial',
+  });
+}
+
+async function submit(req, res) {
+  const session = verifySession(req);
+  if (!session) return res.status(401).json({ error: 'Not authenticated' });
+  if (session.rank === 'Trial') return res.status(403).json({ error: 'trial' });
+  const { activity: id, time, image } = req.body || {};
+  const diary = await loadYear();
+  const activity = diary?.activities.find((a) => a.id === Number(id));
+  if (!activity || !TIME.test(time || '')) return res.status(400).json({ error: 'invalid' });
+  const tier = reached(diary, activity, time);
+  if (!tier) return res.status(400).json({ error: 'no_tier' });
+  const match = /^data:image\/(webp|jpeg);base64,(.+)$/.exec(image || '');
+  if (!match || match[2].length > 2_000_000) return res.status(400).json({ error: 'image' });
+
+  const path = `${diary.year}/${crypto.randomUUID()}.${match[1] === 'jpeg' ? 'jpg' : 'webp'}`;
+  const { error: upload } = await supabase.storage.from('diary').upload(path, Buffer.from(match[2], 'base64'), { contentType: `image/${match[1]}` });
+  if (upload) return res.status(500).json({ error: upload.message });
+  const main = accountsOf(await linkedAccounts(), session.discord_id).find((a) => a.main);
+  const { error } = await supabase.from('diary_submissions').insert({
+    activity: activity.id, discord_user_id: session.discord_id, rsn: main?.rsn || session.name, time, tier, image: path,
+  });
+  if (error) return res.status(500).json({ error: error.message });
+  return res.status(200).json({ ok: true, tier });
+}
+
+// Screenshot links are fetched here so the browser can shrink them before upload; page links resolve to their preview image.
+async function fetchImage(req, res) {
+  if (!verifySession(req)) return res.status(401).json({ error: 'Not authenticated' });
+  let url;
+  try { url = new URL(req.query.url); } catch { return res.status(400).json({ error: 'link' }); }
+  if (url.protocol !== 'https:' || !IMAGE_HOSTS.includes(url.hostname)) return res.status(400).json({ error: 'link' });
+  let r = await fetch(url.href, { headers: { 'User-Agent': USER_AGENT } });
+  if (r.ok && (r.headers.get('content-type') || '').includes('text/html')) {
+    const preview = /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i.exec(await r.text())?.[1];
+    const next = preview && new URL(preview, url);
+    if (!next || !IMAGE_HOSTS.includes(next.hostname)) return res.status(400).json({ error: 'link' });
+    r = await fetch(next.href, { headers: { 'User-Agent': USER_AGENT } });
+  }
+  const type = r.headers.get('content-type') || '';
+  if (!r.ok || !type.startsWith('image/') || Number(r.headers.get('content-length') || 0) > 10_000_000) return res.status(400).json({ error: 'link' });
+  res.setHeader('Content-Type', type);
+  return res.status(200).send(await r.buffer());
+}
+
+async function queue(req, res) {
+  if (!requireStaff(req, res)) return;
+  const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
+  const { data, error } = await supabase.from('diary_submissions')
+    .select('id, rsn, time, tier, image, status, note, decided_by, decided_at, created_at, diary_activities(boss, size)')
+    .eq('status', status).order(status === 'pending' ? 'created_at' : 'decided_at', { ascending: status === 'pending' }).limit(50);
+  if (error) return res.status(500).json({ error: error.message });
+  const paths = data.map((s) => s.image).filter(Boolean);
+  const { data: signed } = paths.length ? await supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] };
+  const urls = Object.fromEntries((signed || []).map((s) => [s.path, s.signedUrl]));
+  const { count } = await supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+  return res.status(200).json({
+    waiting: count,
+    items: data.map(({ diary_activities: a, image, ...s }) => ({ ...s, activity: label(a), image: urls[image] || null })),
+  });
+}
+
+async function decide(req, res) {
+  const session = requireStaff(req, res);
+  if (!session) return;
+  const { id, approve, note } = req.body || {};
+  const { error } = await supabase.from('diary_submissions').update({
+    status: approve ? 'approved' : 'rejected', note: note || null, decided_by: session.name, decided_at: new Date().toISOString(),
+  }).eq('id', id).eq('status', 'pending');
+  if (error) return res.status(500).json({ error: error.message });
+  return res.status(200).json({ ok: true });
+}
+
+async function saveSetup(req, res) {
+  if (!requireStaff(req, res)) return;
+  const { tiers, activities, achievements } = req.body || {};
+  const diary = await loadYear();
+  if (!diary || !Array.isArray(tiers) || !tiers.length || !Array.isArray(activities) || !Array.isArray(achievements)) return res.status(400).json({ error: 'invalid' });
+  if (activities.some((a) => !a.boss || a.times.length !== tiers.length || a.times.some((t) => t && !TIME.test(t)))) return res.status(400).json({ error: 'invalid' });
+
+  const kept = activities.filter((a) => a.id).map((a) => a.id);
+  const removed = diary.activities.filter((a) => !kept.includes(a.id)).map((a) => a.id);
+  if (removed.length) {
+    const { count } = await supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).in('activity', removed);
+    if (count) return res.status(409).json({ error: 'in_use' });
+    await supabase.from('diary_activities').delete().in('id', removed);
+  }
+
+  const ids = {};
+  for (const [sort, a] of activities.entries()) {
+    const row = { year: diary.year, boss: a.boss, size: a.size || '', solo: Boolean(a.solo), times: a.times, sort };
+    const { data, error } = a.id
+      ? await supabase.from('diary_activities').update(row).eq('id', a.id).select('id').single()
+      : await supabase.from('diary_activities').insert(row).select('id').single();
+    if (error) return res.status(500).json({ error: error.message });
+    ids[a.key] = data.id;
+  }
+  await supabase.from('diary_years').update({ tiers }).eq('year', diary.year);
+  await supabase.from('diary_achievements').delete().eq('year', diary.year);
+  const rows = achievements.filter((s) => s.name).map((s) => ({ year: diary.year, name: s.name, activities: s.activities.map((k) => ids[k]).filter(Boolean) }));
+  if (rows.length) await supabase.from('diary_achievements').insert(rows);
+  return res.status(200).json(await loadYear());
+}
+
+// Copies this year's setup into the next year, makes it active, and deletes last year's screenshots. Results are kept.
+async function newYear(req, res) {
+  if (!requireStaff(req, res)) return;
+  const diary = await loadYear();
+  if (!diary) return res.status(400).json({ error: 'invalid' });
+  const year = diary.year + 1;
+  const { error } = await supabase.from('diary_years').insert({ year, tiers: diary.tiers });
+  if (error) return res.status(500).json({ error: error.message });
+  const ids = {};
+  for (const [sort, a] of diary.activities.entries()) {
+    const { data } = await supabase.from('diary_activities').insert({ year, boss: a.boss, size: a.size, solo: a.solo, times: a.times, sort }).select('id').single();
+    ids[a.id] = data.id;
+  }
+  const sets = diary.achievements.map((s) => ({ year, name: s.name, activities: s.activities.map((id) => ids[id]).filter(Boolean) }));
+  if (sets.length) await supabase.from('diary_achievements').insert(sets);
+  await supabase.from('diary_years').update({ active: false }).eq('year', diary.year);
+  await supabase.from('diary_years').update({ active: true }).eq('year', year);
+
+  const { data: files } = await supabase.storage.from('diary').list(String(diary.year), { limit: 10000 });
+  if (files?.length) await supabase.storage.from('diary').remove(files.map((f) => `${diary.year}/${f.name}`));
+  await supabase.from('diary_submissions').update({ image: null }).in('activity', diary.activities.map((a) => a.id));
+  return res.status(200).json(await loadYear());
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const action = req.query.action;
+  if (req.method === 'GET' && action === 'setup') return res.status(200).json(await loadYear());
+  if (req.method === 'GET' && action === 'member') return member(req, res);
+  if (req.method === 'GET' && action === 'image') return fetchImage(req, res);
+  if (req.method === 'GET' && action === 'queue') return queue(req, res);
+  if (req.method === 'POST' && action === 'submit') return submit(req, res);
+  if (req.method === 'POST' && action === 'decide') return decide(req, res);
+  if (req.method === 'POST' && action === 'setup') return saveSetup(req, res);
+  if (req.method === 'POST' && action === 'new-year') return newYear(req, res);
+  return res.status(400).json({ error: 'Unknown action' });
+};

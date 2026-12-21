@@ -31,6 +31,37 @@
 .add-alt[hidden] { display: none; }
 .add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
 .alt-note { margin-top: 12px; color: var(--ember); }
+.tags { margin-top: 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tags:empty { display: none; }
+.tag { padding: 6px 12px; border: 1px solid var(--ember); color: var(--ember); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.tag.top { background: var(--ember); color: var(--ember-dark); }
+.badges .tag { border-color: var(--line-strong); color: var(--stone); }
+.private { margin: 0 0 20px; }
+.achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; }
+.achievement { padding: 18px; border: 1px solid var(--line); }
+.achievement.done { border-color: var(--ember); }
+.achievement .shout { font-size: 26px; display: block; margin-bottom: 8px; }
+.achievement.done .shout { color: var(--ember); }
+.bar { margin-top: 10px; height: 4px; background: var(--line); }
+.bar i { display: block; height: 100%; background: var(--ember); }
+.diary-split { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.diary-split h3 { font-size: 30px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0; }
+.diaries { width: 100%; border-collapse: collapse; }
+.diaries th { padding: 12px 12px 12px 0; text-align: left; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border-bottom: 1px solid var(--line); }
+.diaries td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); }
+.tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line-strong); color: var(--stone); }
+.tier.got { border-color: var(--ember); color: var(--ember); }
+.tier.pending { border-style: dashed; color: var(--text); }
+.submit { margin-top: 48px; padding: 28px; border: 1px solid var(--line); background: var(--surface); }
+.submit h3 { margin: 0 0 20px; font-size: 28px; }
+.fields { display: grid; grid-template-columns: 220px 140px minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.fields label, .shot-field { display: flex; flex-direction: column; gap: 8px; }
+.fields input:not([type=file]) { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 15px 'DM Mono', monospace; width: 100%; }
+.fields .btn { min-height: 44px; }
+.shot-input { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.drop-zone { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px dashed var(--line-strong); color: var(--stone); font-size: 14px; background: var(--bg); cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.drop-zone.has { border-style: solid; border-color: var(--ember); color: var(--text); }
+.reach { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
 .loading { margin-top: 32px; animation: pulse 1.2s ease-in-out infinite; }
 .loading[hidden] { display: none; }
 button[disabled] { opacity: 0.5; cursor: wait; }
@@ -53,6 +84,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
   .numbers div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   .numbers .num { font-size: 32px; }
   .numbers .date { font-size: 24px; white-space: nowrap; }
+  .diary-split, .fields, .shot-input { grid-template-columns: minmax(0, 1fr); }
   .profile-tabs .tabs { gap: 14px; }
   .profile-tabs .tabs button { font-size: 18px; }
 }
@@ -75,6 +107,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="who">
 <h1 class="shout page-title" id="name"></h1>
 <div class="rank fact muted" id="rank"></div>
+<div class="tags" id="tags"></div>
+<div class="tags badges" id="badges"></div>
 </div>
 
 <div id="found" hidden>
@@ -84,6 +118,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <button class="shout" role="tab" aria-selected="true" aria-controls="accountsPanel">Accounts</button>
 <button class="shout" role="tab" aria-selected="false" aria-controls="recentPanel">Recent</button>
 <button class="shout" role="tab" aria-selected="false" aria-controls="bossesPanel">Boss records</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="diaryPanel" id="diaryTab" hidden>Diary</button>
 </div></div>
 
 <section class="panel" id="accountsPanel" role="tabpanel">
@@ -105,6 +140,27 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </section>
 
 <section class="panel" id="bossesPanel" role="tabpanel" hidden><div class="bosses" id="bosses"></div></section>
+
+<section class="panel" id="diaryPanel" role="tabpanel" hidden>
+<p class="fact muted private">[text TBD]</p>
+<div class="achievements" id="achievements"></div>
+<div class="diary-split">
+<div><h3 class="shout">Team diary</h3><table class="diaries" id="teamDiary"></table></div>
+<div><h3 class="shout">Solo diary</h3><table class="diaries" id="soloDiary"></table></div>
+</div>
+<form class="submit" id="submit" hidden>
+<h3 class="shout">Submit a diary</h3>
+<div class="fields">
+<label><span class="fact muted">Activity</span><select name="activity" aria-label="Activity"></select></label>
+<label><span class="fact muted">Time</span><input name="time" placeholder="--:--" aria-label="Time" required></label>
+<div class="shot-field"><span class="fact muted">Screenshot</span><div class="shot-input"><label class="drop-zone" id="dropZone">[text TBD]<input type="file" name="file" accept="image/*" hidden></label><span class="fact muted">or</span><input name="link" placeholder="Image link (Imgur, Gyazo…)" aria-label="Image link"></div></div>
+<button class="btn btn-ember">Submit</button>
+</div>
+<div class="reach" id="reach"></div>
+<p class="alt-note fact" id="submitNote" hidden></p>
+</form>
+<p class="fact muted" id="trialNote" hidden>[text TBD]</p>
+</section>
 </div>
 
 <p class="muted" id="missing" hidden>[text TBD]</p>
@@ -160,6 +216,8 @@ tabs.forEach((tab) => {
   });
 });
 
+let profileOwn = false;
+
 function showMissing(name) {
   document.getElementById('loading').hidden = true;
   document.getElementById('name').textContent = name;
@@ -196,10 +254,128 @@ async function start() {
     document.getElementById('numbers').append(d);
   });
 
+  profileOwn = profile.own;
   showAccounts(profile.accounts, profile.own);
   document.getElementById('addAlt').hidden = !profile.own;
   recent(profile.accounts.map((a) => a.rsn));
   bossRecords(member.bosses || {});
+  diary(main.rsn);
+}
+
+async function diary(rsn) {
+  const d = await getJson(`/api/diary?action=member&rsn=${encodeURIComponent(rsn)}`);
+  document.getElementById('tags').replaceChildren(...d.tags.map((t) => el('span', t.top ? 'tag top' : 'tag', t.text)));
+  document.getElementById('badges').replaceChildren(...d.badges.map((b) => el('span', 'tag', b)));
+  if (!d.rows) return;
+  document.getElementById('diaryTab').hidden = false;
+
+  const card = (name, text, done, share) => {
+    const c = el('div', 'achievement' + (done ? ' done' : ''));
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.width = `${share * 100}%`;
+    bar.append(fill);
+    c.append(el('span', 'shout', name), el('span', 'fact muted', text), bar);
+    return c;
+  };
+  const top = d.tiers[d.tiers.length - 1];
+  document.getElementById('achievements').replaceChildren(
+    ...[['Team diary', d.team], ['Solo diary', d.solo]].map(([name, g]) => card(name, `${g.tier || 'None yet'} · ${g.score}/${g.of}`, g.tier === top, g.of ? g.score / g.of : 0)),
+    ...d.achievements.map((a) => card(a.name, `${a.done} of ${a.of} ${top} times`, a.of && a.done === a.of, a.of ? a.done / a.of : 0)),
+  );
+
+  const table = (id, solo) => {
+    const head = el('tr');
+    ['Activity', 'Best tier', 'Waiting'].forEach((h) => head.append(el('th', '', h)));
+    document.getElementById(id).replaceChildren(head, ...d.rows.filter((r) => r.solo === solo).map((r) => {
+      const tr = el('tr');
+      const cell = (tier, cls) => {
+        const td = el('td');
+        td.append(tier ? el('span', `tier ${cls}`, tier) : el('span', 'muted', '–'));
+        return td;
+      };
+      tr.append(el('td', '', r.label), cell(r.best, 'got'), cell(r.pending, 'pending'));
+      return tr;
+    }));
+  };
+  table('teamDiary', false);
+  table('soloDiary', true);
+
+  if (d.canSubmit) submitForm(d, rsn);
+  else if (d.canSubmit === false && profileOwn) document.getElementById('trialNote').hidden = false;
+}
+
+const seconds = (t) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+
+function submitForm(d, rsn) {
+  const form = document.getElementById('submit');
+  form.hidden = false;
+  const select = form.activity;
+  d.activities.forEach((a) => select.append(new Option(a.label, a.id)));
+  dropdown(select);
+
+  const reach = () => {
+    const a = d.activities.find((x) => String(x.id) === select.value);
+    const time = form.time.value.trim();
+    let tier = null;
+    if (/^\d{1,2}(:\d{2}){1,2}$/.test(time)) a.times.forEach((limit, i) => { if (limit && seconds(time) <= seconds(limit)) tier = [d.tiers[i], limit]; });
+    document.getElementById('reach').replaceChildren(el('span', 'fact muted', 'This time reaches'), tier ? el('span', 'tier got', `${tier[0]} · ${tier[1]} or under`) : el('span', 'tier', 'No tier yet'));
+    return tier;
+  };
+  select.addEventListener('change', reach);
+  form.time.oninput = reach;
+  reach();
+
+  const zone = document.getElementById('dropZone');
+  const placeholder = zone.firstChild.textContent;
+  form.file.onchange = () => {
+    const file = form.file.files[0];
+    zone.firstChild.textContent = file ? file.name : placeholder;
+    zone.classList.toggle('has', Boolean(file));
+  };
+
+  const note = document.getElementById('submitNote');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    note.hidden = true;
+    const button = form.querySelector('.btn');
+    const fail = () => {
+      note.textContent = '[text TBD]';
+      note.hidden = false;
+      button.disabled = false;
+      button.textContent = 'Submit';
+    };
+    if (!reach()) return fail();
+    button.disabled = true;
+    button.textContent = 'Loading…';
+    try {
+      const source = form.file.files[0]
+        || await fetch(`/api/diary?action=image&url=${encodeURIComponent(form.link.value.trim())}`, { credentials: 'same-origin' })
+          .then((r) => (r.ok ? r.blob() : Promise.reject()));
+      const res = await fetch('/api/diary?action=submit', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activity: Number(select.value), time: form.time.value.trim(), image: await shrink(source) }),
+      });
+      if (!res.ok) return fail();
+    } catch {
+      return fail();
+    }
+    location.reload();
+  };
+}
+
+// Screenshots are resized and saved as WebP in the browser to keep storage small.
+async function shrink(blob) {
+  const bitmap = await createImageBitmap(blob);
+  const scale = Math.min(1, 1600 / bitmap.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const webp = canvas.toDataURL('image/webp', 0.8);
+  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.8);
 }
 
 function showAccounts(accounts, own) {

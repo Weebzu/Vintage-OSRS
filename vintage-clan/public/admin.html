@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.admin { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
+.admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
+.filters { margin: 28px 0 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+.note { margin-top: 16px; color: var(--ember); }
+.note[hidden], [hidden] { display: none !important; }
+.loading { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+button[disabled] { opacity: 0.5; cursor: wait; }
+
+.queue > div { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.shot { aspect-ratio: 16 / 10; background: var(--surface); border: 1px solid var(--line); display: block; overflow: hidden; cursor: zoom-in; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.claim a { font-size: 26px; font-weight: 700; text-decoration: none; }
+.claim dl { margin: 16px 0 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 16px; }
+.claim dt { color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 3px; }
+.claim dd { margin: 0; }
+.tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--ember); color: var(--ember); }
+.decide { display: flex; flex-direction: column; gap: 8px; }
+.decide textarea, .field { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 14px Archivo, sans-serif; }
+.decide textarea { min-height: 72px; resize: vertical; }
+.decide > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.decide .btn { justify-content: center; }
+.btn-outline { background: transparent; border: 1px solid var(--line-strong); color: var(--text); }
+.btn-outline:hover { border-color: var(--ember); color: var(--ember); }
+
+.setup-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
+.setup-head .fact { display: block; margin-bottom: 6px; }
+.setup-head strong { font-size: 56px; color: var(--ember); line-height: 1; }
+.setup-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.setup-block { margin-top: 56px; }
+.setup-block h2 { font-size: 34px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0 0 16px; }
+.scale { display: flex; gap: 4px; flex-wrap: wrap; }
+.scale > span { display: inline-flex; border: 1px solid var(--ember); }
+.scale input { width: 120px; min-height: 42px; padding: 0 12px; border: 0; background: transparent; color: var(--ember); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.x { width: 44px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--stone); cursor: pointer; }
+.scale .x { min-height: 42px; border: 0; border-left: 1px solid var(--line); }
+.grid-wrap { overflow-x: auto; }
+.activities { width: 100%; border-collapse: collapse; min-width: 980px; }
+.activities th { text-align: left; padding: 0 8px 10px 0; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
+.activities th.tcol { color: var(--ember); text-align: center; }
+.activities td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.boss, .size { display: flex; align-items: center; gap: 8px; }
+.boss img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+.boss .dropdown { min-width: 150px; }
+.boss .dropdown button, .size .dropdown button { white-space: nowrap; min-width: 0; }
+.boss input, .size input { width: 110px; }
+.time { width: 100%; min-width: 90px; text-align: center; font-family: 'DM Mono', monospace; }
+.type { font-size: 11px; }
+.add { margin-top: 12px; }
+.sets { display: grid; gap: 4px; }
+.sets > div { display: grid; grid-template-columns: 220px minmax(0, 1fr) 44px; gap: 16px; align-items: center; padding: 14px; border: 1px solid var(--line); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chips button { padding: 6px 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--ember); color: var(--ember); }
+@media (max-width: 900px) {
+  .queue > div { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sets > div { grid-template-columns: minmax(0, 1fr) 44px; }
+  .sets .chips { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/guides">Guides</a>
+<a class="fact" href="/setups/">Setups</a>
+</nav>
+<span></span>
+</header>
+
+<main class="wrap admin">
+<h1 class="shout page-title">Admin</h1>
+<p class="fact muted loading" id="loading">Loading…</p>
+<p class="muted" id="denied" hidden>[text TBD]</p>
+
+<div id="staff" hidden>
+<div class="admin-tabs"><div class="tabs" role="tablist">
+<button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
+<button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
+</div></div>
+
+<section id="reviewPanel">
+<div class="filters" id="statusFilters">
+<button class="control" aria-pressed="true" data-status="pending">Waiting</button>
+<button class="control" aria-pressed="false" data-status="approved">Approved</button>
+<button class="control" aria-pressed="false" data-status="rejected">Rejected</button>
+</div>
+<div class="queue" id="queue"></div>
+</section>
+
+<section id="setupPanel" hidden>
+<div class="setup-head">
+<div><span class="fact muted">Diary year</span><strong class="shout" id="year"></strong></div>
+<div class="setup-actions"><button class="control" id="newYear">Start new diary year</button><button class="btn btn-ember" id="save">Save changes</button></div>
+</div>
+<p class="note fact" id="setupNote" hidden></p>
+
+<section class="setup-block">
+<h2 class="shout">Scale</h2>
+<div class="scale" id="scale"></div>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Activities</h2>
+<div class="grid-wrap"><table class="activities" id="activities"></table></div>
+<button class="control add" id="addActivity">+ Add activity</button>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Achievements</h2>
+<div class="sets" id="sets"></div>
+<button class="control add" id="addSet">+ Add achievement</button>
+</section>
+</section>
+</div>
+</main>
+
+<script src="/site.js"></script>
+<script>
+const BOSSES = {
+  ToB: { icon: 'theatre_of_blood', sizes: ['Duo', 'Trio', '4s', '5s'] },
+  CM: { icon: 'chambers_of_xeric_challenge_mode', sizes: ['Solo', 'Trio', '5s'] },
+  ToA: { icon: 'tombs_of_amascut_expert', sizes: ['300 Solo'] },
+  TFA: { icon: 'the_fractured_archive', sizes: ['Duo', 'Trio'] },
+  'Fight Caves': { icon: 'tztok_jad', sizes: [''] },
+  Inferno: { icon: 'tzkal_zuk', sizes: [''] },
+  Colosseum: { icon: 'sol_heredit', sizes: [''] },
+};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function button(cls, text, onclick) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.onclick = onclick;
+  return b;
+}
+
+const post = (action, body) => fetch(`/api/diary?action=${action}`, {
+  method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+}).then(async (r) => ({ ok: r.ok, body: await r.json() }));
+
+const shortDate = (value) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+const tabs = document.querySelectorAll('[data-panel]');
+tabs.forEach((tab) => {
+  tab.onclick = () => tabs.forEach((t) => {
+    t.setAttribute('aria-selected', t === tab);
+    document.getElementById(t.dataset.panel).hidden = t !== tab;
+  });
+});
+
+// Review queue
+
+let status = 'pending';
+async function loadQueue() {
+  document.querySelectorAll('#statusFilters button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.status === status));
+  const box = document.getElementById('queue');
+  box.replaceChildren(el('p', 'fact muted loading', 'Loading…'));
+  const { waiting, items } = await fetch(`/api/diary?action=queue&status=${status}`, { credentials: 'same-origin' }).then((r) => r.json());
+  document.querySelector('[data-status="pending"]').textContent = `Waiting · ${waiting}`;
+  if (!items.length) return box.replaceChildren(el('p', 'empty muted', 'Nothing yet.'));
+  box.replaceChildren(...items.map(card));
+}
+
+function card(s) {
+  const row = el('div');
+  const shot = el('a', 'shot');
+  if (s.image) {
+    shot.href = s.image;
+    const img = el('img');
+    img.src = s.image;
+    img.alt = '';
+    shot.append(img);
+  }
+
+  const claim = el('div', 'claim');
+  const who = el('a', '', s.rsn);
+  who.href = `/player/${encodeURIComponent(s.rsn)}`;
+  const facts = el('dl');
+  [['Submitted', shortDate(s.created_at)], ['Activity', s.activity], ['Time', s.time]].forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
+  const tier = el('dd');
+  tier.append(el('span', 'tier', s.tier));
+  facts.append(el('dt', '', 'Claims'), tier);
+  claim.append(who, facts);
+
+  const side = el('div', 'decide');
+  if (s.status === 'pending') {
+    const note = el('textarea');
+    note.placeholder = 'Note (optional)';
+    note.setAttribute('aria-label', 'Note');
+    const buttons = el('div');
+    const decide = (approve) => async (e) => {
+      e.target.disabled = true;
+      const { ok } = await post('decide', { id: s.id, approve, note: note.value.trim() });
+      if (ok) loadQueue();
+      else e.target.disabled = false;
+    };
+    buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
+    side.append(note, buttons);
+  } else {
+    side.append(el('span', 'fact muted', `${s.status === 'approved' ? 'Approved' : 'Rejected'} by ${s.decided_by} · ${shortDate(s.decided_at)}`));
+    if (s.note) side.append(el('p', '', s.note));
+  }
+  row.append(shot, claim, side);
+  return row;
+}
+
+document.querySelectorAll('#statusFilters button').forEach((b) => {
+  b.onclick = () => { status = b.dataset.status; loadQueue(); };
+});
+
+// Diary setup
+
+let tiers = [];
+let activities = [];
+let sets = [];
+let newKey = 0;
+
+const activityLabel = (a) => [a.boss, a.size].filter(Boolean).join(' ') || 'New activity';
+
+function showSetup(diary) {
+  document.getElementById('year').textContent = diary.year;
+  tiers = [...diary.tiers];
+  activities = diary.activities.map((a) => ({ ...a, key: String(a.id) }));
+  sets = diary.achievements.map((s) => ({ name: s.name, activities: s.activities.map(String) }));
+  drawScale();
+  drawActivities();
+  drawSets();
+}
+
+function drawScale() {
+  const box = document.getElementById('scale');
+  box.replaceChildren(...tiers.map((t, i) => {
+    const chip = el('span');
+    const input = el('input');
+    input.value = t;
+    input.setAttribute('aria-label', 'Tier name');
+    input.oninput = () => { tiers[i] = input.value.trim(); drawActivities(); };
+    chip.append(input, button('x', '×', () => {
+      tiers.splice(i, 1);
+      activities.forEach((a) => a.times.splice(i, 1));
+      drawScale();
+      drawActivities();
+    }));
+    return chip;
+  }), button('control', '+ Add tier', () => {
+    tiers.push('');
+    activities.forEach((a) => a.times.push(''));
+    drawScale();
+    drawActivities();
+  }));
+}
+
+function pick(options, value, onChange, label) {
+  const select = el('select');
+  select.setAttribute('aria-label', label);
+  options.forEach(([v, text]) => select.append(new Option(text, v, false, v === value)));
+  select.addEventListener('change', () => onChange(select.value));
+  return select;
+}
+
+function drawActivities() {
+  const table = document.getElementById('activities');
+  const head = el('tr');
+  ['Boss', 'Size', 'Type'].forEach((h) => head.append(el('th', '', h)));
+  tiers.forEach((t) => head.append(el('th', 'tcol', t)));
+  head.append(el('th'));
+  table.replaceChildren(head, ...activities.map((a, i) => {
+    const tr = el('tr');
+    const preset = BOSSES[a.boss];
+
+    const bossCell = el('td');
+    const boss = el('div', 'boss');
+    const icon = el('img');
+    icon.alt = '';
+    icon.src = preset ? `/icons/metrics/${preset.icon}.png` : '/logo.png';
+    const bossSelect = pick([...Object.keys(BOSSES).map((b) => [b, b]), ['other', 'Other…']], preset ? a.boss : 'other', (v) => {
+      a.boss = v === 'other' ? '' : v;
+      a.size = v === 'other' ? '' : BOSSES[v].sizes[0];
+      drawActivities();
+    }, 'Boss');
+    boss.append(icon, bossSelect);
+    if (!preset) {
+      const own = el('input', 'field');
+      own.value = a.boss;
+      own.placeholder = 'Boss';
+      own.oninput = () => { a.boss = own.value.trim(); };
+      boss.append(own);
+    }
+    bossCell.append(boss);
+
+    const sizeCell = el('td');
+    const size = el('div', 'size');
+    const sizes = preset ? preset.sizes : [];
+    const custom = !sizes.includes(a.size);
+    const sizeSelect = pick([...sizes.map((s) => [s, s || '–']), ['custom', 'Custom…']], custom ? 'custom' : a.size, (v) => {
+      a.size = v === 'custom' ? '' : v;
+      drawActivities();
+    }, 'Size');
+    size.append(sizeSelect);
+    if (custom) {
+      const own = el('input', 'field');
+      own.value = a.size;
+      own.placeholder = 'Size';
+      own.oninput = () => { a.size = own.value.trim(); type.textContent = typeOf(a); };
+      size.append(own);
+    }
+    sizeCell.append(size);
+
+    const type = el('td', 'fact muted type', typeOf(a));
+    const times = tiers.map((t, j) => {
+      const td = el('td');
+      const input = el('input', 'field time');
+      input.value = a.times[j] || '';
+      input.placeholder = '--:--';
+      input.setAttribute('aria-label', `${activityLabel(a)} ${t} time`);
+      input.oninput = () => { a.times[j] = input.value.trim(); };
+      td.append(input);
+      return td;
+    });
+    const remove = el('td');
+    remove.append(button('x', '×', () => { activities.splice(i, 1); drawActivities(); drawSets(); }));
+    tr.append(bossCell, sizeCell, type, ...times, remove);
+    return tr;
+  }));
+  table.querySelectorAll('select').forEach(dropdown);
+}
+
+const typeOf = (a) => (!a.size || /solo/i.test(a.size) ? 'Solo' : 'Team');
+
+function drawSets() {
+  document.getElementById('sets').replaceChildren(...sets.map((s, i) => {
+    const row = el('div');
+    const name = el('input', 'field');
+    name.value = s.name;
+    name.placeholder = 'Achievement name';
+    name.oninput = () => { s.name = name.value.trim(); };
+    const chips = el('div', 'chips');
+    activities.forEach((a) => {
+      const chip = button('', activityLabel(a), () => {
+        s.activities = s.activities.includes(a.key) ? s.activities.filter((k) => k !== a.key) : [...s.activities, a.key];
+        chip.setAttribute('aria-pressed', s.activities.includes(a.key));
+      });
+      chip.setAttribute('aria-pressed', s.activities.includes(a.key));
+      chips.append(chip);
+    });
+    row.append(name, chips, button('x', '×', () => { sets.splice(i, 1); drawSets(); }));
+    return row;
+  }));
+}
+
+document.getElementById('addActivity').onclick = () => {
+  activities.push({ key: `new-${newKey++}`, boss: 'ToB', size: 'Duo', times: tiers.map(() => '') });
+  drawActivities();
+  drawSets();
+};
+document.getElementById('addSet').onclick = () => { sets.push({ name: '', activities: [] }); drawSets(); };
+
+function setupNote(text) {
+  const note = document.getElementById('setupNote');
+  note.textContent = text;
+  note.hidden = !text;
+}
+
+document.getElementById('save').onclick = async (e) => {
+  e.target.disabled = true;
+  setupNote('');
+  const { ok, body } = await post('setup', {
+    tiers,
+    activities: activities.map((a) => ({ id: a.id, key: a.key, boss: a.boss, size: a.size, solo: typeOf(a) === 'Solo', times: a.times })),
+    achievements: sets,
+  });
+  e.target.disabled = false;
+  if (!ok) return setupNote('[text TBD]');
+  showSetup(body);
+  setupNote('Saved.');
+};
+
+const newYear = document.getElementById('newYear');
+newYear.onclick = async () => {
+  const next = Number(document.getElementById('year').textContent) + 1;
+  if (!newYear.dataset.confirm) {
+    newYear.dataset.confirm = '1';
+    newYear.textContent = `Confirm: start ${next}`;
+    return setupNote('[text TBD]');
+  }
+  newYear.disabled = true;
+  const { ok, body } = await post('new-year', {});
+  newYear.disabled = false;
+  delete newYear.dataset.confirm;
+  newYear.textContent = 'Start new diary year';
+  if (!ok) return setupNote('[text TBD]');
+  showSetup(body);
+  setupNote('');
+};
+
+async function start() {
+  const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null));
+  document.getElementById('loading').hidden = true;
+  if (!me?.is_staff) return void (document.getElementById('denied').hidden = false);
+  document.getElementById('staff').hidden = false;
+  loadQueue();
+  showSetup(await fetch('/api/diary?action=setup').then((r) => r.json()));
+}
+
+start();
+</script>
+</body>
+</html>

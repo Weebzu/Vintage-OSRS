@@ -13,6 +13,10 @@
       "destination": "/player.html"
     },
     {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
       "source": "/player/:rsn",
       "destination": "/player.html"
     },

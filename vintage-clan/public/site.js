@@ -119,6 +119,13 @@ async function account() {
     mine.textContent = 'Profile';
     menu.append(mine);
   }
+  if (me.is_staff) {
+    const admin = document.createElement('a');
+    admin.className = 'fact';
+    admin.href = '/admin';
+    admin.textContent = 'Admin';
+    menu.append(admin);
+  }
   const signout = document.createElement('button');
   signout.className = 'fact';
   signout.textContent = 'Sign out';
