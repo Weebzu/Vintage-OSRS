@@ -50,7 +50,12 @@
 .add-alt { display: flex; gap: 4px; margin-top: 12px; }
 .add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
 
-.drops .row { grid-template-columns: minmax(0, 1fr) auto 64px; max-width: 760px; }
+.filters { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+.recent .row { grid-template-columns: minmax(0, 1fr) auto 64px; max-width: 760px; }
+.recent .item img { width: 32px; height: 32px; object-fit: scale-down; image-rendering: pixelated; }
+.shot-input { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.shot-input .or { font-size: 11px; }
+.shot-input input { width: 100%; }
 .ca { position: relative; display: inline-flex; align-items: center; gap: 16px; padding: 14px 24px 14px 14px; margin-bottom: 16px; border: 1px solid var(--line); }
 .ca svg { width: 64px; height: 64px; transform: rotate(-90deg); }
 .ca circle { fill: none; stroke: var(--line); stroke-width: 5; }
@@ -79,7 +84,9 @@
 .submit { margin-top: 48px; padding: 28px; border: 1px solid var(--line); background: var(--surface); }
 .submit h3 { margin: 0 0 20px; font-size: 28px; }
 .fields { display: grid; grid-template-columns: 220px 160px minmax(0, 1fr) auto; gap: 12px; align-items: end; }
-.fields label { display: flex; flex-direction: column; gap: 8px; }
+.fields label, .shot-field { display: flex; flex-direction: column; gap: 8px; }
+.fields .drop-zone { flex-direction: row; cursor: pointer; }
+.fields .btn { min-height: 44px; }
 .fields input[type=text] { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 15px 'DM Mono', monospace; }
 .drop-zone { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px dashed var(--line-strong); color: var(--stone); font-size: 14px; background: var(--bg); }
 .reach { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
@@ -125,7 +132,7 @@
 
 <div class="profile-tabs"><div class="tabs" role="tablist" id="tabs">
 <button class="shout" role="tab" aria-selected="true" aria-controls="accountsPanel">Accounts</button>
-<button class="shout" role="tab" aria-selected="false" aria-controls="dropsPanel">Recent drops</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="dropsPanel">Recent</button>
 <button class="shout" role="tab" aria-selected="false" aria-controls="bossesPanel">Boss records</button>
 <button class="shout" role="tab" aria-selected="false" aria-controls="diaryPanel" id="diaryTab">Diary</button>
 </div></div>
@@ -135,7 +142,15 @@
 <div class="add-alt" id="addAlt"><input placeholder="Alt RSN" aria-label="Alt RSN"><button class="control">Add alt</button></div>
 </section>
 
-<section class="panel drops" id="dropsPanel" role="tabpanel" hidden></section>
+<section class="panel recent" id="dropsPanel" role="tabpanel" hidden>
+<div class="filters" id="recentFilters">
+<button class="control" aria-pressed="true" data-list="drops">Drops</button>
+<button class="control" aria-pressed="false" data-list="clogs">Clogs</button>
+<button class="control" aria-pressed="false" data-list="achievements">Achievements</button>
+<button class="control" aria-pressed="false" data-list="points">Points</button>
+</div>
+<div id="recentList"></div>
+</section>
 
 <section class="panel" id="bossesPanel" role="tabpanel" hidden><div class="ca"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="28" id="caRing"/></svg><span class="pct" id="caPct"></span><span><span class="fact muted">Combat achievements</span><span class="shout" id="ca"></span></span></div><div class="bosses" id="bosses"></div></section>
 
@@ -151,7 +166,7 @@
 <div class="fields">
 <label><span class="fact muted">Activity</span><select class="control" id="activity" aria-label="Activity"></select></label>
 <label><span class="fact muted">Time</span><input type="text" id="time" value="16:48" aria-label="Time"></label>
-<label><span class="fact muted">Screenshot</span><span class="drop-zone">[text TBD]</span></label>
+<div class="shot-field"><span class="fact muted">Screenshot</span><div class="shot-input"><label class="drop-zone">[text TBD]<input type="file" accept="image/*" hidden></label><span class="fact muted or">or</span><input type="text" placeholder="Image link (Imgur, Gyazo…)" aria-label="Image link"></div></div>
 <button class="btn btn-ember">Submit</button>
 </div>
 <div class="reach" id="reach"></div>
@@ -167,7 +182,7 @@ const signedIn = params.get('as') !== 'guest';
 const own = signedIn && params.get('as') !== 'other';
 
 const PLAYER = {
-  name: 'Weebzu', rank: { label: 'Leader', icon: '/icons/ranks/owner.png' }, joined: '26 May 2019',
+  name: params.get('rsn') || 'Weebzu', rank: { label: 'Leader', icon: '/icons/ranks/owner.png' }, joined: '26 May 2019',
   points: 8412.5, ehb: 3120.4, kc: 14892,
   ca: params.get('ca') === 'master' ? { tier: 'Master', next: 'Grandmaster', progress: 0.62 } : { tier: 'Grandmaster', progress: 0.87 },
   accounts: [{ rsn: 'Weebzu', main: true }, { rsn: '[Alt RSN]', main: false }],
@@ -223,15 +238,30 @@ PLAYER.accounts.forEach((a) => {
 });
 document.getElementById('addAlt').hidden = !own;
 
-PLAYER.drops.forEach(([item, source, value, date]) => {
-  const row = el('div', 'row');
-  const it = el('span', 'item');
-  it.append(itemIcon(iconFile(item)), el('span', '', itemName(item)));
-  const when = el('span', 'fact muted', date);
-  when.style.textAlign = 'right';
-  row.append(it, el('span', 'value', gp(value)), when);
-  document.getElementById('dropsPanel').append(row);
-});
+const RECENT = {
+  drops: PLAYER.drops.map(([item, , value, date]) => [itemIcon(iconFile(item)), itemName(item), gp(value), date]),
+  clogs: [['Avernic defender hilt', 'ToB', '18 Dec'], ['Sanguinesti staff (uncharged)', 'ToB', '11 Dec'], ['Dragon claws', 'CoX', '3 Dec'], ['Nihil horn', 'Nex', '27 Nov']]
+    .map(([item, source, date]) => [itemIcon(iconFile(item)), itemName(item), source, date]),
+  achievements: [['slayer', '99 Slayer', '', '19 Dec'], ['overall', '2,250 total level', '', '19 Dec'], ['attack', '50m Attack XP', '', '4 Dec']]
+    .map(([icon, text, extra, date]) => { const img = el('img'); img.src = `/icons/metrics/${icon}.png`; img.alt = ''; return [img, text, extra, date]; }),
+  points: [['ToB 4s diary · Elite', '+250', '20 Dec'], ['Event: [text TBD]', '+100', '18 Dec'], ['Scythe of Vitur', '+50', '18 Dec'], ['Referral', '+25', '12 Dec'], ['Twisted bow', '+50', '9 Dec'], ['Zaryte vambraces', '+10', '2 Dec'], ['Avernic defender hilt', '+10', '28 Nov'], ['CM Trio diary · Master', '+300', '20 Nov'], ['Event: [text TBD]', '+50', '14 Nov'], ['Clan bingo', '+75', '2 Nov']]
+    .map(([text, pts, date]) => [null, text, pts, date]),
+};
+const showRecent = (list) => {
+  document.querySelectorAll('#recentFilters button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.list === list));
+  document.getElementById('recentList').replaceChildren(...RECENT[list].map(([icon, text, extra, date]) => {
+    const row = el('div', 'row');
+    const it = el('span', 'item');
+    if (icon) it.append(icon);
+    it.append(el('span', '', text));
+    const when = el('span', 'fact muted', date);
+    when.style.textAlign = 'right';
+    row.append(it, el('span', list === 'clogs' ? 'fact muted' : 'value', extra), when);
+    return row;
+  }));
+};
+document.querySelectorAll('#recentFilters button').forEach((b) => b.onclick = () => showRecent(b.dataset.list));
+showRecent(params.get('list') || 'drops');
 
 document.getElementById('ca').textContent = PLAYER.ca.tier;
 document.querySelector('.ca').classList.toggle('top', !PLAYER.ca.next);

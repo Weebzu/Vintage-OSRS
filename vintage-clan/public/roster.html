@@ -221,7 +221,7 @@ function openPlayer(m) {
     tags.append(tag);
   });
   const profile = el('a', 'btn btn-ember', 'View profile');
-  profile.href = '/player?as=other';
+  profile.href = `/player?as=other&rsn=${encodeURIComponent(m.name)}`;
   const links = el('div');
   links.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px';
   temple.style.cssText = '';
