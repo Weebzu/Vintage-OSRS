@@ -191,7 +191,7 @@ const PLAYER = {
     ['Twisted bow', 'CoX', 1.31e9, '9 Dec'], ['Zaryte vambraces', 'Nex', 9.1e7, '2 Dec'], ['Avernic defender hilt', 'ToB', 6.5e7, '28 Nov'],
   ],
   bosses: [['theatre_of_blood', 'ToB', 2210, '12:38'], ['chambers_of_xeric', 'CoX', 1404, '16:52'], ['nex', 'Nex', 988, '2:41'], ['tombs_of_amascut_expert', 'ToA Expert', 702, '18:04'], ['the_fractured_archive', 'TFA', 611, null], ['sol_heredit', 'Sol Heredit', 64, '15:31'], ['theatre_of_blood_hard_mode', 'ToB HM', 412, '20:17'], ['tzkal_zuk', 'Zuk', 31, '44:12']],
-  diaries: { 'ToB Duo': ['Master', null], 'ToB Trio': ['Master', null], 'ToB 4s': ['Master', null], 'ToB 5s': ['Master', null], 'CM Solo': ['Elite', null], 'CM Trio': ['Master', null], 'CM 5s': ['Master', null], 'ToA 300 Solo': ['Elite', null], 'Fight Caves': ['Master', null], 'Inferno': ['Elite', null], 'Colosseum': ['Hard', 'Elite'] },
+  diaries: { 'ToB Duo': ['Master', null], 'ToB Trio': ['Master', null], 'ToB 4s': ['Master', null], 'ToB 5s': ['Master', null], 'CM Solo': ['Elite', null], 'CM Trio': ['Master', null], 'CM 5s': ['Master', null], 'TFA Duo': ['Elite', null], 'TFA Trio': ['Hard', null], 'ToA 300 Solo': ['Elite', null], 'Fight Caves': ['Master', null], 'Inferno': ['Elite', null], 'Colosseum': ['Hard', 'Elite'] },
 };
 
 function el(tag, cls, text) {
@@ -294,23 +294,31 @@ tabs.forEach((tab) => {
 });
 if (params.get('tab')) [...tabs].find((t) => t.getAttribute('aria-controls') === params.get('tab'))?.click();
 
-const TEAM = ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s', 'CM Trio', 'CM 5s'];
+const TEAM = ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s', 'CM Trio', 'CM 5s', 'TFA Duo', 'TFA Trio'];
 const SETS = [['ToB Master', ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s']], ['CM Master', ['CM Solo', 'CM Trio', 'CM 5s']]];
 const ORDER = ['Medium', 'Hard', 'Elite', 'Master'];
 
 fetch('/diary-times.json').then((r) => r.json()).then((times) => {
   const labels = times.rows.map((r) => r.label);
   const solo = labels.filter((l) => !TEAM.includes(l));
-  const overall = (list) => ORDER.slice().reverse().find((tier) => list.every((l) => ORDER.indexOf((PLAYER.diaries[l] || [])[0]) >= ORDER.indexOf(tier)));
+  const score = (list) => list.reduce((sum, l) => sum + ORDER.indexOf((PLAYER.diaries[l] || [])[0]) + 1, 0);
+  const overall = (list) => ORDER.slice().reverse().find((tier) => score(list) >= list.length * (ORDER.indexOf(tier) + 1));
   const sets = SETS.map(([name, list]) => [name, list.filter((l) => PLAYER.diaries[l]?.[0] === 'Master').length, list.length]);
 
   const tags = [['Team diary', overall(TEAM)], ['Solo diary', overall(solo)]].filter(([, t]) => t).map(([n, t]) => [`${n} · ${t}`, t === 'Master'])
     .concat(sets.filter(([, got, of]) => got === of).map(([n]) => [n, false]));
   tags.forEach(([text, solid]) => document.getElementById('tags').append(el('span', solid ? 'tag solid' : 'tag', text)));
 
-  [['Team diary', overall(TEAM) || 'None yet'], ['Solo diary', overall(solo) || 'None yet']].forEach(([name, tier]) => {
+  [['Team diary', TEAM], ['Solo diary', solo]].forEach(([name, list]) => {
+    const tier = overall(list);
+    const got = score(list);
+    const of = list.length * ORDER.length;
     const card = el('div', 'achievement' + (tier === 'Master' ? ' done' : ''));
-    card.append(el('span', 'shout', name), el('span', 'fact muted', tier));
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.width = `${(got / of) * 100}%`;
+    bar.append(fill);
+    card.append(el('span', 'shout', name), el('span', 'fact muted', `${tier || 'None yet'} · ${got}/${of}`), bar);
     document.getElementById('achievements').append(card);
   });
   sets.forEach(([name, got, of]) => {

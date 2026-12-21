@@ -60,7 +60,6 @@
 .size input, .time { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 14px 'DM Mono', monospace; }
 .size input { width: 110px; }
 .time { width: 100%; text-align: center; }
-.cell-off { width: 100%; min-height: 44px; border: 1px dashed var(--line); background: transparent; color: var(--stone); font: 500 13px 'DM Mono', monospace; cursor: pointer; }
 .type { font-size: 11px; }
 .remove { width: 44px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--stone); cursor: pointer; }
 .add { margin-top: 12px; }
@@ -200,12 +199,11 @@ const BOSSES = {
 };
 const SCALE = ['Medium', 'Hard', 'Elite', 'Master'];
 const ALL = [true, true, true, true];
-const MASTER = [false, false, false, true];
 const ACTIVITIES = [
   ['ToB', 'Duo', ALL], ['ToB', 'Trio', ALL], ['ToB', '4s', ALL], ['ToB', '5s', ALL],
-  ['CM', 'Solo', MASTER], ['CM', 'Trio', [false, false, true, true]], ['CM', '5s', [false, false, true, true]],
-  ['ToA', '300 Solo', MASTER], ['TFA', 'Duo', ALL], ['TFA', 'Trio', ALL],
-  ['Fight Caves', '', MASTER], ['Inferno', '', MASTER], ['Colosseum', '', MASTER],
+  ['CM', 'Solo', ALL], ['CM', 'Trio', ALL], ['CM', '5s', ALL],
+  ['ToA', '300 Solo', ALL], ['TFA', 'Duo', ALL], ['TFA', 'Trio', ALL],
+  ['Fight Caves', '', ALL], ['Inferno', '', ALL], ['Colosseum', '', ALL],
 ];
 const SETS = [['ToB Master', ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s']], ['CM Master', ['CM Solo', 'CM Trio', 'CM 5s']]];
 
@@ -219,23 +217,12 @@ SCALE.forEach((t) => head.append(el('th', 'tcol', t)));
 head.append(el('th'));
 table.append(head);
 
-function timeCell(on) {
+function timeCell() {
   const td = el('td');
-  const fill = (state) => {
-    if (state) {
-      const input = el('input', 'time');
-      input.placeholder = '--:--';
-      input.setAttribute('aria-label', 'Time');
-      td.replaceChildren(input);
-    } else {
-      const off = el('button', 'cell-off', '×');
-      off.type = 'button';
-      off.title = 'Not part of this activity. Click to add.';
-      off.onclick = () => fill(true);
-      td.replaceChildren(off);
-    }
-  };
-  fill(on);
+  const input = el('input', 'time');
+  input.placeholder = '--:--';
+  input.setAttribute('aria-label', 'Time');
+  td.append(input);
   return td;
 }
 
