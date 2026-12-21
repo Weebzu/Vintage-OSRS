@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weebzu · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.account { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.account img { width: 32px; height: 32px; border-radius: 50%; }
+.account a { text-decoration: none; }
+.signin { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.signin:hover { border-color: var(--ember); color: var(--text); }
+.signin svg { color: #8c9eff; }
+
+.profile { padding-top: 80px; padding-bottom: 120px; }
+.who { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.who .rank { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.who .rank img { width: 20px; height: 20px; object-fit: contain; }
+.numbers { margin-top: 48px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
+.numbers div { padding: 24px 0; border-right: 1px solid var(--line); }
+.numbers div + div { padding-left: 24px; }
+.numbers div:last-child { border-right: 0; }
+.numbers .num { display: block; font-size: 40px; margin-bottom: 6px; }
+.numbers .pts { color: var(--ember); }
+
+
+.tags { margin-top: 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--ember); color: var(--ember); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.tag.solid { background: var(--ember); color: var(--ember-dark); }
+.profile-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
+.panel { padding-top: 32px; min-height: 360px; }
+.panel[hidden] { display: none; }
+.private-note { margin-bottom: 20px; }
+.achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; }
+.achievement { padding: 18px; border: 1px solid var(--line); }
+.achievement.done { border-color: var(--ember); }
+.achievement .shout { font-size: 26px; display: block; margin-bottom: 8px; }
+.achievement.done .shout { color: var(--ember); }
+.bar { margin-top: 10px; height: 4px; background: var(--line); }
+.bar i { display: block; height: 100%; background: var(--ember); }
+.diary-split { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.diary-split h3 { font-size: 30px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0; }
+.accounts { display: flex; gap: 4px; flex-wrap: wrap; }
+.accounts > div { min-width: 200px; padding: 16px 18px; border: 1px solid var(--line); }
+.accounts strong { display: block; font-size: 20px; margin-bottom: 6px; }
+.add-alt[hidden] { display: none; }
+.add-alt { display: flex; gap: 4px; margin-top: 12px; }
+.add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
+
+.drops .row { grid-template-columns: minmax(0, 1fr) auto 64px; max-width: 760px; }
+.ca { position: relative; display: inline-flex; align-items: center; gap: 16px; padding: 14px 24px 14px 14px; margin-bottom: 16px; border: 1px solid var(--line); }
+.ca svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+.ca circle { fill: none; stroke: var(--line); stroke-width: 5; }
+.ca #caRing { stroke: var(--text); }
+.ca.top #caRing { stroke: var(--ember); }
+.ca .pct { position: absolute; left: 14px; width: 64px; text-align: center; font: 500 14px 'DM Mono', monospace; }
+.ca .fact { display: block; font-size: 10px; margin-bottom: 4px; }
+.ca .shout { font-size: 22px; }
+.ca.top .shout { color: var(--ember); }
+.ca .next { display: block; margin-top: 4px; font-size: 10px; }
+.bosses { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px; }
+.bosses div { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); }
+.bosses img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+.bosses .num { display: block; font-size: 18px; }
+.bosses .fact { font-size: 10px; }
+.bosses .pb { margin-left: auto; font: 500 13px 'DM Mono', monospace; color: var(--ember); }
+.bosses .pb.muted { color: var(--stone); }
+
+.diaries { width: 100%; border-collapse: collapse; }
+.diaries th { padding: 12px 12px 12px 0; text-align: left; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border-bottom: 1px solid var(--line); }
+.diaries td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); }
+.tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line-strong); color: var(--stone); }
+.tier.got { border-color: var(--ember); color: var(--ember); }
+.tier.pending { border-style: dashed; color: var(--text); }
+
+.submit { margin-top: 48px; padding: 28px; border: 1px solid var(--line); background: var(--surface); }
+.submit h3 { margin: 0 0 20px; font-size: 28px; }
+.fields { display: grid; grid-template-columns: 220px 160px minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.fields label { display: flex; flex-direction: column; gap: 8px; }
+.fields input[type=text] { min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 15px 'DM Mono', monospace; }
+.drop-zone { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px dashed var(--line-strong); color: var(--stone); font-size: 14px; background: var(--bg); }
+.reach { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+
+@media (max-width: 800px) {
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numbers div:nth-child(3) { padding-left: 0; }
+  .diary-split { grid-template-columns: minmax(0, 1fr); }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .account .fact, .signin span { display: none; }
+  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .site-header nav { gap: 14px; }
+  .signin { padding: 0 10px; }
+  .profile-tabs .tabs button { font-size: 18px; }
+  .profile-tabs .tabs { gap: 14px; }
+  .num.date { font-size: 24px; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/guides">Guides</a>
+<a class="fact" href="/setups/">Setups</a>
+</nav>
+<div class="account" id="account"></div>
+</header>
+
+<main class="wrap profile">
+<div class="who">
+<div>
+<h1 class="shout page-title" id="name"></h1>
+<div class="rank fact muted" id="rank"></div>
+<div class="tags" id="tags"></div>
+</div>
+</div>
+
+<div class="numbers" id="numbers"></div>
+
+<div class="profile-tabs"><div class="tabs" role="tablist" id="tabs">
+<button class="shout" role="tab" aria-selected="true" aria-controls="accountsPanel">Accounts</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="dropsPanel">Recent drops</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="bossesPanel">Boss records</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="diaryPanel" id="diaryTab">Diary</button>
+</div></div>
+
+<section class="panel" id="accountsPanel" role="tabpanel">
+<div class="accounts" id="accounts"></div>
+<div class="add-alt" id="addAlt"><input placeholder="Alt RSN" aria-label="Alt RSN"><button class="control">Add alt</button></div>
+</section>
+
+<section class="panel drops" id="dropsPanel" role="tabpanel" hidden></section>
+
+<section class="panel" id="bossesPanel" role="tabpanel" hidden><div class="ca"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="28" id="caRing"/></svg><span class="pct" id="caPct"></span><span><span class="fact muted">Combat achievements</span><span class="shout" id="ca"></span></span></div><div class="bosses" id="bosses"></div></section>
+
+<section class="panel" id="diaryPanel" role="tabpanel" hidden>
+<div class="private-note fact muted">[text TBD]</div>
+<div class="achievements" id="achievements"></div>
+<div class="diary-split">
+<div><h3 class="shout">Team diary</h3><table class="diaries" id="teamDiary"></table></div>
+<div><h3 class="shout">Solo diary</h3><table class="diaries" id="soloDiary"></table></div>
+</div>
+<div class="submit">
+<h3 class="shout">Submit a diary</h3>
+<div class="fields">
+<label><span class="fact muted">Activity</span><select class="control" id="activity" aria-label="Activity"></select></label>
+<label><span class="fact muted">Time</span><input type="text" id="time" value="16:48" aria-label="Time"></label>
+<label><span class="fact muted">Screenshot</span><span class="drop-zone">[text TBD]</span></label>
+<button class="btn btn-ember">Submit</button>
+</div>
+<div class="reach" id="reach"></div>
+</div>
+</section>
+</main>
+
+<script src="/site.js"></script>
+<script src="/items.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const signedIn = params.get('as') !== 'guest';
+const own = signedIn && params.get('as') !== 'other';
+
+const PLAYER = {
+  name: 'Weebzu', rank: { label: 'Leader', icon: '/icons/ranks/owner.png' }, joined: '26 May 2019',
+  points: 8412.5, ehb: 3120.4, kc: 14892,
+  ca: params.get('ca') === 'master' ? { tier: 'Master', next: 'Grandmaster', progress: 0.62 } : { tier: 'Grandmaster', progress: 0.87 },
+  accounts: [{ rsn: 'Weebzu', main: true }, { rsn: '[Alt RSN]', main: false }],
+  drops: [
+    ['Scythe of Vitur (uncharged)', 'ToB', 1.42e9, '18 Dec'], ['Justiciar faceguard', 'ToB', 2.1e7, '16 Dec'],
+    ['Twisted bow', 'CoX', 1.31e9, '9 Dec'], ['Zaryte vambraces', 'Nex', 9.1e7, '2 Dec'], ['Avernic defender hilt', 'ToB', 6.5e7, '28 Nov'],
+  ],
+  bosses: [['theatre_of_blood', 'ToB', 2210, '12:38'], ['chambers_of_xeric', 'CoX', 1404, '16:52'], ['nex', 'Nex', 988, '2:41'], ['tombs_of_amascut_expert', 'ToA Expert', 702, '18:04'], ['the_fractured_archive', 'TFA', 611, null], ['sol_heredit', 'Sol Heredit', 64, '15:31'], ['theatre_of_blood_hard_mode', 'ToB HM', 412, '20:17'], ['tzkal_zuk', 'Zuk', 31, '44:12']],
+  diaries: { 'ToB Duo': ['Master', null], 'ToB Trio': ['Master', null], 'ToB 4s': ['Master', null], 'ToB 5s': ['Master', null], 'CM Solo': ['Elite', null], 'CM Trio': ['Master', null], 'CM 5s': ['Master', null], 'ToA 300 Solo': ['Elite', null], 'Fight Caves': ['Master', null], 'Inferno': ['Elite', null], 'Colosseum': ['Hard', 'Elite'] },
+};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+const gp = (v) => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : (v / 1e6).toFixed(1) + 'M';
+
+const account = document.getElementById('account');
+if (signedIn) {
+  const me = el('a', 'fact', 'For you');
+  me.href = '/player?as=me';
+  const avatar = el('img');
+  avatar.src = '/logo.png';
+  avatar.alt = '';
+  account.append(me, avatar);
+} else {
+  const a = el('a', 'signin');
+  a.href = '#';
+  a.innerHTML = '<svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor"><path d="M20.3 1.5A19.8 19.8 0 0 0 15.4 0l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 0a19.7 19.7 0 0 0-4.9 1.5C.6 6.2-.3 10.8.1 15.3a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.8ZM8 12.6c-1.2 0-2.2-1.1-2.2-2.4S6.8 7.8 8 7.8s2.2 1.1 2.2 2.4S9.2 12.6 8 12.6Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>';
+  a.append(el('span', '', 'Sign in'));
+  account.append(a);
+}
+
+document.getElementById('name').textContent = PLAYER.name;
+const rank = document.getElementById('rank');
+const rankIcon = el('img');
+rankIcon.src = PLAYER.rank.icon;
+rankIcon.alt = '';
+rank.append(rankIcon, PLAYER.rank.label);
+
+[['Points', PLAYER.points.toLocaleString(), 'pts'], ['EHB', PLAYER.ehb.toFixed(1)], ['Total boss KC', PLAYER.kc.toLocaleString()], ['Joined', PLAYER.joined, 'date']].forEach(([label, value, cls]) => {
+  const d = el('div');
+  d.append(el('span', 'num ' + (cls || ''), value), el('span', 'fact muted', label));
+  document.getElementById('numbers').append(d);
+});
+
+PLAYER.accounts.forEach((a) => {
+  const d = el('div');
+  d.append(el('strong', '', a.rsn), el('span', 'fact muted', a.main ? 'Main' : 'Alt'));
+  document.getElementById('accounts').append(d);
+});
+document.getElementById('addAlt').hidden = !own;
+
+PLAYER.drops.forEach(([item, source, value, date]) => {
+  const row = el('div', 'row');
+  const it = el('span', 'item');
+  it.append(itemIcon(iconFile(item)), el('span', '', itemName(item)));
+  const when = el('span', 'fact muted', date);
+  when.style.textAlign = 'right';
+  row.append(it, el('span', 'value', gp(value)), when);
+  document.getElementById('dropsPanel').append(row);
+});
+
+document.getElementById('ca').textContent = PLAYER.ca.tier;
+document.querySelector('.ca').classList.toggle('top', !PLAYER.ca.next);
+if (PLAYER.ca.next) document.getElementById('ca').after(el('span', 'fact muted next', `To ${PLAYER.ca.next}`));
+document.getElementById('caPct').textContent = `${Math.round(PLAYER.ca.progress * 100)}%`;
+const ring = document.getElementById('caRing');
+const length = 2 * Math.PI * 28;
+ring.style.strokeDasharray = length;
+ring.style.strokeDashoffset = length * (1 - PLAYER.ca.progress);
+PLAYER.bosses.forEach(([icon, name, kc, pb]) => {
+  const d = el('div');
+  const img = el('img');
+  img.src = `/icons/metrics/${icon}.png`;
+  img.alt = '';
+  const t = el('span');
+  t.append(el('span', 'num', kc.toLocaleString()), el('span', 'fact muted', name));
+  d.append(img, t, el('span', pb ? 'pb' : 'pb muted', pb ? `PB ${pb}` : 'PB –'));
+  document.getElementById('bosses').append(d);
+});
+
+const canSeeDiary = own || params.get('as') === 'staff';
+document.getElementById('diaryTab').hidden = !canSeeDiary;
+const tabs = document.querySelectorAll('#tabs button');
+tabs.forEach((tab) => {
+  tab.onclick = () => tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+});
+if (params.get('tab')) [...tabs].find((t) => t.getAttribute('aria-controls') === params.get('tab'))?.click();
+
+const TEAM = ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s', 'CM Trio', 'CM 5s'];
+const SETS = [['ToB Master', ['ToB Duo', 'ToB Trio', 'ToB 4s', 'ToB 5s']], ['CM Master', ['CM Solo', 'CM Trio', 'CM 5s']]];
+const ORDER = ['Medium', 'Hard', 'Elite', 'Master'];
+
+fetch('/diary-times.json').then((r) => r.json()).then((times) => {
+  const labels = times.rows.map((r) => r.label);
+  const solo = labels.filter((l) => !TEAM.includes(l));
+  const overall = (list) => ORDER.slice().reverse().find((tier) => list.every((l) => ORDER.indexOf((PLAYER.diaries[l] || [])[0]) >= ORDER.indexOf(tier)));
+  const sets = SETS.map(([name, list]) => [name, list.filter((l) => PLAYER.diaries[l]?.[0] === 'Master').length, list.length]);
+
+  const tags = [['Team diary', overall(TEAM)], ['Solo diary', overall(solo)]].filter(([, t]) => t).map(([n, t]) => [`${n} · ${t}`, t === 'Master'])
+    .concat(sets.filter(([, got, of]) => got === of).map(([n]) => [n, false]));
+  tags.forEach(([text, solid]) => document.getElementById('tags').append(el('span', solid ? 'tag solid' : 'tag', text)));
+
+  [['Team diary', overall(TEAM) || 'None yet'], ['Solo diary', overall(solo) || 'None yet']].forEach(([name, tier]) => {
+    const card = el('div', 'achievement' + (tier === 'Master' ? ' done' : ''));
+    card.append(el('span', 'shout', name), el('span', 'fact muted', tier));
+    document.getElementById('achievements').append(card);
+  });
+  sets.forEach(([name, got, of]) => {
+    const card = el('div', 'achievement' + (got === of ? ' done' : ''));
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.width = `${(got / of) * 100}%`;
+    bar.append(fill);
+    card.append(el('span', 'shout', name), el('span', 'fact muted', `${got} of ${of} master times`), bar);
+    document.getElementById('achievements').append(card);
+  });
+
+  const table = (id, list) => {
+    const t = document.getElementById(id);
+    const head = el('tr');
+    ['Activity', 'Best tier', 'Waiting'].forEach((h) => head.append(el('th', '', h)));
+    t.append(head);
+    list.forEach((label) => {
+      const [best, pending] = PLAYER.diaries[label] || [];
+      const tr = el('tr');
+      const a = el('td');
+      a.append(best ? el('span', 'tier got', best) : el('span', 'muted', '–'));
+      const b = el('td');
+      b.append(pending ? el('span', 'tier pending', pending) : el('span', 'muted', '–'));
+      tr.append(el('td', '', label), a, b);
+      t.append(tr);
+    });
+  };
+  table('teamDiary', TEAM);
+  table('soloDiary', solo);
+
+  const select = document.getElementById('activity');
+  times.rows.forEach((row) => select.append(new Option(row.label, row.label, false, row.label === 'CM 5s')));
+  dropdown(select);
+  const seconds = (t) => t.split(':').reduce((m, s) => m * 60 + Number(s), 0);
+  const update = () => {
+    const row = times.rows.find((r) => r.label === select.value);
+    const t = seconds(document.getElementById('time').value);
+    let reached = null;
+    row.times.forEach((limit, i) => { if (limit && t <= seconds(limit)) reached = i; });
+    document.getElementById('reach').replaceChildren(el('span', 'fact muted', 'This time reaches'), reached == null ? el('span', 'tier', 'No tier yet') : el('span', 'tier got', `${times.columns[reached]} · ${row.times[reached]} or under`));
+  };
+  select.addEventListener('change', update);
+  document.getElementById('time').addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>

@@ -213,7 +213,20 @@ function openPlayer(m) {
   temple.target = '_blank';
   temple.rel = 'noopener';
   temple.style.cssText = 'display:inline-block;margin-top:24px';
-  document.getElementById('playerBody').replaceChildren(totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), temple);
+  const tags = el('div');
+  tags.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px';
+  ['Team diary · Master', 'ToB Master'].forEach((t, i) => {
+    const tag = el('span', 'fact', t);
+    tag.style.cssText = 'padding:6px 12px;border:1px solid var(--ember);' + (i === 0 ? 'background:var(--ember);color:var(--ember-dark)' : 'color:var(--ember)');
+    tags.append(tag);
+  });
+  const profile = el('a', 'btn btn-ember', 'View profile');
+  profile.href = '/player?as=other';
+  const links = el('div');
+  links.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px';
+  temple.style.cssText = '';
+  links.append(profile, temple);
+  document.getElementById('playerBody').replaceChildren(tags, totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), links);
   dialog.showModal();
 }
 

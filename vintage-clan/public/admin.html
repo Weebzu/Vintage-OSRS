@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.account { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.account img { width: 32px; height: 32px; border-radius: 50%; }
+.account a { text-decoration: none; }
+.admin { padding-top: 80px; padding-bottom: 120px; }
+.admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
+.filters { margin: 28px 0 8px; display: flex; gap: 4px; }
+.queue > div { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.shot { position: relative; aspect-ratio: 16 / 10; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; cursor: zoom-in; overflow: hidden; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot .fact { position: absolute; right: 8px; bottom: 8px; padding: 4px 8px; background: rgba(13, 11, 10, 0.85); }
+.claim .who { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.claim .who a { font-size: 26px; font-weight: 700; text-decoration: none; }
+.claim dl { margin: 16px 0 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 16px; }
+.claim dt { color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 3px; }
+.claim dd { margin: 0; }
+.tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--ember); color: var(--ember); }
+.decide { display: flex; flex-direction: column; gap: 8px; }
+.decide textarea { min-height: 72px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 14px Archivo, sans-serif; resize: vertical; }
+.decide > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.decide .btn { justify-content: center; }
+.btn-outline { background: transparent; border: 1px solid var(--line-strong); color: var(--text); }
+.btn-outline:hover { border-color: var(--ember); color: var(--ember); }
+.log { margin-top: 72px; }
+.log h2 { font-size: 44px; padding-bottom: 14px; border-bottom: 1px solid var(--text); }
+.log .row { grid-template-columns: 120px minmax(0, 1fr) 180px 90px; }
+.ok { color: var(--ember); }
+@media (max-width: 900px) {
+  .queue > div { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .log .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .log .row > :nth-child(3) { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/guides">Guides</a>
+<a class="fact" href="/setups/">Setups</a>
+<a class="fact" href="/admin" aria-current="page">Admin</a>
+</nav>
+<div class="account"><a class="fact" href="/player?as=me">For you</a><img src="/logo.png" alt=""></div>
+</header>
+
+<main class="wrap admin">
+<h1 class="shout page-title">Admin</h1>
+<div class="admin-tabs"><div class="tabs" role="tablist">
+<button class="shout" role="tab" aria-selected="true">Diaries</button>
+<button class="shout" role="tab" aria-selected="false">Alts</button>
+<button class="shout" role="tab" aria-selected="false">Events</button>
+</div></div>
+<div class="filters">
+<button class="control" aria-pressed="true">Waiting · 3</button>
+<button class="control" aria-pressed="false">Approved</button>
+<button class="control" aria-pressed="false">Rejected</button>
+</div>
+<div class="queue" id="queue"></div>
+
+<section class="log">
+<h2 class="shout">Recent decisions</h2>
+<div id="log"></div>
+</section>
+</main>
+
+<script src="/site.js"></script>
+<script>
+const QUEUE = [
+  { player: 'Skjug', activity: 'ToB 4s', time: '12:58', tier: 'Elite · 13:00 or under', submitted: 'Today, 13:12', shot: '/guides/library/tob4s/images/1457891030757277932.png' },
+  { player: 'Bloodsportt', activity: 'CM Trio', time: '18:11', tier: 'Master · 18:15 or under', submitted: 'Yesterday, 22:40', shot: '' },
+  { player: 'Pointwise', activity: 'Inferno', time: '47:30', tier: 'Elite · 48:00 or under', submitted: '19 Dec, 18:05', shot: '' },
+];
+const LOG = [
+  ['Approved', 'Karl · ToB Trio · Hard', 'by Weebzu', '20 Dec'],
+  ['Rejected', 'Spoon · ToA 300 Solo · Elite', 'by Karl', '19 Dec'],
+  ['Approved', 'Lil Mamacita · Colosseum · Medium', 'by Bellamuerte', '18 Dec'],
+];
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+QUEUE.forEach((s) => {
+  const card = el('div');
+  const shot = el('div', 'shot');
+  if (s.shot) {
+    const img = el('img');
+    img.src = s.shot;
+    img.alt = '';
+    shot.append(img);
+  } else shot.append(el('span', 'muted', '[screenshot]'));
+  shot.append(el('span', 'fact', 'Enlarge'));
+
+  const claim = el('div', 'claim');
+  const who = el('div', 'who');
+  const name = el('a', '', s.player);
+  name.href = '/player';
+  who.append(name, el('span', 'fact muted', s.submitted));
+  const dl = el('dl');
+  [['Activity', s.activity], ['Time', s.time], ['Claims', null]].forEach(([k, v]) => {
+    dl.append(el('dt', '', k));
+    const dd = el('dd', k === 'Time' ? 'num' : '', v);
+    if (!v) dd.append(el('span', 'tier', s.tier));
+    dl.append(dd);
+  });
+  claim.append(who, dl);
+
+  const decide = el('div', 'decide');
+  const note = el('textarea');
+  note.placeholder = 'Note (optional)';
+  const buttons = el('div');
+  buttons.append(el('button', 'btn btn-ember', 'Approve'), el('button', 'btn btn-outline', 'Reject'));
+  decide.append(note, buttons);
+
+  card.append(shot, claim, decide);
+  document.getElementById('queue').append(card);
+});
+
+LOG.forEach(([verdict, what, by, when]) => {
+  const row = el('div', 'row');
+  const w = el('span', 'fact ' + (verdict === 'Approved' ? 'ok' : 'muted'), verdict);
+  const date = el('span', 'fact muted', when);
+  date.style.textAlign = 'right';
+  row.append(w, el('span', '', what), el('span', 'fact muted', by), date);
+  document.getElementById('log').append(row);
+});
+</script>
+</body>
+</html>
