@@ -171,7 +171,7 @@ async function start() {
   if (!wanted) {
     const me = await getJson('/api/auth/me').catch(() => null);
     if (me?.rsn) return location.replace(`/player/${encodeURIComponent(me.rsn)}`);
-    return showMissing('For you');
+    return showMissing('Profile');
   }
 
   const [members, profile] = await Promise.all([getJson('/api/members'), getJson(`/api/player?rsn=${encodeURIComponent(wanted)}`)]);

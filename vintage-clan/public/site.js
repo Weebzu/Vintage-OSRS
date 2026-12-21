@@ -116,7 +116,7 @@ async function account() {
     const mine = document.createElement('a');
     mine.className = 'fact';
     mine.href = `/player/${encodeURIComponent(me.rsn)}`;
-    mine.textContent = 'For you';
+    mine.textContent = 'Profile';
     menu.append(mine);
   }
   if (me.is_staff || me.is_events) {
