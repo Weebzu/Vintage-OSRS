@@ -1,4 +1,4 @@
-const { requireStaff } = require('./_lib/auth');
+const { requireEvents } = require('./_lib/auth');
 const { refreshCache, imageUrlToDataUri, buildDiscordEventBody } = require('./_lib/events');
 const fetch = require('node-fetch');
 
@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
 
   // ── POST ?action=notify — post event announcement embed to Discord channel ──
   if (req.method === 'POST' && req.query.action === 'notify') {
-    const session = requireStaff(req, res);
+    const session = requireEvents(req, res);
     if (!session) return;
     if (!NOTIFY_CHANNEL) return res.status(500).json({ error: 'EVENTS_NOTIFY_CHANNEL_ID is not configured' });
 
@@ -103,7 +103,7 @@ module.exports = async (req, res) => {
     }
 
     // Staff create path
-    const session = requireStaff(req, res);
+    const session = requireEvents(req, res);
     if (!session) return;
 
     const { name, description, start, end, location, image_url } = req.body || {};
@@ -130,7 +130,7 @@ module.exports = async (req, res) => {
 
   // ── PATCH — update event (staff) ─────────────────────────────────────────
   if (req.method === 'PATCH') {
-    const session = requireStaff(req, res);
+    const session = requireEvents(req, res);
     if (!session) return;
 
     const { event_id, name, description, start, end, location, image_url } = req.body || {};
@@ -165,7 +165,7 @@ module.exports = async (req, res) => {
 
   // ── DELETE — cancel event (staff) ─────────────────────────────────────────
   if (req.method === 'DELETE') {
-    const session = requireStaff(req, res);
+    const session = requireEvents(req, res);
     if (!session) return;
 
     const { event_id } = req.body || {};

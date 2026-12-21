@@ -13,6 +13,26 @@ const REDIRECT_URI  = process.env.DISCORD_OAUTH_REDIRECT_URI;
 const BOT_TOKEN     = process.env.EVENTS_BOT_TOKEN;
 const GUILD_ID      = process.env.DISCORD_GUILD_ID;
 
+const RANKS = ['Trial', 'New Member', 'Full Member', 'Senior Member', 'Veteran', 'Elder', 'Champion'];
+
+// Previews live on their own address, so Discord has to send people back there instead of the live site.
+function redirectUri(req) {
+  return process.env.VERCEL_ENV === 'preview' ? `https://${req.headers.host}/api/auth/callback` : REDIRECT_URI;
+}
+
+function safePath(path) {
+  return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : '/';
+}
+
+function withParam(path, key, value) {
+  return `${path}${path.includes('?') ? '&' : '?'}${key}=${value}`;
+}
+
+async function discord(path, auth) {
+  const res = await fetch(`https://discord.com/api/v10${path}`, { headers: { Authorization: auth } });
+  return res.ok ? res.json() : null;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const action = req.query.action;
@@ -23,24 +43,22 @@ module.exports = async (req, res) => {
     const state = crypto.randomBytes(16).toString('hex');
     const params = new URLSearchParams({
       client_id:     CLIENT_ID,
-      redirect_uri:  REDIRECT_URI,
+      redirect_uri:  redirectUri(req),
       response_type: 'code',
       scope:         'identify',
       state,
     });
-    res.setHeader('Set-Cookie', buildStateCookie(state));
+    res.setHeader('Set-Cookie', buildStateCookie(`${state}|${safePath(req.query.next)}`));
     return res.redirect(302, `https://discord.com/oauth2/authorize?${params}`);
   }
 
   // GET /api/auth?action=callback — OAuth2 code exchange
   if (action === 'callback') {
     const { code, state } = req.query;
-    const cookies = parseCookies(req);
-    if (!code || !state || state !== cookies.oauth_state) {
-      res.setHeader('Set-Cookie', clearStateCookie());
-      return res.redirect(302, '/events-admin?error=invalid_state');
-    }
+    const [expected, next] = (parseCookies(req).oauth_state || '').split('|');
+    const back = safePath(next);
     res.setHeader('Set-Cookie', clearStateCookie());
+    if (!code || !state || state !== expected) return res.redirect(302, withParam(back, 'error', 'invalid_state'));
     try {
       const tokenRes = await fetch('https://discord.com/api/v10/oauth2/token', {
         method:  'POST',
@@ -50,31 +68,38 @@ module.exports = async (req, res) => {
           client_secret: CLIENT_SECRET,
           grant_type:    'authorization_code',
           code,
-          redirect_uri:  REDIRECT_URI,
+          redirect_uri:  redirectUri(req),
         }),
       });
       if (!tokenRes.ok) throw new Error(`Token exchange ${tokenRes.status}: ${await tokenRes.text()}`);
       const { access_token } = await tokenRes.json();
 
-      const userRes = await fetch('https://discord.com/api/v10/users/@me', {
-        headers: { Authorization: `Bearer ${access_token}` },
-      });
-      if (!userRes.ok) throw new Error(`User fetch ${userRes.status}`);
-      const user = await userRes.json();
+      const user = await discord('/users/@me', `Bearer ${access_token}`);
+      if (!user) throw new Error('User fetch failed');
 
-      const memberRes = await fetch(
-        `https://discord.com/api/v10/guilds/${GUILD_ID}/members/${user.id}`,
-        { headers: { Authorization: `Bot ${BOT_TOKEN}` } }
-      );
-      const memberBody = await memberRes.json();
-      const roles = memberRes.ok ? (memberBody.roles || []) : [];
-      const is_staff = roles.some(r => getStaffRoleIds().includes(r));
+      const [member, guildRoles] = await Promise.all([
+        discord(`/guilds/${GUILD_ID}/members/${user.id}`, `Bot ${BOT_TOKEN}`),
+        discord(`/guilds/${GUILD_ID}/roles`, `Bot ${BOT_TOKEN}`),
+      ]);
+      if (!guildRoles) throw new Error('Guild roles fetch failed');
+      const roleIds = member ? member.roles : [];
+      const names = guildRoles.filter((r) => roleIds.includes(r.id)).map((r) => r.name.trim().toLowerCase());
+      const rank = [...RANKS].reverse().find((r) => names.includes(r.toLowerCase()));
+      if (!rank) return res.redirect(302, withParam(back, 'error', 'not_member'));
 
-      res.setHeader('Set-Cookie', buildSessionCookie({ discord_id: user.id, username: user.username, avatar: user.avatar || null, roles, is_staff }));
-      return res.redirect(302, '/events-admin');
+      res.setHeader('Set-Cookie', buildSessionCookie({
+        discord_id: user.id,
+        username:   user.username,
+        name:       user.global_name || user.username,
+        avatar:     user.avatar || null,
+        rank,
+        is_staff:   names.includes('staff') || roleIds.some((r) => getStaffRoleIds().includes(r)),
+        is_events:  names.includes('events team'),
+      }));
+      return res.redirect(302, back);
     } catch (err) {
       console.error('[auth/callback]', err.message);
-      return res.redirect(302, '/events-admin?error=auth_failed');
+      return res.redirect(302, withParam(back, 'error', 'auth_failed'));
     }
   }
 
@@ -82,12 +107,8 @@ module.exports = async (req, res) => {
   if (action === 'me') {
     const session = verifySession(req);
     if (!session) return res.status(401).json({ error: 'Not authenticated' });
-    return res.status(200).json({
-      discord_id: session.discord_id,
-      username:   session.username,
-      avatar:     session.avatar,
-      is_staff:   session.is_staff,
-    });
+    const { discord_id, username, name, avatar, rank, is_staff, is_events } = session;
+    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events });
   }
 
   // POST /api/auth?action=logout — clear session cookie
