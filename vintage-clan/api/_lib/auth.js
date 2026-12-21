@@ -66,7 +66,6 @@ function requireSession(req, res, allowed) {
 }
 
 const requireStaff = (req, res) => requireSession(req, res, (s) => s.is_staff);
-const requireEvents = (req, res) => requireSession(req, res, (s) => s.is_staff || s.is_events);
 
 module.exports = {
   parseCookies,
@@ -77,5 +76,4 @@ module.exports = {
   clearStateCookie,
   verifySession,
   requireStaff,
-  requireEvents,
 };

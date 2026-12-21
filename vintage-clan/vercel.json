@@ -5,10 +5,6 @@
       "destination": "/api/auth?action=:action"
     },
     {
-      "source": "/events-admin",
-      "destination": "/events-admin.html"
-    },
-    {
       "source": "/roster",
       "destination": "/roster.html"
     },
