@@ -164,8 +164,8 @@ async function loadQueue() {
   const box = document.getElementById('queue');
   box.replaceChildren(el('p', 'fact muted loading', 'Loading…'));
   const items = await fetch('/api/diary?action=queue', { credentials: 'same-origin' }).then((r) => r.json());
-  document.getElementById('waitingLine').textContent = `Waiting · ${items.length}`;
-  if (!items.length) return box.replaceChildren(el('p', 'empty muted', 'Nothing yet.'));
+  document.getElementById('waitingLine').textContent = items.length ? `Waiting · ${items.length}` : '';
+  if (!items.length) return box.replaceChildren();
   box.replaceChildren(...items.map(card));
 }
 
@@ -198,8 +198,7 @@ function card(s) {
     if (!ok) return void (e.target.disabled = false);
     row.remove();
     const left = document.querySelectorAll('#queue > div').length;
-    document.getElementById('waitingLine').textContent = `Waiting · ${left}`;
-    if (!left) document.getElementById('queue').replaceChildren(el('p', 'empty muted', 'Nothing yet.'));
+    document.getElementById('waitingLine').textContent = left ? `Waiting · ${left}` : '';
   };
   buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
   side.append(buttons);
