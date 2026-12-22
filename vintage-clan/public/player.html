@@ -244,11 +244,14 @@ function showMissing(name) {
 async function start() {
   const wanted = decodeURIComponent(location.pathname.split('/')[2] || '');
   if (!wanted) {
-    const me = await getJson('/api/auth/me').catch(() => null);
+    const me = await currentMe;
     if (me?.rsn) return location.replace(`/player/${encodeURIComponent(me.rsn)}`);
     return showMissing('Profile');
   }
 
+  currentMe.then((me) => {
+    if (me && (me.is_staff || (me.rsn && rsnKey(me.rsn) === rsnKey(wanted)))) document.getElementById('diaryTab').hidden = false;
+  });
   const [members, profile] = await Promise.all([getJson('/api/members'), getJson(`/api/player?rsn=${encodeURIComponent(wanted)}`)]);
   const main = profile.accounts.find((a) => a.main);
   const member = members.find((m) => rsnKey(m.name) === rsnKey(main.rsn)) || members.find((m) => rsnKey(m.name) === rsnKey(wanted));

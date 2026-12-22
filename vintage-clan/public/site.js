@@ -75,7 +75,36 @@ const RANK_ICONS = {
   Veteran: 'marshal', Elder: 'lieutenant', Champion: 'captain',
 };
 
-async function account() {
+// Who's signed in is remembered for a few minutes so each page can draw the header straight away
+// without asking the server again. Signing out clears it.
+const ME_KEY = 'vintage-me';
+const ME_FOR = 5 * 60 * 1000;
+
+function rememberedMe() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ME_KEY));
+    return saved && Date.now() - saved.at < ME_FOR ? saved.me : null;
+  } catch {
+    return null;
+  }
+}
+
+function forgetMe() {
+  try { sessionStorage.removeItem(ME_KEY); } catch {}
+}
+
+async function fetchMe() {
+  const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+  if (!res.ok) return null;
+  const me = await res.json();
+  try { sessionStorage.setItem(ME_KEY, JSON.stringify({ at: Date.now(), me })); } catch {}
+  return me;
+}
+
+const savedMe = rememberedMe();
+const currentMe = savedMe ? Promise.resolve(savedMe) : fetchMe();
+
+function account() {
   const slot = document.querySelector('.site-header > span');
   if (!slot) return;
   slot.className = 'account';
@@ -88,8 +117,12 @@ async function account() {
     slot.closest('header').after(note);
   }
 
-  const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
-  if (!res.ok) {
+  if (savedMe) return showAccount(slot, savedMe);
+  return currentMe.then((me) => showAccount(slot, me));
+}
+
+function showAccount(slot, me) {
+  if (!me) {
     const signin = document.createElement('a');
     signin.className = 'signin';
     signin.href = `/api/auth/login?next=${encodeURIComponent(location.pathname)}`;
@@ -98,7 +131,6 @@ async function account() {
     return;
   }
 
-  const me = await res.json();
   const avatar = document.createElement('img');
   avatar.alt = '';
   avatar.src = me.avatar
@@ -130,7 +162,10 @@ async function account() {
   const signout = document.createElement('button');
   signout.className = 'fact';
   signout.textContent = 'Sign out';
-  signout.onclick = () => fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(() => location.reload());
+  signout.onclick = () => {
+    forgetMe();
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(() => location.reload());
+  };
   menu.append(signout);
 
   button.onclick = () => {
@@ -190,4 +225,4 @@ function navArrows() {
 }
 
 const settleNav = navArrows();
-account().then(settleNav);
+Promise.resolve(account()).then(settleNav);
