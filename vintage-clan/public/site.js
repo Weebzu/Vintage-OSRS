@@ -148,7 +148,7 @@ async function account() {
   }
 }
 
-// On phones the menu is wider than the screen, so arrows either side scroll it a few links at a time.
+// On phones the menu shows one link at a time; the arrows step to the previous or next one.
 function navArrows() {
   const nav = document.querySelector('.site-header nav');
   if (!nav) return () => {};
@@ -161,7 +161,7 @@ function navArrows() {
     b.type = 'button';
     b.textContent = dir < 0 ? '‹' : '›';
     b.setAttribute('aria-label', dir < 0 ? 'Scroll menu left' : 'Scroll menu right');
-    b.onclick = () => nav.scrollBy({ left: dir * nav.clientWidth * 0.7, behavior: 'smooth' });
+    b.onclick = () => nav.scrollBy({ left: dir * nav.clientWidth, behavior: 'smooth' });
     return b;
   };
   const prev = arrow(-1);

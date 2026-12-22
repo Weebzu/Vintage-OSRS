@@ -99,9 +99,10 @@ button { font: inherit; cursor: pointer; }
   .signin span, .account-button span { display: none; }
   .signin { padding: 0 10px; }
   .account-button { padding: 0 6px; }
-  .site-header nav { gap: 18px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .site-header nav { gap: 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
   .site-header nav::-webkit-scrollbar { display: none; }
-  .site-header nav a { flex: none; scroll-snap-align: start; }
+  .site-header nav a { flex: 0 0 100%; text-align: center; scroll-snap-align: center; border-bottom: 0; }
+  .site-header nav a[aria-current="page"] { text-decoration: underline 2px var(--ember); text-underline-offset: 12px; }
   .nav-arrow { display: block; }
   .tabs { gap: 16px; }
   .tabs button { font-size: 22px; }
