@@ -261,7 +261,7 @@ async function start() {
 
   document.title = `${member.name} · Vintage`;
   document.getElementById('name').textContent = member.name;
-  const rank = RANK_MAP[member.rank] || RANK_MAP.member;
+  const rank = rankInfo(member.rank);
   const rankLine = document.getElementById('rank');
   if (rank.icon) rankLine.append(img(rank.icon));
   rankLine.append(rank.label);
