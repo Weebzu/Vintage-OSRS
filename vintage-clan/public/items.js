@@ -1,4 +1,9 @@
-const ICON_NAMES = { 'scythe of vitur': 'Scythe of Vitur (uncharged)', 'eye of ayak': 'Eye of Ayak (uncharged)' };
+// In-game names the wiki has no single image for. Chompy bird hats all share one name, so they use the first hat's icon.
+const ICON_NAMES = {
+  'scythe of vitur': 'Scythe of Vitur (uncharged)',
+  'eye of ayak': 'Eye of Ayak (uncharged)',
+  'chompy bird hat': 'Chompy bird hat (ogre bowman)',
+};
 
 // 7-column grid. null = empty spacer cell
 const GEAR = [
@@ -81,7 +86,7 @@ function itemIcon(file) {
   node.onerror = () => {
     if (node.dataset.fallback) return void (node.style.visibility = 'hidden');
     node.dataset.fallback = '1';
-    node.src = '/api/icons?wiki=' + encodeURIComponent(file);
+    node.src = '/api/icons?v=2&wiki=' + encodeURIComponent(file);
   };
   return node;
 }
