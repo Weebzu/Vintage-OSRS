@@ -79,7 +79,7 @@ async function account() {
   if (error === 'not_member') {
     const note = document.createElement('div');
     note.className = 'wrap';
-    note.append(Object.assign(document.createElement('p'), { className: 'signin-note fact', textContent: 'You require a rank in the clan discord to access this page' }));
+    note.append(Object.assign(document.createElement('p'), { className: 'signin-note fact', textContent: 'You need to be ranked in the Vintage Discord to sign in.' }));
     slot.closest('header').after(note);
   }
 
