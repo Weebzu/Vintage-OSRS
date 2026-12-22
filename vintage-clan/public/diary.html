@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="/vintage.css">
 <style>
 .diary { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
-.year { margin-top: 12px; }
 .loading { margin-top: 32px; animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
 
@@ -61,7 +60,6 @@
 
 <main class="wrap diary">
 <h1 class="shout page-title">Diary</h1>
-<p class="fact muted year" id="year"></p>
 <p class="fact muted loading" id="loading">Loading…</p>
 <div id="content" hidden>
 <section class="group"><h2 class="shout">Solo diary</h2><div class="grid-wrap"><table class="times" id="solo"></table></div></section>
@@ -97,7 +95,7 @@ function overall(name, counts, tiers) {
 
 function table(id, rows, tiers) {
   const head = el('tr');
-  head.append(el('th', '', 'Activity'), ...tiers.map((t) => el('th', '', t)));
+  head.append(el('th'), ...tiers.map((t) => el('th', '', t)));
   document.getElementById(id).replaceChildren(head, ...rows.map((a) => {
     const tr = el('tr');
     const name = el('td');
@@ -124,7 +122,6 @@ function table(id, rows, tiers) {
 fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
   document.getElementById('loading').hidden = true;
   if (!d) return;
-  document.getElementById('year').textContent = d.year;
   document.getElementById('overall').append(overall('Solo diary', d.solo, d.tiers), overall('Team diary', d.team, d.tiers));
   document.getElementById('sets').append(...d.achievements.map((s) => {
     const box = el('div');
