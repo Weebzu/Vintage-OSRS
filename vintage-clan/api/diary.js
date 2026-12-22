@@ -6,7 +6,7 @@ const { verifySession, requireStaff } = require('./_lib/auth');
 const { cleanRsn, rsnKey } = require('./_lib/rsn');
 const { linkedAccounts, accountsOf } = require('./_lib/accounts');
 
-const TIME = /^\d{1,2}(:\d{2}){1,2}$/;
+const TIME = /^\d{1,2}(:\d{2}){0,2}(\.\d)?$/;
 const IMAGE_HOSTS = ['imgur.com', 'i.imgur.com', 'gyazo.com', 'i.gyazo.com', 'prnt.sc', 'image.prntscr.com', 'vgy.me', 'i.vgy.me', 'cdn.discordapp.com', 'media.discordapp.net'];
 
 const seconds = (t) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
@@ -71,14 +71,14 @@ async function overview(req, res) {
   const { data: subs } = await supabase.from('diary_submissions')
     .select('activity, discord_user_id, tier, status').eq('status', 'approved').in('activity', diary.activities.map((a) => a.id));
   const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => summarise(diary, subs.filter((s) => s.discord_user_id === id)));
-  const reachedAtLeast = (tier, i) => diary.tiers.indexOf(tier) >= i;
-  const tally = (pick) => diary.tiers.map((t, i) => members.filter((m) => pick(m) && reachedAtLeast(pick(m), i)).length);
+  // Each member counts once, under their best tier only
+  const tally = (pick) => diary.tiers.map((t) => members.filter((m) => pick(m) === t).length);
   return res.status(200).json({
     year: diary.year,
     tiers: diary.tiers,
     activities: diary.activities.map((a, n) => ({
       label: label(a), boss: a.boss, solo: a.solo, times: a.times,
-      holders: diary.tiers.map((t, i) => members.filter((m) => reachedAtLeast(m.rows[n].best, i)).length),
+      holders: diary.tiers.map((t) => members.filter((m) => m.rows[n].best === t).length),
     })),
     team: tally((m) => m.team.tier),
     solo: tally((m) => m.solo.tier),
@@ -236,7 +236,16 @@ async function saveSetup(req, res) {
   await supabase.from('diary_achievements').delete().eq('year', diary.year);
   const rows = achievements.filter((s) => s.name).map((s) => ({ year: diary.year, name: s.name, activities: s.activities.map((k) => ids[k]).filter(Boolean) }));
   if (rows.length) await supabase.from('diary_achievements').insert(rows);
-  return res.status(200).json(await withUsage(await loadYear()));
+
+  // Every submission this year is graded again against the new times, so tiers can go up or down.
+  // A time that no longer reaches any tier keeps its record with an empty tier.
+  const updated = await loadYear();
+  const { data: subs } = await supabase.from('diary_submissions').select('id, activity, time, tier').in('activity', updated.activities.map((a) => a.id));
+  for (const s of subs || []) {
+    const tier = reached(updated, updated.activities.find((a) => a.id === s.activity), s.time) || '';
+    if (tier !== s.tier) await supabase.from('diary_submissions').update({ tier }).eq('id', s.id);
+  }
+  return res.status(200).json(await withUsage(updated));
 }
 
 // Copies this year's setup into the next year, makes it active, and deletes last year's screenshots. Results are kept.
