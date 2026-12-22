@@ -10,7 +10,25 @@
 <style>
 .admin { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
 .admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
-.waiting-line { margin: 28px 0 8px; }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 8px; min-height: 44px; }
+.review-head p { margin: 0; }
+.log { margin: 8px 0 32px; border-top: 1px solid var(--line); }
+.log details { border-bottom: 1px solid var(--line); }
+.log summary { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) auto; gap: 16px; padding: 12px 0; cursor: pointer; list-style: none; font: 500 12px 'DM Mono', monospace; letter-spacing: 0.04em; }
+.log summary::-webkit-details-marker { display: none; }
+.log summary:hover { color: var(--ember); }
+.log .approved { color: var(--text); }
+.log .rejected { color: var(--ember); }
+.log-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 4px 0 20px; }
+.log-body dl { margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 16px; }
+.log-body dt { color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px; }
+.log-body dd { margin: 0; }
+#logMore { margin-top: 12px; }
+@media (max-width: 700px) {
+  .log summary { grid-template-columns: 64px minmax(0, 1fr); }
+  .log summary span:nth-child(n+3) { grid-column: 2; }
+  .log-body { grid-template-columns: minmax(0, 1fr); }
+}
 [hidden] { display: none !important; }
 .field.bad { border-color: var(--ember); }
 .scale input.bad { outline: 1px solid var(--text); }
@@ -97,7 +115,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </div></div>
 
 <section id="reviewPanel">
-<p class="fact muted waiting-line" id="waitingLine"></p>
+<div class="review-head"><p class="fact muted" id="waitingLine"></p><button class="control" id="logButton" aria-expanded="false">Logs</button></div>
+<div class="log" id="log" hidden><div id="logList"></div><button class="control" id="logMore" hidden>Load more</button></div>
 <div class="queue" id="queue"></div>
 </section>
 
@@ -206,6 +225,54 @@ function card(s) {
   return row;
 }
 
+
+// Decision log
+
+let logBefore = null;
+async function loadLog() {
+  const more = document.getElementById('logMore');
+  more.disabled = true;
+  const rows = await fetch(`/api/diary?action=log${logBefore ? `&before=${encodeURIComponent(logBefore)}` : ''}`, { credentials: 'same-origin' }).then((r) => r.json());
+  more.disabled = false;
+  more.hidden = rows.length < 50;
+  if (rows.length) logBefore = rows[rows.length - 1].decided_at;
+  document.getElementById('logList').append(...rows.map((s) => {
+    const item = el('details');
+    const summary = el('summary');
+    const verdict = s.status === 'approved' ? 'Approved' : 'Rejected';
+    summary.append(el('span', 'muted', shortDate(s.decided_at)), el('span', s.status, verdict), el('span', '', `${s.rsn} · ${s.activity} · ${s.tier}`), el('span', 'muted', `by ${s.decided_by}`));
+    const body = el('div', 'log-body');
+    const shot = el('a', 'shot');
+    if (s.image) {
+      shot.href = s.image;
+      const img = el('img');
+      img.src = s.image;
+      img.alt = '';
+      shot.append(img);
+    }
+    const facts = el('dl');
+    const who = el('a', '', s.rsn);
+    who.href = `/player/${encodeURIComponent(s.rsn)}`;
+    const player = el('dd');
+    player.append(who);
+    facts.append(el('dt', '', 'Player'), player);
+    [['Activity', s.activity], ['Time', s.time], ['Tier', s.tier], ['Submitted', shortDate(s.created_at)], [verdict, `${shortDate(s.decided_at)} by ${s.decided_by}`]]
+      .forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
+    body.append(shot, facts);
+    item.append(summary, body);
+    return item;
+  }));
+}
+
+const logButton = document.getElementById('logButton');
+logButton.onclick = () => {
+  const box = document.getElementById('log');
+  box.hidden = !box.hidden;
+  logButton.setAttribute('aria-expanded', !box.hidden);
+  logButton.setAttribute('aria-pressed', !box.hidden);
+  if (!box.hidden && !logBefore) loadLog();
+};
+document.getElementById('logMore').onclick = loadLog;
 
 // Diary setup
 

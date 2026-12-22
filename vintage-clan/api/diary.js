@@ -44,7 +44,9 @@ function summarise(diary, submissions) {
     const top = mine.filter((s) => s.status === 'approved').sort((x, y) => rank(y.tier) - rank(x.tier))[0];
     const best = top?.tier || null;
     const pending = mine.find((s) => s.status === 'pending')?.tier || null;
-    return { id: a.id, label: label(a), solo: a.solo, best, pending, proof: top ? { time: top.time, image: top.image, at: top.decided_at } : null };
+    const latest = [...mine].sort((x, y) => new Date(y.created_at) - new Date(x.created_at))[0];
+    const rejected = latest?.status === 'rejected' ? latest.decided_at : null;
+    return { id: a.id, label: label(a), solo: a.solo, best, pending, rejected, proof: top ? { time: top.time, image: top.image, at: top.decided_at } : null };
   });
   const group = (solo) => {
     const list = rows.filter((r) => r.solo === solo);
@@ -97,7 +99,7 @@ async function member(req, res) {
   if (!owner || !diary) return res.status(200).json({ tags: [], badges: [] });
 
   const { data: subs } = await supabase.from('diary_submissions')
-    .select('activity, tier, status, time, image, decided_at, diary_activities!inner(year)').eq('discord_user_id', owner).neq('status', 'rejected');
+    .select('activity, tier, status, time, image, decided_at, created_at, diary_activities!inner(year)').eq('discord_user_id', owner);
   const current = summarise(diary, subs.filter((s) => s.diary_activities.year === diary.year));
 
   const tags = [['Team diary', current.team.tier], ['Solo diary', current.solo.tier]]
@@ -166,6 +168,21 @@ async function fetchImage(req, res) {
   if (!r.ok || !type.startsWith('image/') || Number(r.headers.get('content-length') || 0) > 10_000_000) return res.status(400).json({ error: 'link' });
   res.setHeader('Content-Type', type);
   return res.status(200).send(await r.buffer());
+}
+
+// Decided submissions, newest first, 50 at a time; `before` is the oldest decision already shown.
+async function log(req, res) {
+  if (!requireStaff(req, res)) return;
+  let query = supabase.from('diary_submissions')
+    .select('id, rsn, time, tier, image, status, decided_by, decided_at, created_at, diary_activities(boss, size)')
+    .neq('status', 'pending').order('decided_at', { ascending: false }).limit(50);
+  if (req.query.before) query = query.lt('decided_at', req.query.before);
+  const { data, error } = await query;
+  if (error) return res.status(500).json({ error: error.message });
+  const paths = data.map((s) => s.image).filter(Boolean);
+  const { data: signed } = paths.length ? await supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] };
+  const urls = Object.fromEntries((signed || []).map((u) => [u.path, u.signedUrl]));
+  return res.status(200).json(data.map(({ diary_activities: a, image, ...s }) => ({ ...s, activity: label(a), image: urls[image] || null })));
 }
 
 async function queue(req, res) {
@@ -254,6 +271,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET' && action === 'overview') return overview(req, res);
   if (req.method === 'GET' && action === 'image') return fetchImage(req, res);
   if (req.method === 'GET' && action === 'queue') return queue(req, res);
+  if (req.method === 'GET' && action === 'log') return log(req, res);
   if (req.method === 'POST' && action === 'submit') return submit(req, res);
   if (req.method === 'POST' && action === 'decide') return decide(req, res);
   if (req.method === 'POST' && action === 'setup') return saveSetup(req, res);
