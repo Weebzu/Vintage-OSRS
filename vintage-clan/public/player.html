@@ -46,7 +46,8 @@
 .bar i { display: block; height: 100%; background: var(--ember); }
 .diary-split { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
 .diary-split h3 { font-size: 30px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0; }
-.diaries { width: 100%; border-collapse: collapse; }
+.diaries { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.diaries th:first-child { width: 40%; }
 .diaries th { padding: 12px 12px 12px 0; text-align: left; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border-bottom: 1px solid var(--line); }
 .diaries td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); }
 .tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line-strong); color: var(--stone); }
@@ -258,6 +259,15 @@ async function start() {
   diary(main.rsn);
 }
 
+// Points still needed for the next overall tier; each tier needs (number of activities × tier number) points.
+function progress(group, tiers) {
+  const perTier = group.of / tiers.length;
+  const next = tiers[tiers.indexOf(group.tier) + 1];
+  if (!next) return group.tier;
+  const needed = perTier * (tiers.indexOf(next) + 1) - group.score;
+  return `${needed} ${needed === 1 ? 'point' : 'points'} to ${next}`;
+}
+
 async function diary(rsn) {
   const d = await getJson(`/api/diary?action=member&rsn=${encodeURIComponent(rsn)}`);
   document.getElementById('tags').replaceChildren(...d.tags.map((t) => el('span', t.top ? 'tag top' : 'tag', t.text)));
@@ -276,21 +286,18 @@ async function diary(rsn) {
   };
   const top = d.tiers[d.tiers.length - 1];
   document.getElementById('achievements').replaceChildren(
-    ...[['Team diary', d.team], ['Solo diary', d.solo]].map(([name, g]) => card(name, `${g.tier || 'None yet'} · ${g.score}/${g.of}`, g.tier === top, g.of ? g.score / g.of : 0)),
+    ...[['Team diary', d.team], ['Solo diary', d.solo]].map(([name, g]) => card(name, progress(g, d.tiers), g.tier === top, g.of ? g.score / g.of : 0)),
     ...d.achievements.map((a) => card(a.name, `${a.done} of ${a.of} ${top} times`, a.of && a.done === a.of, a.of ? a.done / a.of : 0)),
   );
 
   const table = (id, solo) => {
     const head = el('tr');
-    ['Activity', 'Best tier', 'Waiting'].forEach((h) => head.append(el('th', '', h)));
+    ['Activity', 'Best tier'].forEach((h) => head.append(el('th', '', h)));
     document.getElementById(id).replaceChildren(head, ...d.rows.filter((r) => r.solo === solo).map((r) => {
       const tr = el('tr');
-      const cell = (tier, cls) => {
-        const td = el('td');
-        td.append(tier ? el('span', `tier ${cls}`, tier) : el('span', 'muted', '–'));
-        return td;
-      };
-      tr.append(el('td', '', r.label), cell(r.best, 'got'), cell(r.pending, 'pending'));
+      const best = el('td');
+      best.append(r.best ? el('span', 'tier got', r.best) : el('span', 'muted', '–'));
+      tr.append(el('td', '', r.label), best);
       return tr;
     }));
   };
