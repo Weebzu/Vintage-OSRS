@@ -1,12 +1,12 @@
 const supabase = require('./supabase');
 const { rsnKey } = require('./rsn');
 
-// A member's accounts are every RSN Butterbot links to their Discord, plus alts they added on the site.
+// A member's accounts are every RSN Butterbot links to their Discord, plus site alts Staff have approved.
 // The main is the Butterbot RSN that isn't on the roster's alt list.
 async function linkedAccounts() {
   const [{ data: bot }, { data: site }, { data: hidden }] = await Promise.all([
     supabase.from('member_accounts').select('rsn, discord_user_id').not('discord_user_id', 'is', null),
-    supabase.from('member_alts').select('rsn, discord_user_id'),
+    supabase.from('member_alts').select('rsn, discord_user_id').eq('status', 'approved'),
     supabase.from('roster_alts').select('rsn'),
   ]);
   const altNames = new Set((hidden || []).map((a) => rsnKey(a.rsn)));

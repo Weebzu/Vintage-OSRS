@@ -111,10 +111,12 @@ module.exports = async (req, res) => {
     if (!session) return res.status(401).json({ error: 'Not authenticated' });
     const { discord_id, username, name, avatar, rank, is_staff, is_events } = session;
     const main = accountsOf(await linkedAccounts(), discord_id).find((a) => a.main);
-    const { count: waiting } = is_staff
-      ? await supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending')
-      : { count: 0 };
-    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events, rsn: main?.rsn || null, waiting: waiting || 0 });
+    const counts = is_staff ? await Promise.all([
+      supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('member_alts').select('rsn', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]) : [];
+    const waiting = counts.reduce((sum, c) => sum + (c.count || 0), 0);
+    return res.status(200).json({ discord_id, username, name, avatar, rank, is_staff, is_events, rsn: main?.rsn || null, waiting });
   }
 
   // POST /api/auth?action=logout — clear session cookie

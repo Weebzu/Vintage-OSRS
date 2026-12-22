@@ -46,7 +46,7 @@ async function withClanData(members) {
   const [{ data: accounts }, { data: alts }, { data: siteAlts }, { data: butterbot }] = await Promise.all([
     supabase.from('member_accounts').select('rsn, discord_user_id').not('discord_user_id', 'is', null),
     supabase.from('roster_alts').select('rsn'),
-    supabase.from('member_alts').select('rsn'),
+    supabase.from('member_alts').select('rsn').eq('status', 'approved'),
     supabase.from('members').select('discord_user_id, points, joined_at, rank'),
   ]);
   const altNames = new Set([...(alts || []), ...(siteAlts || [])].map(a => rsnKey(a.rsn)));

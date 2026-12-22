@@ -27,6 +27,14 @@
 .accounts > div { min-width: 200px; padding: 16px 18px; border: 1px solid var(--line); }
 .accounts strong { display: block; font-size: 20px; margin-bottom: 6px; }
 .accounts .remove { margin-top: 12px; }
+.accounts .top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.stats-button { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+.stats-button:hover { border-color: var(--ember); }
+#stats { width: min(420px, calc(100vw - 32px)); }
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 20px 24px 24px; }
+.skills div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--surface); font: 500 16px 'DM Mono', monospace; }
+.skills .total { grid-column: 1 / -1; color: var(--ember); }
+.skills img { width: 20px; height: 20px; object-fit: contain; }
 .add-alt { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
 .add-alt[hidden] { display: none; }
 .add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; }
@@ -134,10 +142,10 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="numbers" id="numbers"></div>
 
 <div class="profile-tabs"><div class="tabs" role="tablist" id="tabs">
+<button class="shout" role="tab" aria-selected="false" aria-controls="diaryPanel" id="diaryTab" hidden>Diary</button>
 <button class="shout" role="tab" aria-selected="true" aria-controls="accountsPanel">Accounts</button>
 <button class="shout" role="tab" aria-selected="false" aria-controls="recentPanel">Recent</button>
-<button class="shout" role="tab" aria-selected="false" aria-controls="bossesPanel">Boss records</button>
-<button class="shout" role="tab" aria-selected="false" aria-controls="diaryPanel" id="diaryTab" hidden>Diary</button>
+<button class="shout" role="tab" aria-selected="false" aria-controls="bossesPanel">Boss KCs</button>
 </div></div>
 
 <section class="panel" id="accountsPanel" role="tabpanel">
@@ -182,6 +190,11 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="proof-head"><h2 class="shout" id="proofTitle"></h2><button id="proofClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
 <img id="proofImage" alt="">
 <p class="fact muted proof-meta" id="proofMeta"></p>
+</dialog>
+
+<dialog id="stats" aria-labelledby="statsTitle">
+<div class="proof-head"><h2 class="shout" id="statsTitle"></h2><button id="statsClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+<div class="skills" id="skills"></div>
 </dialog>
 
 <p class="fact muted" id="missing" hidden>Player not found</p>
@@ -252,7 +265,10 @@ async function start() {
   }
 
   currentMe.then((me) => {
-    if (me && (me.is_staff || (me.rsn && rsnKey(me.rsn) === rsnKey(wanted)))) document.getElementById('diaryTab').hidden = false;
+    if (me && (me.is_staff || (me.rsn && rsnKey(me.rsn) === rsnKey(wanted)))) {
+      document.getElementById('diaryTab').hidden = false;
+      document.getElementById('diaryTab').click();
+    }
   });
   const [members, profile] = await Promise.all([getJson('/api/members'), getJson(`/api/player?rsn=${encodeURIComponent(wanted)}`)]);
   const main = profile.accounts.find((a) => a.main);
@@ -278,7 +294,7 @@ async function start() {
 
   showAccounts(profile.accounts, profile.own);
   document.getElementById('addAlt').hidden = !profile.own;
-  recent(profile.accounts.map((a) => a.rsn));
+  recent(profile.accounts.filter((a) => !a.pending).map((a) => a.rsn));
   bossRecords(member.bosses || {});
   diary(main.rsn);
 }
@@ -435,7 +451,16 @@ async function shrink(blob) {
 function showAccounts(accounts, own) {
   document.getElementById('accounts').replaceChildren(...accounts.map((a) => {
     const card = el('div');
-    card.append(el('strong', '', a.rsn), el('span', 'fact muted', a.main ? 'Main' : 'Alt'));
+    const top = el('div', 'top');
+    top.append(el('strong', '', a.rsn));
+    if (!a.pending) {
+      const open = el('button', 'stats-button');
+      open.onclick = () => showStats(a.rsn);
+      open.setAttribute('aria-label', `${a.rsn} stats`);
+      open.append(img('/icons/metrics/overall.png'));
+      top.append(open);
+    }
+    card.append(top, el('span', 'fact muted', a.pending ? 'Alt · Pending' : a.main ? 'Main' : 'Alt'));
     if (own && a.added) {
       const remove = el('button', 'control remove', 'Remove');
       remove.onclick = () => changeAlt('DELETE', a.rsn, remove);
@@ -443,6 +468,28 @@ function showAccounts(accounts, own) {
     }
     return card;
   }));
+}
+
+// OSRS skill panel order, read across the rows
+const SKILLS = ['attack', 'hitpoints', 'mining', 'strength', 'agility', 'smithing', 'defence', 'herblore', 'fishing', 'ranged', 'thieving', 'cooking', 'prayer', 'crafting', 'firemaking', 'magic', 'fletching', 'woodcutting', 'runecrafting', 'slayer', 'farming', 'construction', 'hunter', 'sailing'];
+const statsBox = document.getElementById('stats');
+document.getElementById('statsClose').onclick = () => statsBox.close();
+statsBox.onclick = (e) => { if (e.target === statsBox) statsBox.close(); };
+
+async function showStats(rsn) {
+  document.getElementById('statsTitle').textContent = rsn;
+  const skills = document.getElementById('skills');
+  skills.replaceChildren(el('span', 'fact muted', 'Loading…'));
+  statsBox.showModal();
+  const res = await fetch(`/api/player?action=stats&rsn=${encodeURIComponent(rsn)}`);
+  if (!res.ok) return skills.replaceChildren(el('span', 'fact muted', res.status === 404 ? 'Not on the hiscores' : 'Try again later'));
+  const levels = await res.json();
+  const cell = (icon, value, cls) => {
+    const d = el('div', cls);
+    d.append(img(`/icons/metrics/${icon}.png`), el('span', '', value));
+    return d;
+  };
+  skills.replaceChildren(...SKILLS.map((s) => cell(s, levels[s] ?? 1)), cell('overall', `Total ${levels.overall ?? '–'}`, 'total'));
 }
 
 async function changeAlt(method, rsn, button) {
