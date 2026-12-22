@@ -98,6 +98,9 @@ button, input, select, textarea { font-family: inherit; border-radius: 0 !import
 .account-button { padding-left: 6px; }
 .account-button img { width: 28px; height: 28px; border-radius: 50%; }
 .account-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 180px; padding: 4px 0; background: var(--bg); border: 1px solid var(--line-strong); }
+.nav-wrap { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.nav-arrow { display: none; flex: none; width: 28px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--text); font: 500 22px 'DM Mono', monospace; cursor: pointer; }
+.nav-arrow[disabled] { visibility: hidden; }
 .site-header nav .waiting { margin-left: 8px; padding: 2px 6px; background: var(--ember); color: var(--ember-dark); font: 500 11px 'DM Mono', monospace; text-align: center; }
 .account-menu[hidden] { display: none; }
 .account-menu > * { padding: 11px 18px; text-align: left; text-decoration: none; color: var(--stone); background: none; border: 0; cursor: pointer; }
@@ -108,4 +111,11 @@ button, input, select, textarea { font-family: inherit; border-radius: 0 !import
   .signin span, .account-button span { display: none; }
   .signin { padding: 0 10px; }
   .account-button { padding: 0 6px; }
+}
+@media (max-width: 800px) {
+  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; }
+  .site-header nav { gap: 18px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-header nav a { flex: none; scroll-snap-align: start; }
+  .nav-arrow { display: block; }
 }

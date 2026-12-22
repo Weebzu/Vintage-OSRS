@@ -148,4 +148,38 @@ async function account() {
   }
 }
 
-account();
+// On phones the menu is wider than the screen, so arrows either side scroll it a few links at a time.
+function navArrows() {
+  const nav = document.querySelector('.site-header nav');
+  if (!nav) return () => {};
+  const wrap = document.createElement('div');
+  wrap.className = 'nav-wrap';
+  nav.replaceWith(wrap);
+  const arrow = (dir) => {
+    const b = document.createElement('button');
+    b.className = 'nav-arrow';
+    b.type = 'button';
+    b.textContent = dir < 0 ? '‹' : '›';
+    b.setAttribute('aria-label', dir < 0 ? 'Scroll menu left' : 'Scroll menu right');
+    b.onclick = () => nav.scrollBy({ left: dir * nav.clientWidth * 0.7, behavior: 'smooth' });
+    return b;
+  };
+  const prev = arrow(-1);
+  const next = arrow(1);
+  wrap.append(prev, nav, next);
+  const update = () => {
+    prev.disabled = nav.scrollLeft <= 1;
+    next.disabled = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 1;
+  };
+  nav.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  const settle = () => {
+    nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    update();
+  };
+  settle();
+  return settle;
+}
+
+const settleNav = navArrows();
+account().then(settleNav);
