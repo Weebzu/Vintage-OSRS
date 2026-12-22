@@ -46,6 +46,17 @@
 .bar i { display: block; height: 100%; background: var(--ember); }
 .diary-split { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
 .diary-split h3 { font-size: 30px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0; }
+dialog { width: min(760px, calc(100vw - 32px)); max-height: 90vh; padding: 0; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.proof-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.proof-head h2 { font-size: 28px; color: var(--ember); }
+.proof-head button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+.proof-head button:hover { border-color: var(--ember); color: var(--ember); }
+#proofImage { display: block; width: 100%; max-height: 65vh; object-fit: contain; background: var(--surface); }
+.proof-meta { margin: 0; padding: 16px 24px; }
+.best { display: inline-flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px 'DM Mono', monospace; }
+button.best { cursor: zoom-in; }
+button.best:hover .tier { background: var(--ember); color: var(--ember-dark); }
 .diaries { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .diaries th:first-child { width: 40%; }
 .diaries th { padding: 12px 12px 12px 0; text-align: left; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border-bottom: 1px solid var(--line); }
@@ -163,6 +174,12 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </section>
 </div>
 
+<dialog id="proof" aria-labelledby="proofTitle">
+<div class="proof-head"><h2 class="shout" id="proofTitle"></h2><button id="proofClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+<img id="proofImage" alt="">
+<p class="fact muted proof-meta" id="proofMeta"></p>
+</dialog>
+
 <p class="fact muted" id="missing" hidden>Player not found</p>
 <p class="fact muted loading" id="loading">Loading…</p>
 </main>
@@ -259,6 +276,17 @@ async function start() {
   diary(main.rsn);
 }
 
+const proof = document.getElementById('proof');
+document.getElementById('proofClose').onclick = () => proof.close();
+proof.onclick = (e) => { if (e.target === proof) proof.close(); };
+
+function showProof(row) {
+  document.getElementById('proofTitle').textContent = `${row.label} · ${row.best}`;
+  document.getElementById('proofImage').src = row.proof.image;
+  document.getElementById('proofMeta').textContent = `${row.proof.time} · Approved by ${row.proof.by} · ${shortDate(row.proof.at)}`;
+  proof.showModal();
+}
+
 // Points still needed for the next overall tier; each tier needs (number of activities × tier number) points.
 function progress(group, tiers) {
   const perTier = group.of / tiers.length;
@@ -296,7 +324,16 @@ async function diary(rsn) {
     document.getElementById(id).replaceChildren(head, ...d.rows.filter((r) => r.solo === solo).map((r) => {
       const tr = el('tr');
       const best = el('td');
-      best.append(r.best ? el('span', 'tier got', r.best) : el('span', 'muted', '–'));
+      if (!r.best) best.append(el('span', 'muted', '–'));
+      else {
+        const result = el(r.proof?.image ? 'button' : 'span', 'best');
+        result.append(el('span', 'tier got', r.best), el('span', '', r.proof.time));
+        if (r.proof?.image) {
+          result.type = 'button';
+          result.onclick = () => showProof(r);
+        }
+        best.append(result);
+      }
       tr.append(el('td', '', r.label), best);
       return tr;
     }));

@@ -41,9 +41,10 @@ function summarise(diary, submissions) {
   const rank = (tier) => diary.tiers.indexOf(tier);
   const rows = diary.activities.map((a) => {
     const mine = submissions.filter((s) => s.activity === a.id);
-    const best = mine.filter((s) => s.status === 'approved').sort((x, y) => rank(y.tier) - rank(x.tier))[0]?.tier || null;
+    const top = mine.filter((s) => s.status === 'approved').sort((x, y) => rank(y.tier) - rank(x.tier))[0];
+    const best = top?.tier || null;
     const pending = mine.find((s) => s.status === 'pending')?.tier || null;
-    return { id: a.id, label: label(a), solo: a.solo, best, pending };
+    return { id: a.id, label: label(a), solo: a.solo, best, pending, proof: top ? { time: top.time, image: top.image, by: top.decided_by, at: top.decided_at } : null };
   });
   const group = (solo) => {
     const list = rows.filter((r) => r.solo === solo);
@@ -96,7 +97,7 @@ async function member(req, res) {
   if (!owner || !diary) return res.status(200).json({ tags: [], badges: [] });
 
   const { data: subs } = await supabase.from('diary_submissions')
-    .select('activity, tier, status, diary_activities!inner(year)').eq('discord_user_id', owner).neq('status', 'rejected');
+    .select('activity, tier, status, time, image, decided_by, decided_at, diary_activities!inner(year)').eq('discord_user_id', owner).neq('status', 'rejected');
   const current = summarise(diary, subs.filter((s) => s.diary_activities.year === diary.year));
 
   const tags = [['Team diary', current.team.tier], ['Solo diary', current.solo.tier]]
@@ -113,6 +114,10 @@ async function member(req, res) {
   const session = verifySession(req);
   const canSee = session && (session.discord_id === owner || session.is_staff);
   if (!canSee) return res.status(200).json({ tags, badges });
+  const paths = current.rows.map((row) => row.proof?.image).filter(Boolean);
+  const { data: signed } = paths.length ? await supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] };
+  const urls = Object.fromEntries((signed || []).map((u) => [u.path, u.signedUrl]));
+  current.rows.forEach((row) => { if (row.proof) row.proof.image = urls[row.proof.image] || null; });
   return res.status(200).json({
     tags, badges, year: diary.year, tiers: diary.tiers, ...current,
     activities: diary.activities.map((a) => ({ id: a.id, label: label(a), times: a.times })),
