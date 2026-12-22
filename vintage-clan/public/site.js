@@ -49,8 +49,11 @@ function dropdown(select) {
       return item;
     }));
     list.hidden = false;
+    // Opens upwards when there isn't room below, and focusing the current option mustn't scroll the page
+    const box = button.getBoundingClientRect();
+    list.classList.toggle('up', innerHeight - box.bottom < list.offsetHeight + 8 && box.top > innerHeight - box.bottom);
     button.setAttribute('aria-expanded', 'true');
-    list.querySelector('[aria-selected="true"]')?.focus();
+    list.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
   };
 
   list.onkeydown = (e) => {
