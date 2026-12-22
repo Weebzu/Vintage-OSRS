@@ -135,34 +135,42 @@ function el(tag, cls, text) {
 }
 const app = document.getElementById('app');
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const plain = (text) => text.replace(/<a?:\w+:\d+>/g, '').replace(/[*_`]/g, '').trim().replace(/:$/, '');
+const plain = (text) => text.replace(/<a?:\w+:\d+>/g, '').replace(/[*_`~|]/g, '').trim().replace(/:$/, '');
+
+// Discord formatting: the same marker has to open and close, so **__text__** is bold and underlined
+const MARKS = { '***': ['strong', 'em'], '**': ['strong'], __: ['u'], '~~': ['s'], '||': ['span'] };
 
 function inline(text) {
   const out = document.createDocumentFragment();
-  const pattern = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|<(a?):(\w+):(\d+)>|(?:\*\*|__)(.+?)(?:\*\*|__)|`([^`]+)`|(https?:\/\/[^\s)]+)|\*([^*\s][^*]*?)\*|\b_([^_\s][^_]*?)_\b/g;
+  const pattern = /\[(?<label>[^\]]+)\]\((?<href>https?:\/\/[^)\s]+)\)|<(?<animated>a?):(?<emoji>\w+):(?<id>\d+)>|(?<mark>\*\*\*|\*\*|__|~~|\|\|)(?<marked>.+?)\k<mark>|`(?<code>[^`]+)`|(?<url>https?:\/\/[^\s)]+)|\*(?<star>[^*\s][^*]*?)\*|\b_(?<under>[^_\s][^_]*?)_\b/g;
   let last = 0;
   for (const m of text.matchAll(pattern)) {
+    const g = m.groups;
     out.append(text.slice(last, m.index));
-    if (m[1]) {
+    if (g.label) {
       const a = el('a');
-      a.href = m[2];
-      a.append(inline(m[1]));
+      a.href = g.href;
+      a.append(inline(g.label));
       out.append(a);
-    } else if (m[5]) {
+    } else if (g.id) {
       const img = el('img', 'emoji');
-      img.src = `${LIBRARY}emojis/${m[5]}.${m[3] ? 'gif' : 'png'}`;
-      img.alt = m[4];
+      img.src = `${LIBRARY}emojis/${g.id}.${g.animated ? 'gif' : 'png'}`;
+      img.alt = g.emoji;
       out.append(img);
-    } else if (m[6]) {
-      const b = el('strong');
-      b.append(inline(m[6]));
-      out.append(b);
-    } else if (m[7]) out.append(el('code', '', m[7]));
-    else if (m[8]) {
-      const a = el('a', '', m[8].replace(/^https?:\/\/(www\.)?/, '').slice(0, 48));
-      a.href = m[8];
+    } else if (g.mark) {
+      const tags = MARKS[g.mark].map((tag) => el(tag));
+      tags.reduce((outer, inner) => { outer.append(inner); return inner; }).append(inline(g.marked));
+      out.append(tags[0]);
+    } else if (g.code) out.append(el('code', '', g.code));
+    else if (g.url) {
+      const a = el('a', '', g.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48));
+      a.href = g.url;
       out.append(a);
-    } else out.append(el('em', '', m[9] || m[10]));
+    } else {
+      const em = el('em');
+      em.append(inline(g.star || g.under));
+      out.append(em);
+    }
     last = m.index + m[0].length;
   }
   out.append(text.slice(last));
