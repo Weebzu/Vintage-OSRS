@@ -13,20 +13,24 @@
 .loading { margin-top: 32px; animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.35; } }
 
-.overall { margin-top: 56px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.overall > div { padding: 20px; border: 1px solid var(--line); }
-.overall h2 { font-size: 30px; margin: 0 0 16px; }
-.counts { display: grid; grid-template-columns: repeat(var(--tiers), minmax(0, 1fr)); gap: 12px; }
-.counts .num { display: block; font-size: 32px; }
+.overall { margin-top: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.overall > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); }
+.overall h2 { font-size: 18px; margin: 0; }
+.counts { display: flex; gap: 20px; }
+.counts > div { display: flex; align-items: baseline; gap: 6px; }
+.counts .num { font: 500 15px 'DM Mono', monospace; }
+.counts .fact { font-size: 10px; }
 .counts .top .num { color: var(--ember); }
 .sets { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
-.sets > div { flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: baseline; padding: 16px 20px; border: 1px solid var(--line); }
-.sets .num { font-size: 26px; color: var(--ember); }
+.sets > div { flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--line); }
+.sets .shout { font-size: 18px; }
+.sets .num { font: 500 15px 'DM Mono', monospace; color: var(--ember); }
 
 .group { margin-top: 64px; }
 .group h2 { font-size: 40px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--text); }
 .grid-wrap { overflow-x: auto; }
-.times { width: 100%; min-width: 720px; border-collapse: collapse; }
+.times { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; }
+.times th:first-child { width: 32%; }
 .times th { padding: 16px 12px 12px 0; text-align: center; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ember); }
 .times th:first-child { text-align: left; color: var(--stone); }
 .times td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); text-align: center; }
@@ -37,7 +41,7 @@
 .holders { display: block; margin-top: 4px; font-size: 10px; }
 @media (max-width: 800px) {
   .overall { grid-template-columns: minmax(0, 1fr); }
-  .counts .num { font-size: 26px; }
+  .overall > div { flex-direction: column; align-items: flex-start; }
 }
 </style>
 </head>
@@ -60,10 +64,10 @@
 <p class="fact muted year" id="year"></p>
 <p class="fact muted loading" id="loading">Loading…</p>
 <div id="content" hidden>
+<section class="group"><h2 class="shout">Solo diary</h2><div class="grid-wrap"><table class="times" id="solo"></table></div></section>
+<section class="group"><h2 class="shout">Team diary</h2><div class="grid-wrap"><table class="times" id="team"></table></div></section>
 <div class="overall" id="overall"></div>
 <div class="sets" id="sets"></div>
-<section class="group"><h2 class="shout">Team diary</h2><div class="grid-wrap"><table class="times" id="team"></table></div></section>
-<section class="group"><h2 class="shout">Solo diary</h2><div class="grid-wrap"><table class="times" id="solo"></table></div></section>
 </div>
 </main>
 
@@ -82,7 +86,6 @@ const members = (n) => `${n} ${n === 1 ? 'member' : 'members'}`;
 function overall(name, counts, tiers) {
   const box = el('div');
   const grid = el('div', 'counts');
-  grid.style.setProperty('--tiers', tiers.length);
   tiers.forEach((t, i) => {
     const cell = el('div', i === tiers.length - 1 ? 'top' : '');
     cell.append(el('span', 'num', counts[i]), el('span', 'fact muted', t));
@@ -122,10 +125,10 @@ fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
   document.getElementById('loading').hidden = true;
   if (!d) return;
   document.getElementById('year').textContent = d.year;
-  document.getElementById('overall').append(overall('Team diary', d.team, d.tiers), overall('Solo diary', d.solo, d.tiers));
+  document.getElementById('overall').append(overall('Solo diary', d.solo, d.tiers), overall('Team diary', d.team, d.tiers));
   document.getElementById('sets').append(...d.achievements.map((s) => {
     const box = el('div');
-    box.append(el('span', 'shout', s.name), el('span', 'num shout', s.holders));
+    box.append(el('span', 'shout', s.name), el('span', 'num', s.holders));
     return box;
   }));
   table('team', d.activities.filter((a) => !a.solo), d.tiers);
