@@ -35,6 +35,15 @@ dialog { width: min(640px, calc(100vw - 32px)); max-height: 85vh; padding: 0; bo
 dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--line); }
 .dialog-head h2 { font-size: 40px; color: var(--ember); }
+.dialog-actions { display: flex; align-items: center; gap: 8px; }
+.dialog-actions .btn { min-height: 44px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .dialog-head { flex-wrap: wrap; gap: 16px; }
+  .dialog-head h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dialog-actions { display: contents; }
+  #playerProfile { order: 3; flex: 1 1 100%; justify-content: center; }
+}
+.kc.top3 { grid-template-columns: minmax(0, 1fr); }
 .dialog-head button:hover { border-color: var(--ember); color: var(--ember); }
 .dialog-head button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--text); }
 .dialog-body { padding: 24px; }
@@ -95,7 +104,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 </main>
 
 <dialog id="player" aria-labelledby="playerName">
-<div class="dialog-head"><h2 class="shout" id="playerName"></h2><button id="playerClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+<div class="dialog-head"><h2 class="shout" id="playerName"></h2><div class="dialog-actions"><a class="btn btn-ember" id="playerProfile">View profile</a><button id="playerClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div>
 <div class="dialog-body" id="playerBody"></div>
 </dialog>
 
@@ -186,7 +195,8 @@ function openPlayer(m) {
     totals.append(box);
   });
   const list = el('div', 'kc');
-  bosses.forEach(([name, kc]) => {
+  list.classList.add('top3');
+  bosses.slice(0, 3).forEach(([name, kc]) => {
     const row = el('div');
     row.append(icon(BOSS_ICONS[name] || ''), el('span', '', name), el('span', 'num value', Number(kc).toLocaleString()));
     list.append(row);
@@ -195,12 +205,9 @@ function openPlayer(m) {
   temple.href = 'https://templeosrs.com/player/overview.php?player=' + encodeURIComponent(m.name);
   temple.target = '_blank';
   temple.rel = 'noopener';
-  const profile = el('a', 'btn btn-ember', 'View profile');
-  profile.href = `/player/${encodeURIComponent(m.name)}`;
-  const links = el('div');
-  links.style.cssText = 'display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:24px';
-  links.append(profile, temple);
-  document.getElementById('playerBody').replaceChildren(totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), links);
+  temple.style.cssText = 'display:inline-block;margin-top:24px';
+  document.getElementById('playerProfile').href = `/player/${encodeURIComponent(m.name)}`;
+  document.getElementById('playerBody').replaceChildren(totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), temple);
   dialog.showModal();
 }
 
