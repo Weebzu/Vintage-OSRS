@@ -11,7 +11,7 @@ const RANK_MAP = {
   deputy_owner: {label:'Senior Staff',  icon:'/icons/ranks/deputy_owner.png'},
   administrator:{label:'Staff',         icon:'/icons/ranks/administrator.png'},
   soul:         {label:'Events Team',   icon:'/icons/ranks/soul.png'},
-  astral:       {label:'Astral',        icon:'/icons/ranks/astral.png'},
+  astral:       {label:'Coach',         icon:'/icons/ranks/astral.png'},
   smiter:       {label:'Event Winner',  icon:'/icons/ranks/smiter.png'},
   beast:        {label:'Master',        icon:'/icons/ranks/beast.png'},
   captain:      {label:'Champion',      icon:'/icons/ranks/captain.png'},
