@@ -97,14 +97,15 @@ button, input, select, textarea { font-family: inherit; border-radius: 0 !import
 .signin svg { color: #8c9eff; }
 .account-button { padding-left: 6px; }
 .account-button img { width: 28px; height: 28px; border-radius: 50%; }
-.account-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 180px; padding: 4px 0; background: var(--bg); border: 1px solid var(--line-strong); }
+.account-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; align-items: stretch; padding: 4px 0; background: var(--bg); border: 1px solid var(--line-strong); white-space: nowrap; }
 .nav-wrap { display: flex; align-items: center; justify-content: center; min-width: 0; }
 .nav-arrow { display: none; flex: none; width: 28px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--text); font: 500 22px 'DM Mono', monospace; cursor: pointer; }
 .nav-arrow[disabled] { visibility: hidden; }
 .site-header nav .waiting { margin-left: 8px; padding: 2px 6px; background: var(--ember); color: var(--ember-dark); font: 500 11px 'DM Mono', monospace; text-align: center; }
 .account-menu[hidden] { display: none; }
-.account-menu > * { padding: 11px 18px; text-align: left; text-decoration: none; color: var(--stone); background: none; border: 0; cursor: pointer; }
-.account-menu > span { cursor: default; border-bottom: 1px solid var(--line); }
+.account-menu > * { padding: 10px 16px; text-align: right; text-decoration: none; color: var(--stone); background: none; border: 0; cursor: pointer; }
+.account-menu > span { cursor: default; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.account-menu img { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; }
 .account-menu a:hover, .account-menu button:hover { background: var(--surface); color: var(--text); }
 .signin-note { margin: 0 0 16px; padding: 14px 18px; color: var(--ember); border: 1px solid var(--ember); }
 @media (max-width: 800px) {
