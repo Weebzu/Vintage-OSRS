@@ -36,7 +36,7 @@ const BOT_RANKS = {
   'new member': 'corporal', 'full member': 'sergeant', senior: 'colonel',
   veteran: 'marshal', elder: 'lieutenant', champion: 'captain',
 };
-const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'astral', 'smiter', 'beast', 'helper', 'minion', 'recruit']);
+const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'soul', 'astral', 'smiter', 'beast', 'helper', 'minion', 'recruit']);
 
 const rsnKey = name => name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
 

@@ -205,7 +205,7 @@ function card(s) {
   const facts = el('dl');
   [['Submitted', shortDate(s.created_at)], ['Activity', s.activity], ['Time', s.time]].forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
   const tier = el('dd');
-  tier.append(el('span', 'tier', s.tier));
+  tier.append(el('span', 'tier', s.tier || '–'));
   facts.append(el('dt', '', 'Tier'), tier);
   claim.append(who, facts);
 
@@ -378,7 +378,8 @@ function drawActivities() {
       const td = el('td');
       const input = el('input', 'field time');
       input.value = a.times[j] || '';
-      input.placeholder = '--:--';
+      input.placeholder = '00:00.0';
+      timeInput(input);
       input.setAttribute('aria-label', `${activityLabel(a)} ${t} time`);
       input.oninput = () => { a.times[j] = input.value.trim(); };
       td.append(input);
@@ -425,7 +426,7 @@ document.getElementById('addActivity').onclick = () => {
 };
 document.getElementById('addSet').onclick = () => { sets.push({ name: '', activities: [] }); drawSets(); };
 
-const TIME = /^\d{1,2}(:\d{2}){1,2}$/;
+const TIME = /^\d{1,2}(:\d{2}){0,2}(\.\d)?$/;
 
 // Shows a result on the button itself for a couple of seconds.
 function flash(b, text) {
