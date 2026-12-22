@@ -71,14 +71,14 @@ async function overview(req, res) {
   const { data: subs } = await supabase.from('diary_submissions')
     .select('activity, discord_user_id, tier, status').eq('status', 'approved').in('activity', diary.activities.map((a) => a.id));
   const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => summarise(diary, subs.filter((s) => s.discord_user_id === id)));
-  const reachedAtLeast = (tier, i) => diary.tiers.indexOf(tier) >= i;
-  const tally = (pick) => diary.tiers.map((t, i) => members.filter((m) => pick(m) && reachedAtLeast(pick(m), i)).length);
+  // Each member counts once, under their best tier only
+  const tally = (pick) => diary.tiers.map((t) => members.filter((m) => pick(m) === t).length);
   return res.status(200).json({
     year: diary.year,
     tiers: diary.tiers,
     activities: diary.activities.map((a, n) => ({
       label: label(a), boss: a.boss, solo: a.solo, times: a.times,
-      holders: diary.tiers.map((t, i) => members.filter((m) => reachedAtLeast(m.rows[n].best, i)).length),
+      holders: diary.tiers.map((t) => members.filter((m) => m.rows[n].best === t).length),
     })),
     team: tally((m) => m.team.tier),
     solo: tally((m) => m.solo.tier),
