@@ -558,7 +558,7 @@ function bossRecords(bosses) {
     const tile = el('div');
     const text = el('span');
     text.append(el('span', 'num', kc.toLocaleString()), el('span', 'fact muted', name));
-    tile.append(img(BOSS_ICONS[name] || ''), text);
+    tile.append(img(bossIconPath(name)), text);
     return tile;
   }));
 }
