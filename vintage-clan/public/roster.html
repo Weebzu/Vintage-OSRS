@@ -43,7 +43,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
   .dialog-actions { display: contents; }
   #playerProfile { order: 3; flex: 1 1 100%; justify-content: center; }
 }
-.kc.top3 { grid-template-columns: minmax(0, 1fr); }
+.kc.top3 { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+.top-label { margin: 28px 0 0; }
 .dialog-head button:hover { border-color: var(--ember); color: var(--ember); }
 .dialog-head button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--text); }
 .dialog-body { padding: 24px; }
@@ -201,13 +202,9 @@ function openPlayer(m) {
     row.append(icon(BOSS_ICONS[name] || ''), el('span', '', name), el('span', 'num value', Number(kc).toLocaleString()));
     list.append(row);
   });
-  const temple = el('a', 'fact', 'View full profile on TempleOSRS →');
-  temple.href = 'https://templeosrs.com/player/overview.php?player=' + encodeURIComponent(m.name);
-  temple.target = '_blank';
-  temple.rel = 'noopener';
-  temple.style.cssText = 'display:inline-block;margin-top:24px';
   document.getElementById('playerProfile').href = `/player/${encodeURIComponent(m.name)}`;
-  document.getElementById('playerBody').replaceChildren(totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), temple);
+  const heading = el('p', 'fact muted top-label', 'Top bosses');
+  document.getElementById('playerBody').replaceChildren(totals, ...(bosses.length ? [heading, list] : [el('p', 'muted', 'No boss data tracked yet.')]));
   dialog.showModal();
 }
 
