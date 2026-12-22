@@ -1,7 +1,8 @@
 const fetch = require('node-fetch');
 const USER_AGENT = require('./_lib/user-agent');
 
-const WIKI = 'https://oldschool.runescape.wiki/images/';
+// Special:FilePath follows the wiki's file redirects (e.g. stackable items whose plain name points at a quantity image)
+const WIKI = 'https://oldschool.runescape.wiki/w/Special:FilePath/';
 const TEMPLE = 'https://templeosrs.com';
 
 function sourceUrl({ wiki, temple }) {
