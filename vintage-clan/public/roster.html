@@ -130,10 +130,6 @@ function icon(src) {
   return node;
 }
 
-function rankOf(m) {
-  return RANK_MAP[(m.rank || '').toLowerCase().replace(' ', '_')] || RANK_MAP.member;
-}
-
 let members = [];
 let sortKey = 'rank';
 let sortDir = 1;
@@ -153,7 +149,8 @@ document.getElementById('search').oninput = renderRoster;
 function sortValue(m) {
   if (sortKey === 'name') return m.name.toLowerCase();
   if (sortKey === 'rank') {
-    const i = RANK_ORDER.indexOf((m.rank || '').toLowerCase().replace(' ', '_'));
+    const key = (m.rank || 'member').toLowerCase().replace(/ /g, '_');
+    const i = RANK_ORDER.indexOf(RANK_MAP[key] ? key : 'smiter');
     return i === -1 ? RANK_ORDER.length : i;
   }
   if (sortKey === 'join_date') return m.join_date ? new Date(m.join_date).getTime() : 0;
@@ -168,7 +165,7 @@ function renderRoster() {
     .sort((a, b) => (sortValue(a) > sortValue(b) ? 1 : sortValue(a) < sortValue(b) ? -1 : 0) * sortDir);
   document.getElementById('memberCount').textContent = list.length + ' members';
   document.getElementById('rosterBody').replaceChildren(...list.map((m) => {
-    const r = rankOf(m);
+    const r = rankInfo(m.rank);
     const row = el('tr');
     const rank = el('span', 'rank');
     rank.title = r.label;

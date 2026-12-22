@@ -36,7 +36,9 @@ const BOT_RANKS = {
   'new member': 'corporal', 'full member': 'sergeant', senior: 'colonel',
   veteran: 'marshal', elder: 'lieutenant', champion: 'captain',
 };
-const IN_GAME_ONLY = new Set(['owner', 'deputy_owner', 'administrator', 'soul', 'astral', 'smiter', 'beast', 'helper', 'minion', 'recruit']);
+// Butterbot's rank replaces these in-game member ranks. Any other in-game rank (Staff, Events Team, or the rank
+// a Boss of the Week or event winner picked for the week) is kept.
+const LADDER = new Set(['member', 'corporal', 'sergeant', 'colonel', 'marshal', 'lieutenant', 'captain']);
 
 const rsnKey = name => name.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
 
@@ -56,7 +58,7 @@ async function withClanData(members) {
     const b = byRsn[rsnKey(m.name)];
     const joined = b?.joined_at && new Date(/^\d+$/.test(b.joined_at) ? Number(b.joined_at) : b.joined_at);
     const botRank = BOT_RANKS[b?.rank?.toLowerCase()];
-    const rank = botRank && !IN_GAME_ONLY.has(m.rank) ? botRank : m.rank;
+    const rank = botRank && LADDER.has(m.rank) ? botRank : m.rank;
     return { ...m, rank, alt: altNames.has(rsnKey(m.name)), points: b?.points ?? null, join_date: joined && !isNaN(joined) ? joined.toISOString() : m.join_date };
   });
 }
