@@ -314,9 +314,24 @@ playerSearch.rsn.oninput = () => {
   if (ranked.some((p) => p.name === playerSearch.rsn.value)) findPlayer(playerSearch.rsn.value);
 };
 
+// Short names the clan uses, so "tob" or "bandos" finds the boss too
+const BOSS_NICKNAMES = {
+  'Theatre of Blood': 'tob', 'Theatre of Blood Challenge Mode': 'tob hmt hm', 'Chambers of Xeric': 'cox',
+  'Chambers of Xeric Challenge Mode': 'cox cm', 'Tombs of Amascut': 'toa', 'Tombs of Amascut Expert': 'toa expert',
+  'The Fractured Archive': 'tfa raids 4', 'The Corrupted Gauntlet': 'cg', 'The Gauntlet': 'gauntlet', 'Kalphite Queen': 'kq',
+  'King Black Dragon': 'kbd', 'TzKal-Zuk': 'zuk inferno', 'TzTok-Jad': 'jad fight caves', 'Sol Heredit': 'colo colosseum',
+  'Phosanis Nightmare': 'pnm', 'Phantom Muspah': 'muspah', 'Alchemical Hydra': 'hydra', 'Corporeal Beast': 'corp',
+  'General Graardor': 'bandos', 'Commander Zilyana': 'sara', 'KreeArra': 'arma', 'Kril Tsutsaroth': 'zammy',
+  'Dagannoth Prime': 'dks', 'Dagannoth Rex': 'dks', 'Dagannoth Supreme': 'dks', 'Thermonuclear Smoke Devil': 'thermy',
+  'Grotesque Guardians': 'ggs', 'Doom of Mokhaiotl': 'doom',
+};
+
 document.getElementById('bossSearch').oninput = (e) => {
   const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll('.bosses button').forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(q); });
+  document.querySelectorAll('.bosses button').forEach((b) => {
+    const name = b.textContent;
+    b.hidden = !`${name} ${BOSS_NICKNAMES[name] || ''}`.toLowerCase().includes(q);
+  });
 };
 
 let bossesLoaded = false;
