@@ -13,6 +13,10 @@
       "destination": "/player.html"
     },
     {
+      "source": "/diary",
+      "destination": "/diary.html"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },

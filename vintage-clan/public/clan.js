@@ -17,3 +17,14 @@ const RANK_MAP = {
   helper:       {label:'Helper',        icon:'/icons/ranks/helper.png'},
   member:       {label:'Member',        icon:''},
 };
+
+// Diary bosses: their icon and usual team sizes
+const DIARY_BOSSES = {
+  ToB: { icon: 'theatre_of_blood', sizes: ['Duo', 'Trio', '4s', '5s'] },
+  CM: { icon: 'chambers_of_xeric_challenge_mode', sizes: ['Solo', 'Trio', '5s'] },
+  ToA: { icon: 'tombs_of_amascut_expert', sizes: ['300 Solo'] },
+  TFA: { icon: 'the_fractured_archive', sizes: ['Duo', 'Trio'] },
+  'Fight Caves': { icon: 'tztok_jad', sizes: [''] },
+  Inferno: { icon: 'tzkal_zuk', sizes: [''] },
+  Colosseum: { icon: 'sol_heredit', sizes: [''] },
+};

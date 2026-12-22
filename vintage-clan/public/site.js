@@ -104,7 +104,6 @@ async function account() {
   button.className = 'account-button fact';
   button.setAttribute('aria-expanded', 'false');
   button.append(avatar, Object.assign(document.createElement('span'), { textContent: me.name }));
-  if (me.waiting) button.append(Object.assign(document.createElement('b'), { className: 'waiting', textContent: me.waiting }));
 
   const menu = document.createElement('div');
   menu.className = 'account-menu';
@@ -119,13 +118,6 @@ async function account() {
     mine.href = `/player/${encodeURIComponent(me.rsn)}`;
     mine.textContent = 'Profile';
     menu.append(mine);
-  }
-  if (me.is_staff) {
-    const admin = document.createElement('a');
-    admin.className = 'fact';
-    admin.href = '/admin';
-    admin.textContent = me.waiting ? `Admin · ${me.waiting} waiting` : 'Admin';
-    menu.append(admin);
   }
   const signout = document.createElement('button');
   signout.className = 'fact';
@@ -144,6 +136,16 @@ async function account() {
     }
   });
   slot.replaceChildren(button, menu);
+
+  if (me.is_staff) {
+    const admin = document.createElement('a');
+    admin.className = 'fact';
+    admin.href = '/admin';
+    admin.textContent = 'Admin';
+    if (location.pathname.startsWith('/admin')) admin.setAttribute('aria-current', 'page');
+    if (me.waiting) admin.append(Object.assign(document.createElement('b'), { className: 'waiting', textContent: me.waiting }));
+    slot.closest('header').querySelector('nav').append(admin);
+  }
 }
 
 account();

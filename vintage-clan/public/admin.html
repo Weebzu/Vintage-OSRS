@@ -76,8 +76,9 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
 <nav>
 <a class="fact" href="/">Home</a>
-<a class="fact" href="/stats">Stats</a>
 <a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/diary">Diary</a>
 <a class="fact" href="/guides">Guides</a>
 <a class="fact" href="/setups/">Setups</a>
 </nav>
@@ -127,17 +128,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </main>
 
 <script src="/site.js"></script>
+<script src="/clan.js"></script>
 <script>
-const BOSSES = {
-  ToB: { icon: 'theatre_of_blood', sizes: ['Duo', 'Trio', '4s', '5s'] },
-  CM: { icon: 'chambers_of_xeric_challenge_mode', sizes: ['Solo', 'Trio', '5s'] },
-  ToA: { icon: 'tombs_of_amascut_expert', sizes: ['300 Solo'] },
-  TFA: { icon: 'the_fractured_archive', sizes: ['Duo', 'Trio'] },
-  'Fight Caves': { icon: 'tztok_jad', sizes: [''] },
-  Inferno: { icon: 'tzkal_zuk', sizes: [''] },
-  Colosseum: { icon: 'sol_heredit', sizes: [''] },
-};
-
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -274,16 +266,16 @@ function drawActivities() {
   head.append(el('th'));
   table.replaceChildren(head, ...activities.map((a, i) => {
     const tr = el('tr');
-    const preset = BOSSES[a.boss];
+    const preset = DIARY_BOSSES[a.boss];
 
     const bossCell = el('td');
     const boss = el('div', 'boss');
     const icon = el('img');
     icon.alt = '';
     icon.src = preset ? `/icons/metrics/${preset.icon}.png` : '/logo.png';
-    const bossSelect = pick([...Object.keys(BOSSES).map((b) => [b, b]), ['other', 'Other…']], preset ? a.boss : 'other', (v) => {
+    const bossSelect = pick([...Object.keys(DIARY_BOSSES).map((b) => [b, b]), ['other', 'Other…']], preset ? a.boss : 'other', (v) => {
       a.boss = v === 'other' ? '' : v;
-      a.size = v === 'other' ? '' : BOSSES[v].sizes[0];
+      a.size = v === 'other' ? '' : DIARY_BOSSES[v].sizes[0];
       drawActivities();
     }, 'Boss');
     boss.append(icon, bossSelect);

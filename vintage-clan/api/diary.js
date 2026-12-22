@@ -60,6 +60,29 @@ function summarise(diary, submissions) {
   return { rows, team: group(false), solo: group(true), achievements };
 }
 
+// Public diary page: this year's times, how many members hold each tier, and overall tier counts.
+async function overview(req, res) {
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  const diary = await loadYear();
+  if (!diary) return res.status(200).json(null);
+  const { data: subs } = await supabase.from('diary_submissions')
+    .select('activity, discord_user_id, tier, status').eq('status', 'approved').in('activity', diary.activities.map((a) => a.id));
+  const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => summarise(diary, subs.filter((s) => s.discord_user_id === id)));
+  const reachedAtLeast = (tier, i) => diary.tiers.indexOf(tier) >= i;
+  const tally = (pick) => diary.tiers.map((t, i) => members.filter((m) => pick(m) && reachedAtLeast(pick(m), i)).length);
+  return res.status(200).json({
+    year: diary.year,
+    tiers: diary.tiers,
+    activities: diary.activities.map((a, n) => ({
+      label: label(a), boss: a.boss, solo: a.solo, times: a.times,
+      holders: diary.tiers.map((t, i) => members.filter((m) => reachedAtLeast(m.rows[n].best, i)).length),
+    })),
+    team: tally((m) => m.team.tier),
+    solo: tally((m) => m.solo.tier),
+    achievements: diary.achievements.map((s, n) => ({ name: s.name, holders: members.filter((m) => m.achievements[n].of && m.achievements[n].done === m.achievements[n].of).length })),
+  });
+}
+
 async function ownerOf(rsn) {
   const all = await linkedAccounts();
   const owner = all.find((a) => rsnKey(a.rsn) === rsnKey(rsn))?.discord_user_id;
@@ -219,10 +242,11 @@ async function newYear(req, res) {
 }
 
 module.exports = async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
+  if (req.query.action !== 'overview') res.setHeader('Cache-Control', 'no-store');
   const action = req.query.action;
   if (req.method === 'GET' && action === 'setup') return res.status(200).json(await withUsage(await loadYear()));
   if (req.method === 'GET' && action === 'member') return member(req, res);
+  if (req.method === 'GET' && action === 'overview') return overview(req, res);
   if (req.method === 'GET' && action === 'image') return fetchImage(req, res);
   if (req.method === 'GET' && action === 'queue') return queue(req, res);
   if (req.method === 'POST' && action === 'submit') return submit(req, res);
