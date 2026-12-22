@@ -44,7 +44,7 @@ function summarise(diary, submissions) {
     const top = mine.filter((s) => s.status === 'approved').sort((x, y) => rank(y.tier) - rank(x.tier))[0];
     const best = top?.tier || null;
     const pending = mine.find((s) => s.status === 'pending')?.tier || null;
-    return { id: a.id, label: label(a), solo: a.solo, best, pending, proof: top ? { time: top.time, image: top.image, by: top.decided_by, at: top.decided_at } : null };
+    return { id: a.id, label: label(a), solo: a.solo, best, pending, proof: top ? { time: top.time, image: top.image, at: top.decided_at } : null };
   });
   const group = (solo) => {
     const list = rows.filter((r) => r.solo === solo);
@@ -97,7 +97,7 @@ async function member(req, res) {
   if (!owner || !diary) return res.status(200).json({ tags: [], badges: [] });
 
   const { data: subs } = await supabase.from('diary_submissions')
-    .select('activity, tier, status, time, image, decided_by, decided_at, diary_activities!inner(year)').eq('discord_user_id', owner).neq('status', 'rejected');
+    .select('activity, tier, status, time, image, decided_at, diary_activities!inner(year)').eq('discord_user_id', owner).neq('status', 'rejected');
   const current = summarise(diary, subs.filter((s) => s.diary_activities.year === diary.year));
 
   const tags = [['Team diary', current.team.tier], ['Solo diary', current.solo.tier]]

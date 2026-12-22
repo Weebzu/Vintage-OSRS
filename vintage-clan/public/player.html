@@ -283,7 +283,7 @@ proof.onclick = (e) => { if (e.target === proof) proof.close(); };
 function showProof(row) {
   document.getElementById('proofTitle').textContent = `${row.label} · ${row.best}`;
   document.getElementById('proofImage').src = row.proof.image;
-  document.getElementById('proofMeta').textContent = `${row.proof.time} · Approved by ${row.proof.by} · ${shortDate(row.proof.at)}`;
+  document.getElementById('proofMeta').textContent = `${row.proof.time} · ${shortDate(row.proof.at)}`;
   proof.showModal();
 }
 
