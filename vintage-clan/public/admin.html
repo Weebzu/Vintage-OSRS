@@ -215,6 +215,7 @@ function card(s) {
     e.target.disabled = true;
     const { ok } = await post('decide', { id: s.id, approve });
     if (!ok) return void (e.target.disabled = false);
+    forgetMe();
     row.remove();
     const left = document.querySelectorAll('#queue > div').length;
     document.getElementById('waitingLine').textContent = left ? `Pending · ${left}` : '';
@@ -471,7 +472,7 @@ newYear.onclick = async () => {
 };
 
 async function start() {
-  const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null));
+  const me = await currentMe;
   document.getElementById('loading').hidden = true;
   if (!me?.is_staff) return void (document.getElementById('denied').hidden = false);
   document.getElementById('staff').hidden = false;
