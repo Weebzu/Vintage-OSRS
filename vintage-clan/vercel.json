@@ -5,12 +5,24 @@
       "destination": "/api/auth?action=:action"
     },
     {
-      "source": "/events-admin",
-      "destination": "/events-admin.html"
-    },
-    {
       "source": "/roster",
       "destination": "/roster.html"
+    },
+    {
+      "source": "/player",
+      "destination": "/player.html"
+    },
+    {
+      "source": "/diary",
+      "destination": "/diary.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/player/:rsn",
+      "destination": "/player.html"
     },
     {
       "source": "/stats",

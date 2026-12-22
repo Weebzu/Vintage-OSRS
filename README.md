@@ -22,7 +22,7 @@ The pages run from your computer, but drops, milestones, the roster and events c
 Two things this doesn't cover:
 
 - **Changes to `vintage-clan/api`.** Those run on Vercel, so test them with the preview link on your pull request.
-- **Signing in to the events admin page.** Sign-in only works on vintageosrs.com itself.
+- **Signing in.** Discord sign-in only works on vintageosrs.com and the Vercel previews.
 
 Don't use `vercel dev`. It needs access to the Vercel account and its secret keys.
 

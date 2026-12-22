@@ -25,8 +25,8 @@ function cookieFlags() {
 }
 
 function buildSessionCookie(payload) {
-  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '8h' });
-  return `vsession=${token}; ${cookieFlags()}; Max-Age=28800`;
+  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+  return `vsession=${token}; ${cookieFlags()}; Max-Age=86400`;
 }
 
 function clearSessionCookie() {
@@ -52,18 +52,20 @@ function verifySession(req) {
   }
 }
 
-function requireStaff(req, res) {
+function requireSession(req, res, allowed) {
   const session = verifySession(req);
   if (!session) {
     res.status(401).json({ error: 'Not authenticated' });
     return null;
   }
-  if (!session.is_staff) {
+  if (!allowed(session)) {
     res.status(403).json({ error: 'Insufficient permissions' });
     return null;
   }
   return session;
 }
+
+const requireStaff = (req, res) => requireSession(req, res, (s) => s.is_staff);
 
 module.exports = {
   parseCookies,

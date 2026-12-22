@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.admin { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
+.admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 8px; min-height: 44px; }
+.review-head p { margin: 0; }
+.log { margin: 8px 0 32px; border-top: 1px solid var(--line); }
+.log details { border-bottom: 1px solid var(--line); }
+.log summary { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) auto; gap: 16px; padding: 12px 0; cursor: pointer; list-style: none; font: 500 12px 'DM Mono', monospace; letter-spacing: 0.04em; }
+.log summary::-webkit-details-marker { display: none; }
+.log summary:hover { color: var(--ember); }
+.log .approved { color: var(--text); }
+.log .rejected { color: var(--ember); }
+.log-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 4px 0 20px; }
+.log-body dl { margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 16px; }
+.log-body dt { color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px; }
+.log-body dd { margin: 0; }
+#logMore { margin-top: 12px; }
+@media (max-width: 700px) {
+  .log summary { grid-template-columns: 64px minmax(0, 1fr); }
+  .log summary span:nth-child(n+3) { grid-column: 2; }
+  .log-body { grid-template-columns: minmax(0, 1fr); }
+}
+[hidden] { display: none !important; }
+.field.bad { border-color: var(--ember); }
+.scale input.bad { outline: 1px solid var(--text); }
+button.x[disabled] { opacity: 0.25; cursor: not-allowed; }
+.loading { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+button[disabled] { opacity: 0.5; cursor: wait; }
+
+.queue > div { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.shot { aspect-ratio: 16 / 10; background: var(--surface); border: 1px solid var(--line); display: block; overflow: hidden; cursor: zoom-in; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.claim a { font-size: 26px; font-weight: 700; text-decoration: none; }
+.claim dl { margin: 16px 0 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 16px; }
+.claim dt { color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 3px; }
+.claim dd { margin: 0; }
+.tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--ember); color: var(--ember); }
+.decide { display: flex; flex-direction: column; gap: 8px; }
+.field { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; }
+.field::placeholder { color: var(--stone); text-transform: uppercase; }
+.decide > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.decide .btn { justify-content: center; }
+.btn-outline { background: transparent; border: 1px solid var(--line-strong); color: var(--text); }
+.btn-outline:hover { border-color: var(--ember); color: var(--ember); }
+
+.setup-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-top: 32px; }
+.setup-head .fact { display: block; margin-bottom: 6px; }
+.setup-head strong { font-size: 56px; color: var(--ember); line-height: 1; }
+.setup-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.setup-block { margin-top: 56px; }
+.setup-block h2 { font-size: 34px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0 0 16px; }
+.scale { display: flex; gap: 4px; flex-wrap: wrap; }
+.scale > span { display: inline-flex; border: 1px solid var(--ember); }
+.scale input { width: 120px; min-height: 42px; padding: 0 12px; border: 0; background: transparent; color: var(--ember); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.x { width: 44px; min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--stone); cursor: pointer; }
+.scale .x { min-height: 42px; border: 0; border-left: 1px solid var(--line); }
+.grid-wrap { overflow-x: auto; }
+.activities { width: 100%; border-collapse: collapse; min-width: 980px; }
+.activities th { text-align: left; padding: 0 8px 10px 0; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stone); }
+.activities th.tcol { color: var(--ember); text-align: center; }
+.activities td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.boss, .size { display: flex; align-items: center; gap: 8px; }
+.boss img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+.boss .dropdown { min-width: 150px; }
+.boss .dropdown button, .size .dropdown button { white-space: nowrap; min-width: 0; }
+.boss input, .size input { width: 110px; }
+.time { width: 100%; min-width: 90px; text-align: center; font-family: 'DM Mono', monospace; }
+.type { font-size: 11px; }
+.add { margin-top: 12px; }
+.sets { display: grid; gap: 4px; }
+.sets > div { display: grid; grid-template-columns: 220px minmax(0, 1fr) 44px; gap: 16px; align-items: center; padding: 14px; border: 1px solid var(--line); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chips button { padding: 6px 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--ember); color: var(--ember); }
+@media (max-width: 900px) {
+  .queue > div { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sets > div { grid-template-columns: minmax(0, 1fr) 44px; }
+  .sets .chips { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/diary">Diary</a>
+<a class="fact" href="/guides">Guides</a>
+<a class="fact" href="/setups/">Setups</a>
+</nav>
+<span></span>
+</header>
+
+<main class="wrap admin">
+<h1 class="shout page-title">Admin</h1>
+<p class="fact muted loading" id="loading">Loading…</p>
+<p class="fact muted" id="denied" hidden>You require the Staff role in the clan discord to access this page</p>
+
+<div id="staff" hidden>
+<div class="admin-tabs"><div class="tabs" role="tablist">
+<button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
+<button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
+</div></div>
+
+<section id="reviewPanel">
+<div class="review-head"><p class="fact muted" id="waitingLine"></p><button class="control" id="logButton" aria-expanded="false">Logs</button></div>
+<div class="log" id="log" hidden><div id="logList"></div><button class="control" id="logMore" hidden>Load more</button></div>
+<div class="queue" id="queue"></div>
+</section>
+
+<section id="setupPanel" hidden>
+<div class="setup-head">
+<div><span class="fact muted">Diary year</span><strong class="shout" id="year"></strong></div>
+<div class="setup-actions"><button class="control" id="newYear">Start new diary year</button><button class="btn btn-ember" id="save">Save changes</button></div>
+</div>
+
+<section class="setup-block">
+<h2 class="shout">Scale</h2>
+<div class="scale" id="scale"></div>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Activities</h2>
+<div class="grid-wrap"><table class="activities" id="activities"></table></div>
+<button class="control add" id="addActivity">+ Add activity</button>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Achievements</h2>
+<div class="sets" id="sets"></div>
+<button class="control add" id="addSet">+ Add achievement</button>
+</section>
+</section>
+</div>
+</main>
+
+<script src="/site.js"></script>
+<script src="/clan.js"></script>
+<script>
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function button(cls, text, onclick) {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.onclick = onclick;
+  return b;
+}
+
+const post = (action, body) => fetch(`/api/diary?action=${action}`, {
+  method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+}).then(async (r) => ({ ok: r.ok, body: await r.json() }));
+
+const shortDate = (value) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+const tabs = document.querySelectorAll('[data-panel]');
+tabs.forEach((tab) => {
+  tab.onclick = () => tabs.forEach((t) => {
+    t.setAttribute('aria-selected', t === tab);
+    document.getElementById(t.dataset.panel).hidden = t !== tab;
+  });
+});
+
+// Review queue
+
+async function loadQueue() {
+  const box = document.getElementById('queue');
+  box.replaceChildren(el('p', 'fact muted loading', 'Loading…'));
+  const items = await fetch('/api/diary?action=queue', { credentials: 'same-origin' }).then((r) => r.json());
+  document.getElementById('waitingLine').textContent = items.length ? `Pending · ${items.length}` : '';
+  if (!items.length) return box.replaceChildren();
+  box.replaceChildren(...items.map(card));
+}
+
+function card(s) {
+  const row = el('div');
+  const shot = el('a', 'shot');
+  if (s.image) {
+    shot.href = s.image;
+    const img = el('img');
+    img.src = s.image;
+    img.alt = '';
+    shot.append(img);
+  }
+
+  const claim = el('div', 'claim');
+  const who = el('a', '', s.rsn);
+  who.href = `/player/${encodeURIComponent(s.rsn)}`;
+  const facts = el('dl');
+  [['Submitted', shortDate(s.created_at)], ['Activity', s.activity], ['Time', s.time]].forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
+  const tier = el('dd');
+  tier.append(el('span', 'tier', s.tier));
+  facts.append(el('dt', '', 'Tier'), tier);
+  claim.append(who, facts);
+
+  const side = el('div', 'decide');
+  const buttons = el('div');
+  const decide = (approve) => async (e) => {
+    e.target.disabled = true;
+    const { ok } = await post('decide', { id: s.id, approve });
+    if (!ok) return void (e.target.disabled = false);
+    row.remove();
+    const left = document.querySelectorAll('#queue > div').length;
+    document.getElementById('waitingLine').textContent = left ? `Pending · ${left}` : '';
+  };
+  buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
+  side.append(buttons);
+  row.append(shot, claim, side);
+  return row;
+}
+
+
+// Decision log
+
+let logBefore = null;
+async function loadLog() {
+  const more = document.getElementById('logMore');
+  more.disabled = true;
+  const rows = await fetch(`/api/diary?action=log${logBefore ? `&before=${encodeURIComponent(logBefore)}` : ''}`, { credentials: 'same-origin' }).then((r) => r.json());
+  more.disabled = false;
+  more.hidden = rows.length < 50;
+  if (rows.length) logBefore = rows[rows.length - 1].decided_at;
+  document.getElementById('logList').append(...rows.map((s) => {
+    const item = el('details');
+    const summary = el('summary');
+    const verdict = s.status === 'approved' ? 'Approved' : 'Rejected';
+    summary.append(el('span', 'muted', shortDate(s.decided_at)), el('span', s.status, verdict), el('span', '', `${s.rsn} · ${s.activity} · ${s.tier}`), el('span', 'muted', `by ${s.decided_by}`));
+    const body = el('div', 'log-body');
+    const shot = el('a', 'shot');
+    if (s.image) {
+      shot.href = s.image;
+      const img = el('img');
+      img.src = s.image;
+      img.alt = '';
+      shot.append(img);
+    }
+    const facts = el('dl');
+    const who = el('a', '', s.rsn);
+    who.href = `/player/${encodeURIComponent(s.rsn)}`;
+    const player = el('dd');
+    player.append(who);
+    facts.append(el('dt', '', 'Player'), player);
+    [['Activity', s.activity], ['Time', s.time], ['Tier', s.tier], ['Submitted', shortDate(s.created_at)], [verdict, `${shortDate(s.decided_at)} by ${s.decided_by}`]]
+      .forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
+    body.append(shot, facts);
+    item.append(summary, body);
+    return item;
+  }));
+}
+
+const logButton = document.getElementById('logButton');
+logButton.onclick = () => {
+  const box = document.getElementById('log');
+  box.hidden = !box.hidden;
+  logButton.setAttribute('aria-expanded', !box.hidden);
+  logButton.setAttribute('aria-pressed', !box.hidden);
+  if (!box.hidden && !logBefore) loadLog();
+};
+document.getElementById('logMore').onclick = loadLog;
+
+// Diary setup
+
+let tiers = [];
+let activities = [];
+let sets = [];
+let newKey = 0;
+
+const activityLabel = (a) => [a.boss, a.size].filter(Boolean).join(' ') || 'New activity';
+
+function showSetup(diary) {
+  document.getElementById('year').textContent = diary.year;
+  tiers = [...diary.tiers];
+  activities = diary.activities.map((a) => ({ ...a, key: String(a.id) }));
+  sets = diary.achievements.map((s) => ({ name: s.name, activities: s.activities.map(String) }));
+  drawScale();
+  drawActivities();
+  drawSets();
+}
+
+function drawScale() {
+  const box = document.getElementById('scale');
+  box.replaceChildren(...tiers.map((t, i) => {
+    const chip = el('span');
+    const input = el('input');
+    input.value = t;
+    input.setAttribute('aria-label', 'Tier name');
+    input.oninput = () => { tiers[i] = input.value.trim(); drawActivities(); };
+    chip.append(input, button('x', '×', () => {
+      tiers.splice(i, 1);
+      activities.forEach((a) => a.times.splice(i, 1));
+      drawScale();
+      drawActivities();
+    }));
+    return chip;
+  }), button('control', '+ Add tier', () => {
+    tiers.push('');
+    activities.forEach((a) => a.times.push(''));
+    drawScale();
+    drawActivities();
+  }));
+}
+
+function pick(options, value, onChange, label) {
+  const select = el('select');
+  select.setAttribute('aria-label', label);
+  options.forEach(([v, text]) => select.append(new Option(text, v, false, v === value)));
+  select.addEventListener('change', () => onChange(select.value));
+  return select;
+}
+
+function drawActivities() {
+  const table = document.getElementById('activities');
+  const head = el('tr');
+  ['Boss', 'Size', 'Type'].forEach((h) => head.append(el('th', '', h)));
+  tiers.forEach((t) => head.append(el('th', 'tcol', t)));
+  head.append(el('th'));
+  table.replaceChildren(head, ...activities.map((a, i) => {
+    const tr = el('tr');
+    const preset = DIARY_BOSSES[a.boss];
+
+    const bossCell = el('td');
+    const boss = el('div', 'boss');
+    const icon = el('img');
+    icon.alt = '';
+    icon.src = preset ? `/icons/metrics/${preset.icon}.png` : '/logo.png';
+    const bossSelect = pick([...Object.keys(DIARY_BOSSES).map((b) => [b, b]), ['other', 'Other…']], preset ? a.boss : 'other', (v) => {
+      a.boss = v === 'other' ? '' : v;
+      a.size = v === 'other' ? '' : DIARY_BOSSES[v].sizes[0];
+      drawActivities();
+    }, 'Boss');
+    boss.append(icon, bossSelect);
+    if (!preset) {
+      const own = el('input', 'field');
+      own.value = a.boss;
+      own.placeholder = 'Boss';
+      own.oninput = () => { a.boss = own.value.trim(); };
+      boss.append(own);
+    }
+    bossCell.append(boss);
+
+    const sizeCell = el('td');
+    const size = el('div', 'size');
+    const sizes = preset ? preset.sizes : [];
+    const custom = !sizes.includes(a.size);
+    const sizeSelect = pick([...sizes.map((s) => [s, s || '–']), ['custom', 'Custom…']], custom ? 'custom' : a.size, (v) => {
+      a.size = v === 'custom' ? '' : v;
+      drawActivities();
+    }, 'Size');
+    size.append(sizeSelect);
+    if (custom) {
+      const own = el('input', 'field');
+      own.value = a.size;
+      own.placeholder = 'Size';
+      own.oninput = () => { a.size = own.value.trim(); type.textContent = typeOf(a); };
+      size.append(own);
+    }
+    sizeCell.append(size);
+
+    const type = el('td', 'fact muted type', typeOf(a));
+    const times = tiers.map((t, j) => {
+      const td = el('td');
+      const input = el('input', 'field time');
+      input.value = a.times[j] || '';
+      input.placeholder = '--:--';
+      input.setAttribute('aria-label', `${activityLabel(a)} ${t} time`);
+      input.oninput = () => { a.times[j] = input.value.trim(); };
+      td.append(input);
+      return td;
+    });
+    const remove = el('td');
+    const x = button('x', '×', () => { activities.splice(i, 1); drawActivities(); drawSets(); });
+    x.disabled = Boolean(a.used);
+    x.title = a.used ? 'Has submissions' : '';
+    remove.append(x);
+    tr.append(bossCell, sizeCell, type, ...times, remove);
+    return tr;
+  }));
+  table.querySelectorAll('select').forEach(dropdown);
+}
+
+const typeOf = (a) => (!a.size || /solo/i.test(a.size) ? 'Solo' : 'Team');
+
+function drawSets() {
+  document.getElementById('sets').replaceChildren(...sets.map((s, i) => {
+    const row = el('div');
+    const name = el('input', 'field');
+    name.value = s.name;
+    name.placeholder = 'Achievement name';
+    name.oninput = () => { s.name = name.value.trim(); };
+    const chips = el('div', 'chips');
+    activities.forEach((a) => {
+      const chip = button('', activityLabel(a), () => {
+        s.activities = s.activities.includes(a.key) ? s.activities.filter((k) => k !== a.key) : [...s.activities, a.key];
+        chip.setAttribute('aria-pressed', s.activities.includes(a.key));
+      });
+      chip.setAttribute('aria-pressed', s.activities.includes(a.key));
+      chips.append(chip);
+    });
+    row.append(name, chips, button('x', '×', () => { sets.splice(i, 1); drawSets(); }));
+    return row;
+  }));
+}
+
+document.getElementById('addActivity').onclick = () => {
+  activities.push({ key: `new-${newKey++}`, boss: 'ToB', size: 'Duo', times: tiers.map(() => '') });
+  drawActivities();
+  drawSets();
+};
+document.getElementById('addSet').onclick = () => { sets.push({ name: '', activities: [] }); drawSets(); };
+
+const TIME = /^\d{1,2}(:\d{2}){1,2}$/;
+
+// Shows a result on the button itself for a couple of seconds.
+function flash(b, text) {
+  b.textContent = text;
+  setTimeout(() => { b.textContent = b.dataset.label; }, 2000);
+}
+
+document.getElementById('save').onclick = async (e) => {
+  const save = e.target;
+  save.dataset.label ||= save.textContent;
+  const times = [...document.querySelectorAll('#activities .time')];
+  times.forEach((t) => t.classList.toggle('bad', Boolean(t.value.trim()) && !TIME.test(t.value.trim())));
+  const names = [...document.querySelectorAll('#scale input, #activities .boss .field')];
+  names.forEach((n) => n.classList.toggle('bad', !n.value.trim()));
+  if (document.querySelector('.field.bad, #scale input.bad')) return;
+  save.disabled = true;
+  const { ok, body } = await post('setup', {
+    tiers,
+    activities: activities.map((a) => ({ id: a.id, key: a.key, boss: a.boss, size: a.size, solo: typeOf(a) === 'Solo', times: a.times })),
+    achievements: sets,
+  });
+  save.disabled = false;
+  if (!ok) return flash(save, 'Try again');
+  showSetup(body);
+  flash(save, 'Saved');
+};
+
+const newYear = document.getElementById('newYear');
+newYear.onclick = async () => {
+  const next = Number(document.getElementById('year').textContent) + 1;
+  if (!newYear.dataset.confirm) {
+    newYear.dataset.confirm = '1';
+    newYear.textContent = `Confirm: start ${next}`;
+    return;
+  }
+  newYear.disabled = true;
+  const { ok, body } = await post('new-year', {});
+  newYear.disabled = false;
+  delete newYear.dataset.confirm;
+  newYear.dataset.label = 'Start new diary year';
+  if (!ok) return flash(newYear, 'Try again');
+  newYear.textContent = newYear.dataset.label;
+  showSetup(body);
+};
+
+async function start() {
+  const me = await fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null));
+  document.getElementById('loading').hidden = true;
+  if (!me?.is_staff) return void (document.getElementById('denied').hidden = false);
+  document.getElementById('staff').hidden = false;
+  loadQueue();
+  showSetup(await fetch('/api/diary?action=setup').then((r) => r.json()));
+}
+
+start();
+</script>
+</body>
+</html>

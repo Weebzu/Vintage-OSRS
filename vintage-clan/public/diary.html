@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diary · Vintage</title>
+<link rel="icon" href="/logo.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vintage.css">
+<style>
+.diary { padding-top: 80px; padding-bottom: 120px; min-height: 70vh; }
+.loading { margin-top: 32px; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.overall { margin-top: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.overall > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); }
+.overall h2 { font-size: 18px; margin: 0; }
+.counts { display: flex; gap: 20px; }
+.counts > div { display: flex; align-items: baseline; gap: 6px; }
+.counts .num { font: 500 15px 'DM Mono', monospace; }
+.counts .fact { font-size: 10px; }
+.counts .top .num { color: var(--ember); }
+.sets { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
+.sets > div { flex: 1; min-width: 200px; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--line); }
+.sets .shout { font-size: 18px; }
+.sets .num { font: 500 15px 'DM Mono', monospace; color: var(--ember); }
+
+.group { margin-top: 64px; }
+.group h2 { font-size: 40px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--text); }
+.grid-wrap { overflow-x: auto; }
+.times { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; }
+.times th:first-child { width: 32%; }
+.times th { padding: 16px 12px 12px 0; text-align: center; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ember); }
+.times th:first-child { text-align: left; color: var(--stone); }
+.times td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); text-align: center; }
+.times td:first-child { text-align: left; }
+.activity { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; }
+.activity img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
+.time { display: block; font: 500 17px 'DM Mono', monospace; }
+.holders { display: block; margin-top: 4px; font-size: 10px; }
+@media (max-width: 800px) {
+  .overall { grid-template-columns: minmax(0, 1fr); }
+  .overall > div { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+<a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
+<nav>
+<a class="fact" href="/">Home</a>
+<a class="fact" href="/roster">Roster</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/diary" aria-current="page">Diary</a>
+<a class="fact" href="/guides">Guides</a>
+<a class="fact" href="/setups/">Setups</a>
+</nav>
+<span></span>
+</header>
+
+<main class="wrap diary">
+<h1 class="shout page-title">Diary</h1>
+<p class="fact muted loading" id="loading">Loading…</p>
+<div id="content" hidden>
+<section class="group"><h2 class="shout">Solo diary</h2><div class="grid-wrap"><table class="times" id="solo"></table></div></section>
+<section class="group"><h2 class="shout">Team diary</h2><div class="grid-wrap"><table class="times" id="team"></table></div></section>
+<div class="overall" id="overall"></div>
+<div class="sets" id="sets"></div>
+</div>
+</main>
+
+<script src="/site.js"></script>
+<script src="/clan.js"></script>
+<script>
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+const members = (n) => `${n} ${n === 1 ? 'member' : 'members'}`;
+
+function overall(name, counts, tiers) {
+  const box = el('div');
+  const grid = el('div', 'counts');
+  tiers.forEach((t, i) => {
+    const cell = el('div', i === tiers.length - 1 ? 'top' : '');
+    cell.append(el('span', 'num', counts[i]), el('span', 'fact muted', t));
+    grid.append(cell);
+  });
+  box.append(el('h2', 'shout', name), grid);
+  return box;
+}
+
+function table(id, rows, tiers) {
+  const head = el('tr');
+  head.append(el('th'), ...tiers.map((t) => el('th', '', t)));
+  document.getElementById(id).replaceChildren(head, ...rows.map((a) => {
+    const tr = el('tr');
+    const name = el('td');
+    const activity = el('span', 'activity');
+    const icon = DIARY_BOSSES[a.boss]?.icon;
+    if (icon) {
+      const img = el('img');
+      img.src = `/icons/metrics/${icon}.png`;
+      img.alt = '';
+      activity.append(img);
+    }
+    activity.append(a.label);
+    name.append(activity);
+    tr.append(name, ...a.times.map((time, i) => {
+      const td = el('td');
+      td.append(el('span', 'time', time || '–'));
+      if (time) td.append(el('span', 'fact muted holders', members(a.holders[i])));
+      return td;
+    }));
+    return tr;
+  }));
+}
+
+fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
+  document.getElementById('loading').hidden = true;
+  if (!d) return;
+  document.getElementById('overall').append(overall('Solo diary', d.solo, d.tiers), overall('Team diary', d.team, d.tiers));
+  document.getElementById('sets').append(...d.achievements.map((s) => {
+    const box = el('div');
+    box.append(el('span', 'shout', s.name), el('span', 'num', s.holders));
+    return box;
+  }));
+  table('team', d.activities.filter((a) => !a.solo), d.tiers);
+  table('solo', d.activities.filter((a) => a.solo), d.tiers);
+  document.getElementById('content').hidden = false;
+});
+</script>
+</body>
+</html>

@@ -35,6 +35,16 @@ dialog { width: min(640px, calc(100vw - 32px)); max-height: 85vh; padding: 0; bo
 dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--line); }
 .dialog-head h2 { font-size: 40px; color: var(--ember); }
+.dialog-actions { display: flex; align-items: center; gap: 8px; }
+.dialog-actions .btn { min-height: 44px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .dialog-head { flex-wrap: wrap; gap: 16px; }
+  .dialog-head h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .dialog-actions { display: contents; }
+  #playerProfile { order: 3; flex: 1 1 100%; justify-content: center; }
+}
+.kc.top3 { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+.top-label { margin: 28px 0 0; }
 .dialog-head button:hover { border-color: var(--ember); color: var(--ember); }
 .dialog-head button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--text); }
 .dialog-body { padding: 24px; }
@@ -60,8 +70,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 <a href="/" aria-label="Vintage home"><img src="/logo.png" alt="Vintage" width="40" height="38"></a>
 <nav>
 <a class="fact" href="/">Home</a>
-<a class="fact" href="/stats">Stats</a>
 <a class="fact" href="/roster" aria-current="page">Roster</a>
+<a class="fact" href="/stats">Stats</a>
+<a class="fact" href="/diary">Diary</a>
 <a class="fact" href="/guides">Guides</a>
 <a class="fact" href="/setups/">Setups</a>
 </nav>
@@ -72,7 +83,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 <h1 class="shout page-title">Roster</h1>
 <div class="tab-head">
 <h2 class="shout" style="font-size:30px;padding-bottom:12px">Members</h2>
-<div class="search" id="searchBox">
+<div class="search">
 <span class="fact muted" id="memberCount"></span>
 <input type="search" id="search" placeholder="Search player" aria-label="Search player">
 </div>
@@ -94,32 +105,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 </main>
 
 <dialog id="player" aria-labelledby="playerName">
-<div class="dialog-head"><h2 class="shout" id="playerName"></h2><button id="playerClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+<div class="dialog-head"><h2 class="shout" id="playerName"></h2><div class="dialog-actions"><a class="btn btn-ember" id="playerProfile">View profile</a><button id="playerClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div></div>
 <div class="dialog-body" id="playerBody"></div>
 </dialog>
 
 <script src="/site.js"></script>
+<script src="/clan.js"></script>
 <script>
-const BOSS_ICONS = {"Abyssal Sire":"/icons/metrics/abyssal_sire.png","Alchemical Hydra":"/icons/metrics/alchemical_hydra.png","Amoxliatl":"/icons/metrics/amoxliatl.png","Araxxor":"/icons/metrics/araxxor.png","Artio":"/icons/metrics/artio.png","Barrows Chests":"/icons/metrics/barrows_chests.png","Bryophyta":"/icons/metrics/bryophyta.png","Brutus":"/icons/metrics/brutus.png","Callisto":"/icons/metrics/callisto.png","Calvarion":"/icons/metrics/calvarion.png","Cerberus":"/icons/metrics/cerberus.png","Chambers of Xeric":"/icons/metrics/chambers_of_xeric.png","Chambers of Xeric Challenge Mode":"/icons/metrics/chambers_of_xeric_challenge_mode.png","Chaos Elemental":"/icons/metrics/chaos_elemental.png","Chaos Fanatic":"/icons/metrics/chaos_fanatic.png","Commander Zilyana":"/icons/metrics/commander_zilyana.png","Corporeal Beast":"/icons/metrics/corporeal_beast.png","Crazy Archaeologist":"/icons/metrics/crazy_archaeologist.png","Dagannoth Prime":"/icons/metrics/dagannoth_prime.png","Dagannoth Rex":"/icons/metrics/dagannoth_rex.png","Dagannoth Supreme":"/icons/metrics/dagannoth_supreme.png","Deranged Archaeologist":"/icons/metrics/deranged_archaeologist.png","Doom of Mokhaiotl":"/icons/metrics/doom_of_mokhaiotl.png","Duke Sucellus":"/icons/metrics/duke_sucellus.png","General Graardor":"/icons/metrics/general_graardor.png","Giant Mole":"/icons/metrics/giant_mole.png","Grotesque Guardians":"/icons/metrics/grotesque_guardians.png","Hespori":"/icons/metrics/hespori.png","Kalphite Queen":"/icons/metrics/kalphite_queen.png","King Black Dragon":"/icons/metrics/king_black_dragon.png","Kraken":"/icons/metrics/kraken.png","KreeArra":"/icons/metrics/kreearra.png","Kril Tsutsaroth":"/icons/metrics/kril_tsutsaroth.png","Lunar Chests":"/icons/metrics/lunar_chests.png","Mimic":"/icons/metrics/mimic.png","Nex":"/icons/metrics/nex.png","The Nightmare":"/icons/metrics/nightmare.png","Phosanis Nightmare":"/icons/metrics/phosanis_nightmare.png","Obor":"/icons/metrics/obor.png","Phantom Muspah":"/icons/metrics/phantom_muspah.png","Sarachnis":"/icons/metrics/sarachnis.png","Scorpia":"/icons/metrics/scorpia.png","Scurrius":"/icons/metrics/scurrius.png","Shellbane Gryphon":"/icons/metrics/shellbane_gryphon.png","Skotizo":"/icons/metrics/skotizo.png","Sol Heredit":"/icons/metrics/sol_heredit.png","Spindel":"/icons/metrics/spindel.png","Tempoross":"/icons/metrics/tempoross.png","The Gauntlet":"/icons/metrics/the_gauntlet.png","The Corrupted Gauntlet":"/icons/metrics/the_corrupted_gauntlet.png","The Hueycoatl":"/icons/metrics/the_hueycoatl.png","The Leviathan":"/icons/metrics/the_leviathan.png","The Whisperer":"/icons/metrics/the_whisperer.png","Theatre of Blood":"/icons/metrics/theatre_of_blood.png","Theatre of Blood Challenge Mode":"/icons/metrics/theatre_of_blood_hard_mode.png","Thermonuclear Smoke Devil":"/icons/metrics/thermonuclear_smoke_devil.png","Tombs of Amascut":"/icons/metrics/tombs_of_amascut.png","Tombs of Amascut Expert":"/icons/metrics/tombs_of_amascut_expert.png","TzKal-Zuk":"/icons/metrics/tzkal_zuk.png","TzTok-Jad":"/icons/metrics/tztok_jad.png","Vardorvis":"/icons/metrics/vardorvis.png","Venenatis":"/icons/metrics/venenatis.png","Vetion":"/icons/metrics/vetion.png","Vorkath":"/icons/metrics/vorkath.png","Wintertodt":"/icons/metrics/wintertodt.png","Yama":"/icons/metrics/yama.png","Zalcano":"/icons/metrics/zalcano.png","Zulrah":"/icons/metrics/zulrah.png"};
 const RANK_ORDER = ['owner','deputy_owner','administrator','astral','smiter','beast','captain','lieutenant','marshal','colonel','sergeant','corporal','minion','recruit','helper','member'];
-const RANK_MAP = {
-  owner:        {label:'Leader',        icon:'/icons/ranks/owner.png'},
-  deputy_owner: {label:'Senior Staff',  icon:'/icons/ranks/deputy_owner.png'},
-  administrator:{label:'Staff',         icon:'/icons/ranks/administrator.png'},
-  astral:       {label:'Astral',        icon:'/icons/ranks/astral.png'},
-  smiter:       {label:'Event Winner',  icon:'/icons/ranks/smiter.png'},
-  beast:        {label:'Master',        icon:'/icons/ranks/beast.png'},
-  captain:      {label:'Champion',      icon:'/icons/ranks/captain.png'},
-  lieutenant:   {label:'Elder',         icon:'/icons/ranks/lieutenant.png'},
-  marshal:      {label:'Veteran',       icon:'/icons/ranks/marshal.png'},
-  colonel:      {label:'Senior Member', icon:'/icons/ranks/colonel.png'},
-  sergeant:     {label:'Full Member',   icon:'/icons/ranks/sergeant.png'},
-  corporal:     {label:'New Member',    icon:'/icons/ranks/corporal.png'},
-  minion:       {label:'Minion',        icon:'/icons/ranks/minion.png'},
-  recruit:      {label:'Trial Member',  icon:'/icons/ranks/recruit.png'},
-  helper:       {label:'Helper',        icon:'/icons/ranks/helper.png'},
-  member:       {label:'Member',        icon:''},
-};
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -203,17 +196,15 @@ function openPlayer(m) {
     totals.append(box);
   });
   const list = el('div', 'kc');
-  bosses.forEach(([name, kc]) => {
+  list.classList.add('top3');
+  bosses.slice(0, 3).forEach(([name, kc]) => {
     const row = el('div');
     row.append(icon(BOSS_ICONS[name] || ''), el('span', '', name), el('span', 'num value', Number(kc).toLocaleString()));
     list.append(row);
   });
-  const temple = el('a', 'fact', 'View full profile on TempleOSRS →');
-  temple.href = 'https://templeosrs.com/player/overview.php?player=' + encodeURIComponent(m.name);
-  temple.target = '_blank';
-  temple.rel = 'noopener';
-  temple.style.cssText = 'display:inline-block;margin-top:24px';
-  document.getElementById('playerBody').replaceChildren(totals, bosses.length ? list : el('p', 'muted', 'No boss data tracked yet.'), temple);
+  document.getElementById('playerProfile').href = `/player/${encodeURIComponent(m.name)}`;
+  const heading = el('p', 'fact muted top-label', 'Top bosses');
+  document.getElementById('playerBody').replaceChildren(totals, ...(bosses.length ? [heading, list] : [el('p', 'muted', 'No boss data tracked yet.')]));
   dialog.showModal();
 }
 

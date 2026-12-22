@@ -2,6 +2,7 @@ const fetch = require('node-fetch');
 
 const supabase = require('./_lib/supabase');
 const USER_AGENT = require('./_lib/user-agent');
+const { cleanRsn, rsnKey } = require('./_lib/rsn');
 
 const GROUP_ID = 778;
 const CACHE_KEY = 'collections';
@@ -27,6 +28,8 @@ async function writeCache(payload) {
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'public, s-maxage=10800, stale-while-revalidate=86400');
+
+  if (req.query.player) return playerItems(cleanRsn(req.query.player), res);
 
   const cached = await readCache();
   if (cached) return res.status(200).json(cached);
@@ -54,3 +57,21 @@ module.exports = async (req, res) => {
     res.status(502).json({ error: err.message });
   }
 };
+
+async function playerItems(player, res) {
+  const key = `clogs:${rsnKey(player)}`;
+  const { data: hit } = await supabase.from('api_cache').select('data, cached_at').eq('key', key).single();
+  if (hit && Date.now() - new Date(hit.cached_at).getTime() < CACHE_TTL_MS) return res.status(200).json(hit.data);
+  try {
+    const url = `https://templeosrs.com/api/collection-log/player_recent_items.php?player=${encodeURIComponent(player)}&count=10`;
+    const r = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+    if (!r.ok) throw new Error(`TempleOSRS ${r.status}`);
+    const json = await r.json();
+    const items = Object.values(json?.data || {}).map(m => ({ name: m.name, date: m.date }));
+    await supabase.from('api_cache').upsert({ key, data: items, cached_at: new Date().toISOString() });
+    res.status(200).json(items);
+  } catch (err) {
+    console.error('Player collections error:', err.message);
+    res.status(200).json(hit ? hit.data : []);
+  }
+}

@@ -18,6 +18,12 @@
   --danger: #b5483a;
   --success: #6d9b7a;
   --header-h: 72px;
+  --line: var(--border);
+  --line-strong: #3a3430;
+  --ember: var(--accent);
+  --ember-dark: #1a0c05;
+  --stone: var(--text-dim);
+  --surface: var(--panel);
 }
 
 html, body { background: var(--bg); color: var(--text); font-family: Archivo, sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; }
@@ -84,3 +90,34 @@ button, input, select, textarea { font-family: inherit; border-radius: 0 !import
   .site-header nav { gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Sign-in button and account menu, same as the rest of the site */
+.account { position: relative; display: flex; justify-content: flex-end; }
+.signin, .account-button { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); text-decoration: none; font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.signin:hover, .account-button:hover, .account-button[aria-expanded="true"] { border-color: var(--ember); }
+.signin svg { color: #8c9eff; }
+.account-button { padding-left: 6px; }
+.account-button img { width: 28px; height: 28px; border-radius: 50%; }
+.account-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: flex; flex-direction: column; align-items: stretch; padding: 4px 0; background: var(--bg); border: 1px solid var(--line-strong); white-space: nowrap; }
+.nav-wrap { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.nav-arrow { display: none; flex: none; width: 28px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--text); font: 500 22px 'DM Mono', monospace; cursor: pointer; }
+.nav-arrow[disabled] { visibility: hidden; }
+.site-header nav .waiting { margin-left: 8px; padding: 2px 6px; background: var(--ember); color: var(--ember-dark); font: 500 11px 'DM Mono', monospace; text-align: center; }
+.account-menu[hidden] { display: none; }
+.account-menu > * { padding: 10px 16px; text-align: right; text-decoration: none; color: var(--stone); background: none; border: 0; cursor: pointer; }
+.account-menu > span { cursor: default; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.account-menu img { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; }
+.account-menu a:hover, .account-menu button:hover { background: var(--surface); color: var(--text); }
+.signin-note { margin: 0 0 16px; padding: 14px 18px; color: var(--ember); border: 1px solid var(--ember); }
+@media (max-width: 800px) {
+  .signin span, .account-button span { display: none; }
+  .signin { padding: 0 10px; }
+  .account-button { padding: 0 6px; }
+}
+@media (max-width: 800px) {
+  .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; }
+  .site-header nav { gap: 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-header nav a { flex: 0 0 100%; text-align: center; scroll-snap-align: center; border-bottom: 0; }
+  .site-header nav a[aria-current="page"] { text-decoration: underline 2px var(--ember); text-underline-offset: 12px; }
+  .nav-arrow { display: block; }
+}
