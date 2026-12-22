@@ -70,6 +70,34 @@
           ],
           "titles": {
             "1457900153343053834": "Misc"
+          },
+          "fixes": {
+            "1457891030467608702": [
+              [
+                "# Tank",
+                "## Tank"
+              ]
+            ],
+            "1457895024900571371": [
+              [
+                "-# Wave Writeup",
+                "-# Wave Writeup\n### Pre-cap waves 1-19",
+                1
+              ],
+              [
+                "**Wave 20** Ayak south",
+                "### Post-cap waves 20-31\n**Wave 20** Ayak south"
+              ],
+              [
+                "-# Wave Writeup",
+                "-# Wave Writeup\n### Pre-cap waves 1-19",
+                3
+              ],
+              [
+                "Post-cap",
+                "### Post-cap waves 20-31"
+              ]
+            ]
           }
         },
         {
@@ -118,7 +146,15 @@
               "href": "/setups/#theatre-of-blood/trio"
             }
           ],
-          "setups": "/setups/#theatre-of-blood/trio"
+          "setups": "/setups/#theatre-of-blood/trio",
+          "fixes": {
+            "1328492395838308433": [
+              [
+                "### Additional information:",
+                "-# Additional information"
+              ]
+            ]
+          }
         }
       ]
     },

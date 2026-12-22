@@ -13,10 +13,19 @@
 .tab-head { margin-top: 56px; margin-bottom: 40px; border-bottom: 1px solid var(--text); }
 .bosses { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px; }
 .bosses button { min-height: 52px; padding: 0 12px; border: 1px solid var(--line); background: transparent; color: var(--text); display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px; transition: border-color 0.15s; }
+.bosses button[hidden] { display: none; }
 .bosses button:hover { border-color: var(--stone); }
 .bosses button[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--ember-dark); }
 .bosses img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
-.podium { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.search input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 15px Archivo, sans-serif; }
+.search input::placeholder { color: var(--stone); }
+.search input:focus { outline: none; border-color: var(--ember); }
+.boss-search { margin-bottom: 16px; }
+.board-head { margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 40px; }
+.board-head .num { display: block; font-size: 28px; }
+.board .row.found { padding-left: 12px; background: var(--surface); box-shadow: inset 3px 0 var(--ember); }
+.more { margin-top: 24px; width: 100%; }
+.podium { margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .podium a { padding: 24px; min-height: 160px; background: var(--surface); color: var(--text); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; text-decoration: none; }
 .podium a:hover { color: var(--text); background: #1d1815; }
 .podium a:first-child, .podium a:first-child:hover { background: var(--ember); color: var(--ember-dark); }
@@ -26,6 +35,7 @@
 .board .row { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .board a { text-decoration: none; font-weight: 700; }
 @media (max-width: 800px) {
+  .search, .search input { width: 100%; }
   .podium { grid-template-columns: minmax(0, 1fr); }
   .podium a { min-height: 0; padding: 16px 20px; flex-direction: row; align-items: center; }
   .podium .shout { font-size: 26px; flex: 1; }
@@ -80,11 +90,17 @@
 <div class="sources" id="sources"><p class="empty muted">Loading…</p></div>
 </section>
 <section id="leaderboards" role="tabpanel" hidden>
+<div class="search boss-search"><input type="search" id="bossSearch" placeholder="Search boss" aria-label="Search boss"></div>
 <div class="bosses" id="bosses"><p class="empty muted">Loading…</p></div>
 <p class="empty muted" id="bossEmpty">Select a boss to view the leaderboard.</p>
 <div id="bossView" hidden>
+<div class="board-head">
+<div><span class="num" id="bossTotal"></span><span class="fact muted">Clan KC</span></div>
+<form class="search" id="playerSearch"><input type="search" name="rsn" list="rankedNames" placeholder="Search player" aria-label="Search player"><datalist id="rankedNames"></datalist></form>
+</div>
 <div class="podium" id="podium"></div>
 <div class="board" id="board"></div>
+<button class="control more" id="more" hidden>Show more</button>
 </div>
 </section>
 </main>
@@ -219,6 +235,8 @@ tabs.forEach((tab) => {
   };
 });
 
+const bossIconPath = (name) => BOSS_ICONS[name] || `/icons/metrics/${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`;
+
 function bossIcon(src) {
   const node = el('img');
   node.src = src;
@@ -236,26 +254,85 @@ function playerLink(name, className) {
 
 let members = [];
 
+const PAGE = 25;
+let ranked = [];
+let shown = PAGE;
+
 function selectBoss(name, button) {
   document.querySelectorAll('.bosses button').forEach((b) => b.setAttribute('aria-pressed', b === button));
-  const ranked = members
+  ranked = members
     .map((m) => ({ name: m.name, kc: Number((m.bosses || {})[name] || 0) }))
     .filter((p) => p.kc > 0)
     .sort((a, b) => b.kc - a.kc);
+  shown = PAGE;
   document.getElementById('bossEmpty').hidden = true;
   document.getElementById('bossView').hidden = false;
+  document.getElementById('bossTotal').textContent = ranked.reduce((sum, p) => sum + p.kc, 0).toLocaleString();
+  document.getElementById('rankedNames').replaceChildren(...ranked.map((p) => { const o = el('option'); o.value = p.name; return o; }));
+  document.getElementById('playerSearch').reset();
   document.getElementById('podium').replaceChildren(...ranked.slice(0, 3).map((p, i) => {
     const card = el('a');
     card.href = '/roster?player=' + encodeURIComponent(p.name);
     card.append(el('span', 'fact', ['1st', '2nd', '3rd'][i]), el('span', 'shout', p.name), el('span', 'num', p.kc.toLocaleString() + ' KC'));
     return card;
   }));
-  document.getElementById('board').replaceChildren(...ranked.slice(0, 25).map((p, i) => {
-    const row = el('div', 'row');
+  showBoard();
+}
+
+function showBoard(found) {
+  document.getElementById('board').replaceChildren(...ranked.slice(0, shown).map((p, i) => {
+    const row = el('div', i === found ? 'row found' : 'row');
     row.append(el('span', 'num muted', i + 1), playerLink(p.name), el('span', 'value', p.kc.toLocaleString()));
     return row;
   }));
+  document.getElementById('more').hidden = shown >= ranked.length;
 }
+
+document.getElementById('more').onclick = () => {
+  shown += PAGE;
+  showBoard();
+};
+
+// Opens the board far enough to reach the player and scrolls to their row
+function findPlayer(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return;
+  const exact = ranked.findIndex((p) => p.name.toLowerCase() === q);
+  const index = exact >= 0 ? exact : ranked.findIndex((p) => p.name.toLowerCase().includes(q));
+  if (index < 0) return;
+  shown = Math.max(shown, Math.ceil((index + 1) / PAGE) * PAGE);
+  showBoard(index);
+  document.querySelector('.board .found').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+const playerSearch = document.getElementById('playerSearch');
+playerSearch.onsubmit = (e) => {
+  e.preventDefault();
+  findPlayer(playerSearch.rsn.value);
+};
+playerSearch.rsn.oninput = () => {
+  if (ranked.some((p) => p.name === playerSearch.rsn.value)) findPlayer(playerSearch.rsn.value);
+};
+
+// Short names the clan uses, so "tob" or "bandos" finds the boss too
+const BOSS_NICKNAMES = {
+  'Theatre of Blood': 'tob', 'Theatre of Blood Challenge Mode': 'tob hmt hm', 'Chambers of Xeric': 'cox',
+  'Chambers of Xeric Challenge Mode': 'cox cm', 'Tombs of Amascut': 'toa', 'Tombs of Amascut Expert': 'toa expert',
+  'The Fractured Archive': 'tfa raids 4', 'The Corrupted Gauntlet': 'cg', 'The Gauntlet': 'gauntlet', 'Kalphite Queen': 'kq',
+  'King Black Dragon': 'kbd', 'TzKal-Zuk': 'zuk inferno', 'TzTok-Jad': 'jad fight caves', 'Sol Heredit': 'colo colosseum',
+  'Phosanis Nightmare': 'pnm', 'Phantom Muspah': 'muspah', 'Alchemical Hydra': 'hydra', 'Corporeal Beast': 'corp',
+  'General Graardor': 'bandos', 'Commander Zilyana': 'sara', 'KreeArra': 'arma', 'Kril Tsutsaroth': 'zammy',
+  'Dagannoth Prime': 'dks', 'Dagannoth Rex': 'dks', 'Dagannoth Supreme': 'dks', 'Thermonuclear Smoke Devil': 'thermy',
+  'Grotesque Guardians': 'ggs', 'Doom of Mokhaiotl': 'doom',
+};
+
+document.getElementById('bossSearch').oninput = (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.bosses button').forEach((b) => {
+    const name = b.textContent;
+    b.hidden = !`${name} ${BOSS_NICKNAMES[name] || ''}`.toLowerCase().includes(q);
+  });
+};
 
 let bossesLoaded = false;
 function loadBosses() {
@@ -265,12 +342,12 @@ function loadBosses() {
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((data) => {
       members = data;
-      document.getElementById('bosses').replaceChildren(...Object.keys(BOSS_ICONS)
-        .filter((name) => members.some((m) => ((m.bosses || {})[name] || 0) > 0))
+      const names = new Set(members.flatMap((m) => Object.keys(m.bosses || {}).filter((name) => m.bosses[name] > 0)));
+      document.getElementById('bosses').replaceChildren(...[...names].sort((a, b) => a.replace(/^The /, '').localeCompare(b.replace(/^The /, '')))
         .map((name) => {
           const button = el('button');
           button.setAttribute('aria-pressed', false);
-          button.append(bossIcon(BOSS_ICONS[name]), el('span', '', name));
+          button.append(bossIcon(bossIconPath(name)), el('span', '', name));
           button.onclick = () => selectBoss(name, button);
           return button;
         }));

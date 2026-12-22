@@ -196,7 +196,7 @@ function openPlayer(m) {
   list.classList.add('top3');
   bosses.slice(0, 3).forEach(([name, kc]) => {
     const row = el('div');
-    row.append(icon(BOSS_ICONS[name] || ''), el('span', '', name), el('span', 'num value', Number(kc).toLocaleString()));
+    row.append(icon(bossIconPath(name)), el('span', '', name), el('span', 'num value', Number(kc).toLocaleString()));
     list.append(row);
   });
   document.getElementById('playerProfile').href = `/player/${encodeURIComponent(m.name)}`;

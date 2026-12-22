@@ -24,7 +24,21 @@
 .log-body dt { color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px; }
 .log-body dd { margin: 0; }
 #logMore { margin-top: 12px; }
+.alt-log p { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.04em; }
+.alt-log .rejected, .alt-log .removed { color: var(--ember); }
+.request { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.request strong { font-size: 24px; }
+.request .fact { display: block; margin-top: 6px; }
+.request .flag { color: var(--ember); }
+.request .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-width: 320px; }
+.alt-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px auto; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.alt-list a { font-weight: 600; text-decoration: none; }
+.link-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.link-form label { display: flex; flex-direction: column; gap: 8px; }
+.link-form .field { width: 240px; }
 @media (max-width: 700px) {
+  .alt-list > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .request .buttons { min-width: 0; width: 100%; }
   .log summary { grid-template-columns: 64px minmax(0, 1fr); }
   .log summary span:nth-child(n+3) { grid-column: 2; }
   .log-body { grid-template-columns: minmax(0, 1fr); }
@@ -111,6 +125,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div id="staff" hidden>
 <div class="admin-tabs"><div class="tabs" role="tablist">
 <button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
+<button class="shout" role="tab" aria-selected="false" data-panel="altsPanel">Alts</button>
 <button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
 </div></div>
 
@@ -118,6 +133,26 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="review-head"><p class="fact muted" id="waitingLine"></p><button class="control" id="logButton" aria-expanded="false">Logs</button></div>
 <div class="log" id="log" hidden><div id="logList"></div><button class="control" id="logMore" hidden>Load more</button></div>
 <div class="queue" id="queue"></div>
+</section>
+
+<section id="altsPanel" hidden>
+<div class="review-head"><p class="fact muted" id="altsLine"></p><button class="control" id="altLogButton" aria-expanded="false">Logs</button></div>
+<div class="log alt-log" id="altLog" hidden></div>
+<div id="altRequests"></div>
+
+<section class="setup-block">
+<h2 class="shout">Current alts</h2>
+<div class="alt-list" id="altList"></div>
+</section>
+
+<section class="setup-block">
+<h2 class="shout">Link an alt</h2>
+<form class="link-form" id="linkAlt">
+<label><span class="fact muted">Member</span><input class="field" name="member" placeholder="Member RSN" required></label>
+<label><span class="fact muted">Alt</span><input class="field" name="alt" placeholder="Alt RSN" required></label>
+<button class="btn btn-ember">Link</button>
+</form>
+</section>
 </section>
 
 <section id="setupPanel" hidden>
@@ -274,6 +309,82 @@ logButton.onclick = () => {
   if (!box.hidden && !logBefore) loadLog();
 };
 document.getElementById('logMore').onclick = loadLog;
+
+// Alts
+
+function playerLink(rsn) {
+  const a = el('a', '', rsn || '–');
+  if (rsn) a.href = `/player/${encodeURIComponent(rsn)}`;
+  return a;
+}
+
+async function altAction(action, body) {
+  const res = await fetch(`/api/player?action=${action}`, {
+    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  return res.ok;
+}
+
+const ALT_ACTIONS = { requested: 'Requested', approved: 'Approved', rejected: 'Rejected', added: 'Added', removed: 'Removed' };
+
+async function loadAlts() {
+  const { requests, current, log } = await fetch('/api/player?action=alts', { credentials: 'same-origin' }).then((r) => r.json());
+  document.getElementById('altsLine').textContent = requests.length ? `Pending · ${requests.length}` : '';
+
+  document.getElementById('altRequests').replaceChildren(...requests.map((a) => {
+    const row = el('div', 'request');
+    const info = el('div');
+    const who = el('span', 'fact muted', 'Requested by ');
+    who.append(playerLink(a.member), ` · ${shortDate(a.added)}`);
+    info.append(el('strong', '', a.rsn), who);
+    if (a.onRoster) info.append(el('span', 'fact flag', 'In the clan'));
+    const buttons = el('div', 'buttons');
+    const decide = (approve) => async (e) => {
+      e.target.disabled = true;
+      if (await altAction('decide', { rsn: a.rsn, approve })) { forgetMe(); loadAlts(); } else e.target.disabled = false;
+    };
+    buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
+    row.append(info, buttons);
+    return row;
+  }));
+
+  document.getElementById('altList').replaceChildren(...current.map((a) => {
+    const row = el('div');
+    row.append(playerLink(a.member), playerLink(a.rsn), el('span', 'fact muted', shortDate(a.added)), button('control', 'Remove', async (e) => {
+      e.target.disabled = true;
+      if (await altAction('unlink', { rsn: a.rsn })) loadAlts(); else e.target.disabled = false;
+    }));
+    return row;
+  }));
+
+  document.getElementById('altLog').replaceChildren(...log.map((h) => {
+    const line = el('p');
+    line.append(el('span', 'muted', `${shortDate(h.at)} · `), el('span', h.action, ALT_ACTIONS[h.action] || h.action), ` · ${h.rsn} → ${h.member || '?'}${h.by ? ` · by ${h.by}` : ''}`);
+    return line;
+  }));
+}
+
+const altLogButton = document.getElementById('altLogButton');
+altLogButton.onclick = () => {
+  const box = document.getElementById('altLog');
+  box.hidden = !box.hidden;
+  altLogButton.setAttribute('aria-expanded', !box.hidden);
+  altLogButton.setAttribute('aria-pressed', !box.hidden);
+};
+
+document.getElementById('linkAlt').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const submit = form.querySelector('button');
+  submit.dataset.label ||= submit.textContent;
+  submit.disabled = true;
+  const ok = await altAction('link', { member: form.member.value.trim(), rsn: form.alt.value.trim() });
+  submit.disabled = false;
+  if (!ok) return flash(submit, 'Check the names');
+  form.reset();
+  flash(submit, 'Linked');
+  loadAlts();
+};
 
 // Diary setup
 
@@ -478,6 +589,7 @@ async function start() {
   if (!me?.is_staff) return void (document.getElementById('denied').hidden = false);
   document.getElementById('staff').hidden = false;
   loadQueue();
+  loadAlts();
   showSetup(await fetch('/api/diary?action=setup').then((r) => r.json()));
 }
 
