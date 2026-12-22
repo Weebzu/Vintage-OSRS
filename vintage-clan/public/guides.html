@@ -65,9 +65,8 @@
 .chapter h3 { margin: 40px 0 8px; font: 800 30px/1 Archivo, sans-serif; font-stretch: 62%; text-transform: uppercase; color: var(--ember); }
 .chapter h4 { margin: 28px 0 6px; font-size: 20px; font-weight: 700; color: var(--ember); }
 .chapter h5 { margin: 22px 0 4px; font-size: 17px; font-weight: 700; color: var(--ember); }
-.chapter .role-head { margin-top: 32px; padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--ember); font: 700 20px/1.3 Archivo, sans-serif; text-transform: none; color: var(--text); }
+.chapter .role-head { display: flex; align-items: center; gap: 10px; margin-top: 32px; padding: 8px 12px; background: var(--surface); border-left: 2px solid var(--ember); font: 700 20px/1.3 Archivo, sans-serif; text-transform: none; color: var(--text); }
 .chapter .sub { margin: 20px 0 4px; color: var(--ember); }
-.chapter .label { margin: 18px 0 2px; font-weight: 700; color: var(--ember); }
 .chapter p, .chapter li { color: #cfc9c3; font-size: 16px; line-height: 1.6; }
 .chapter p { margin: 8px 0; }
 .chapter ul { margin: 6px 0; padding: 0; list-style: none; }
@@ -184,6 +183,16 @@ function video(url) {
   return a;
 }
 
+// Small labels are written several ways in Discord (-# VODs, *Specs*:, Vods:); they all show the same way here
+const LABELS = { vod: 'VODs', vods: 'VODs', writeup: 'Wave writeup' };
+const label = (text) => {
+  const name = plain(text);
+  return el('div', 'fact sub', LABELS[name.toLowerCase()] || name);
+};
+const tidyHeading = (text) => text
+  .replace(/:\s*((?:\*\*|__)*)\s*$/, '$1')
+  .replace(/\b(pre|post)-?\s*cap\s*-?\s*waves?\b/i, (m, when) => `${when[0].toUpperCase()}${when.slice(1).toLowerCase()}-cap waves`);
+
 // Turns a post's messages into blocks, tagging everything under a role heading with that role
 function renderPost(post, guide) {
   const blocks = [];
@@ -198,9 +207,18 @@ function renderPost(post, guide) {
   const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
   const shift = !levels.includes(1) && levels.includes(2) ? 1 : 0;
 
+  // Overrides from layout.json: [line, replacement, which occurrence] so a fix survives the next import
+  const seen = {};
+  const fix = (line) => {
+    const key = line.trim();
+    seen[key] = (seen[key] || 0) + 1;
+    const match = (guide.fixes?.[post.id] || []).find(([from, , nth]) => from === key && (!nth || nth === seen[key]));
+    return match ? match[1].split('\n') : [line];
+  };
+
   post.messages.forEach((m, i) => {
     const banner = isBanner(m, i);
-    const lines = banner ? [] : m.content.split('\n').filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
+    const lines = banner ? [] : m.content.split('\n').flatMap(fix).filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
     let para = null;
     lines.forEach((raw) => {
       const line = raw.replace(/^(__|\*\*)(#{1,3}\s.*?)\1$/, '$2');
@@ -221,12 +239,15 @@ function renderPost(post, guide) {
           return;
         }
         const h = el(['h3', 'h4', 'h5'][Math.max(level - shift, 1) - 1], match ? 'role-head' : '');
-        h.append(inline(heading[2]));
+        if (match) {
+          const icon = el('img', 'emoji');
+          icon.src = `${LIBRARY}emojis/${match.icon}`;
+          icon.alt = '';
+          h.append(icon, match.name);
+        } else h.append(inline(tidyHeading(heading[2])));
         add(h);
       } else if (sub) {
-        const label = el('div', 'fact sub');
-        label.append(inline(sub[1].replace(/\*\*/g, '')));
-        add(label);
+        add(label(sub[1]));
         para = list = null;
       } else if (item && item[3].trim()) {
         const tag = item[2] ? 'OL' : 'UL';
@@ -239,7 +260,7 @@ function renderPost(post, guide) {
         add(video(line.trim()));
         para = list = null;
       } else if (line.trim().length < 40 && /:\s*$/.test(line.replace(/[*_]/g, ''))) {
-        add(el('div', 'label', plain(line)));
+        add(label(line));
         para = list = null;
       } else if (line.trim()) {
         if (!para) { para = el('p'); add(para); } else para.append(el('br'));
