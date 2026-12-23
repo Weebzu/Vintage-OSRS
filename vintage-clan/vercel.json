@@ -14,6 +14,17 @@
     },
     {
       "source": "/diary",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*Discordbot.*"
+        }
+      ],
+      "destination": "/og/diary.png"
+    },
+    {
+      "source": "/diary",
       "destination": "/diary.html"
     },
     {
