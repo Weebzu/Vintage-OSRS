@@ -55,6 +55,7 @@
 .stop.on::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; background: var(--ember); }
 .roles { margin-top: 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .roles > div { display: flex; gap: 4px; flex-wrap: wrap; }
+.roles.versions { top: var(--roles-h, 0px); z-index: 4; border-top: 0; }
 .chapter-title { margin: 48px 0 8px; font-size: clamp(56px, 7vw, 96px); }
 .pager { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--text); }
 .pager a { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; text-decoration: none; color: var(--text); }
@@ -100,6 +101,7 @@
   .route { grid-auto-columns: 96px; overflow-x: auto; scrollbar-width: none; }
   .route::before { width: 576px; }
   .stop img { height: min(var(--art, 64px), 64px); }
+  .roles.versions { position: static; }   /* two stuck bars would fill a phone screen */
   .stop .fact { font-size: 10px; text-align: center; }
   .pager a .shout { font-size: 24px; }
 }
@@ -193,6 +195,14 @@ const tidyHeading = (text) => text
   .replace(/:\s*((?:\*\*|__)*)\s*$/, '$1')
   .replace(/\b(pre|post)-?\s*cap\s*-?\s*waves?\b/i, (m, when) => `${when[0].toUpperCase()}${when.slice(1).toLowerCase()}-cap waves`);
 
+// Heading sizes depend on which heading levels a post uses: with no "#" headings, "##" is drawn one size bigger (shift = 1).
+function headingShift(post, guide) {
+  const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
+  const texts = post.messages.filter((m, i) => !isBanner(m, i)).map((m) => m.content).join('\n');
+  const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
+  return !levels.includes(1) && levels.includes(2) ? 1 : 0;
+}
+
 // Turns a post's messages into blocks, tagging everything under a role heading with that role
 function renderPost(post, guide) {
   const blocks = [];
@@ -203,9 +213,7 @@ function renderPost(post, guide) {
   const add = (node) => { node.dataset.role = role || ''; blocks.push(node); };
   const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
 
-  const texts = post.messages.filter((m, i) => !isBanner(m, i)).map((m) => m.content).join('\n');
-  const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
-  const shift = !levels.includes(1) && levels.includes(2) ? 1 : 0;
+  const shift = post.shift ?? headingShift(post, guide);   // a moved section keeps the shift of the post it came from
 
   // Overrides from layout.json so a fix survives the next import: [text, replacement, which occurrence].
   // One line of text is matched as a whole line; text spanning several lines (with \n) is matched anywhere in a message and replaced once.
@@ -285,6 +293,35 @@ function renderPost(post, guide) {
     });
   });
   return blocks;
+}
+
+// layout.json "moves" takes a section out of one post so it can be shown in another. The section runs from the line
+// `start` up to (not including) the line `end`, or to the end of the post. Lines are matched whole, like "fixes".
+// The section is removed from `post` and returned as a post of its own (null if `start` isn't there).
+function carve(post, start, end, keepTitle, guide) {
+  const shift = post.shift ?? headingShift(post, guide);   // measured before anything is cut out
+  const kept = [];
+  const taken = [{ content: '', images: [] }];   // empty first message sits in the "banner" slot so nothing real is mistaken for it
+  let state = 0;                                 // 0 before the section, 1 inside it, 2 after it
+  post.messages.forEach((m) => {
+    const keep = [];
+    const take = [];
+    let touched = false;
+    m.content.split('\n').forEach((line) => {
+      const text = line.trim();
+      if (state === 0 && text === start) { state = 1; touched = true; if (keepTitle) take.push(line); return; }
+      if (state === 1 && end && text === end) state = 2;
+      if (state === 1) { touched = true; take.push(line); } else keep.push(line);
+    });
+    const keptText = keep.some((l) => l.trim());
+    if (!touched) kept.push(m);
+    else if (!keptText) { if (take.some((l) => l.trim()) || m.images.length) taken.push({ content: take.join('\n'), images: m.images }); }
+    else { kept.push({ ...m, content: keep.join('\n') }); taken.push({ content: take.join('\n'), images: [] }); }
+  });
+  if (!state) return null;
+  post.messages = kept;
+  post.shift = shift;
+  return { ...post, messages: taken, shift };
 }
 
 async function loadPost(guide, id) {
@@ -498,9 +535,45 @@ async function guide(raid, g, chapter) {
   });
   roles.append(el('span', 'fact muted', g.roleLabel || raid.roleLabel || 'Select a Role'), buttons);
 
+  // Sections that layout.json "moves" from one post into another, e.g. Ring prep out of Misc / Advanced and into Prep
+  const moved = {};
+  (g.moves || []).forEach((mv) => {
+    const source = posts[mv.from];
+    const cut = source && carve(source, mv.start, mv.end, mv.keepTitle, g);
+    if (!cut) return console.warn(`layout.json "moves": could not find the start line of "${mv.name || mv.label}" in post ${mv.from}`);
+    (moved[mv.into] ||= []).push({ label: mv.label || mv.name, normal: mv.normalLabel, toggle: mv.toggleLabel, post: cut });
+  });
+
+  new ResizeObserver(() => app.style.setProperty('--roles-h', `${roles.offsetHeight}px`)).observe(roles);
+
   const post = posts[current];
   const section = el('section', 'chapter');
-  section.append(el('h2', 'shout chapter-title', post.title), ...renderPost(post, g));
+  section.append(el('h2', 'shout chapter-title', post.title));
+  if (moved[current]) {
+    const versions = [{ label: moved[current][0].normal || 'Normal', blocks: renderPost(post, g) }, ...moved[current].map((x) => ({ label: x.label, blocks: renderPost(x.post, g) }))];
+    const key = `guideVersion:${g.library}:${current}`;
+    let shown = 0;
+    try { shown = Math.min(Number(localStorage.getItem(key)) || 0, versions.length - 1); } catch {}
+    const bar = el('div', 'roles versions');
+    const choices = el('div');
+    const panes = versions.map((v, n) => {
+      const pane = el('div', 'version');
+      pane.append(...v.blocks);
+      const b = el('button', 'control', v.label);
+      b.onclick = () => {
+        shown = n;
+        try { localStorage.setItem(key, n); } catch {}
+        show();
+      };
+      choices.append(b);
+      return { pane, b };
+    });
+    const show = () => panes.forEach(({ pane, b }, n) => { pane.hidden = n !== shown; b.setAttribute('aria-pressed', n === shown); });
+    show();
+    if (moved[current][0].toggle) bar.append(el('span', 'fact muted', moved[current][0].toggle));
+    bar.append(choices);
+    section.append(bar, ...panes.map((x) => x.pane));
+  } else section.append(...renderPost(post, g));
 
   const order = [...g.chapters, ...g.extras];
   const at = order.indexOf(current);
