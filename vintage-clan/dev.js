@@ -14,11 +14,20 @@ const TYPES = {
 };
 
 function proxy(req, res) {
+  // If the connection to the live site drops, end this one request quietly instead of crashing the server.
+  const fail = () => {
+    if (!res.headersSent) { res.writeHead(502); res.end('Could not reach the live site'); }
+    else res.destroy();
+  };
   const upstream = https.request({ host: LIVE, path: req.url, method: req.method, headers: { ...req.headers, host: LIVE } }, (live) => {
     res.writeHead(live.statusCode, live.headers);
+    live.on('error', fail);
     live.pipe(res);
   });
-  upstream.on('error', () => { res.writeHead(502); res.end('Could not reach the live site'); });
+  upstream.setTimeout(15000, () => upstream.destroy(new Error('timeout')));
+  upstream.on('error', fail);
+  res.on('error', () => upstream.destroy());
+  req.on('error', () => upstream.destroy());
   req.pipe(upstream);
 }
 

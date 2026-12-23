@@ -1,10 +1,162 @@
 {
   "raids": [
     {
-      "id": "cox",
-      "short": "CoX",
+      "id": "CM",
+      "short": "CM",
       "name": "Chambers of Xeric",
-      "guides": []
+      "guides": [
+        {
+          "id": "5s",
+          "title": "5s",
+          "library": "cm5s",
+          "roleLabel": "Select a Floor",
+          "allLabel": "All Floors",
+          "chapterLabel": "roles",
+          "roles": [
+            {
+              "name": "Floor 1",
+              "match": [
+                "floor 1"
+              ],
+              "icon": "1377370856535363655.png"
+            },
+            {
+              "name": "Floor 2",
+              "match": [
+                "floor 2"
+              ],
+              "icon": "1469669780976963635.png"
+            },
+            {
+              "name": "Floor 3",
+              "match": [
+                "floor 3"
+              ],
+              "icon": "1377371980281417828.png"
+            },
+            {
+              "name": "Olm",
+              "match": [
+                "olm"
+              ],
+              "icon": "1150148786144944138.png"
+            },
+            {
+              "name": "Quick Guide",
+              "match": [
+                "quick guide"
+              ],
+              "icon": "1150148768524677120.webp"
+            }
+          ],
+          "chapters": [
+            "1474474408566456581",
+            "1474472536526946447",
+            "1474473687682912317",
+            "1474469383156928703",
+            "1474467488690606161"
+          ],
+          "art": {
+            "telegrab": "cm5s/images/1474474408566456581.webp",
+            "chin-entangle": "cm5s/images/1582212517655093368.webp",
+            "cross": "cm5s/images/1306775489024622643.webp",
+            "horn-thrall": "cm5s/images/1579601610227589120.webp",
+            "prep": "cm5s/images/1474467488690606161.png"
+          },
+          "artSize": 48,
+          "indexIcons": "art",
+          "extras": [
+            "1541154849750524065",
+            "1474475073963294741",
+            "1492998255523528935"
+          ],
+          "links": [
+            {
+              "title": "Inventory Setups",
+              "href": "/setups/#chambers-of-xeric/5s"
+            }
+          ],
+          "setups": "/setups/#chambers-of-xeric/5s",
+          "titles": {
+          },
+          "fixes": {
+            "1474474408566456581": [
+              [
+                "[**See General Info for pathing**](https://discord.com/channels/284739382219505665/1474475073963294741/1474476382711971952)",
+                "[**See General Info for pathing**](https://vintageosrs.com/guides/CM-5s/general-info)"
+              ],
+              [
+                "[Bounce 1](https://discord.com/channels/284739382219505665/1474475073963294741/1474475595147645189)",
+                "[Bounce 1](https://www.youtube.com/watch?v=VM9r-qZNVpA)"
+              ]
+            ],
+            "1474472536526946447": [
+              [
+                "https://i.imgur.com/fwwtrS4.png",
+                "https://i.vgy.me/Jv4dtg.png"
+              ],
+              [
+                "[**See General Info for pathing**](https://discord.com/channels/284739382219505665/1474475073963294741/1474476382711971952)",
+                "[**See General Info for pathing**](https://vintageosrs.com/guides/CM-5s/general-info)"
+              ],
+              [
+                "[Bounce 2](https://discord.com/channels/284739382219505665/1474475073963294741/1474475611551568039)",
+                "[Bounce 2](https://www.youtube.com/watch?v=eBC4H7Miwds)"
+              ]
+            ],
+            "1474473687682912317": [
+              [
+                "https://i.imgur.com/lXiHg3T.png",
+                "https://i.vgy.me/d1ZZyZ.png"
+              ],
+              [
+                "[**See General Info for pathing**](https://discord.com/channels/284739382219505665/1474475073963294741/1474476382711971952)",
+                "[**See General Info for pathing**](https://vintageosrs.com/guides/CM-5s/general-info)"
+              ]
+            ],
+            "1474469383156928703": [
+              [
+                "[**See General Info for pathing**](https://discord.com/channels/284739382219505665/1474475073963294741/1474476382711971952)",
+                "[**See General Info for pathing**](https://vintageosrs.com/guides/CM-5s/general-info)" 
+              ],
+              [
+                "[Bounce 3](https://discord.com/channels/284739382219505665/1474475073963294741/1474475641612271779)",
+                "[Bounce 3](https://www.youtube.com/watch?v=fSJSy_ahzvI)"
+              ]
+            ],
+            "1474467488690606161": [
+              [
+                "https://i.imgur.com/IgzVOjG.png",
+                "https://i.vgy.me/NXNPn4.png"
+              ],
+              [
+                "# Floor 2\n- Vanguards <:Vanguard:1469669780976963635> \n[**See General Info for pathing**](https://discord.com/channels/284739382219505665/1474475073963294741/1474476049600479416)\nGo close and insta ZCB the mage vanguard\nIf Range or Melee is infront of you, Scythe Range 2x\nif Mage is infront of you, Shadow Melee 2x\nGo to Melee vanguard after dig. \nAfter 2nd dig, go to Range vanguard\nScythe 1-2x if Range is highest, Claw if you have Spec.\nSwitch back to Shadowing Melee and try to die.\nAim to die around 10-25% vanguard health. If you cant die, run upstairs by 10-15%.\n\n- Prep <:Buchuleaf:1110957743495446589> \nTarget Prep #'s: 20B / 11R\nOnce finished with prep withdraw all from private chest, bank claws and log out.\nYou can click login as the team is visually turning the corner or when the true tile reaches the tile indicated with the [red square](https://i.imgur.com/1raQxpP.png)",
+                "# Floor 2\n- Vanguards <:Vanguard:1469669780976963635> \n[**See General Info for pathing**](https://discord.com/channels/284739382219505665/1474475073963294741/1474476049600479416)\nGo close and insta ZCB the mage vanguard\nIf Range or Melee is infront of you, Scythe Range 2x\nif Mage is infront of you, Shadow Melee 2x\nGo to Melee vanguard after dig. \nAfter 2nd dig, go to Range vanguard\nScythe 1-2x if Range is highest, Claw if you have Spec.\nSwitch back to Shadowing Melee and try to die.\nAim to die around 10-25% vanguard health. If you cant die, run upstairs by 10-15%.\n\n- Prep <:Buchuleaf:1110957743495446589> \nTarget Prep #'s: 20B / 11R\nOnce finished with prep withdraw all from private chest, bank claws and log out.\nYou can click login as the team is visually turning the corner or when the true tile reaches the tile indicated with the [red square](https://i.vgy.me/ch906o.png)"
+              ]
+            ],
+            "1474475073963294741": [
+              [
+                "# Table of Contents:\n- [Top of the channel](https://discord.com/channels/284739382219505665/1474475073963294741/1474475156096160006)\n- [Tekton](https://discord.com/channels/284739382219505665/1474475073963294741/1474475277353615503)\n- [Crabs](https://discord.com/channels/284739382219505665/1474475073963294741/1474475498418737223)\n- [Ice Demon](https://discord.com/channels/284739382219505665/1474475073963294741/1474475863830691932)\n- [Vanguard](https://discord.com/channels/284739382219505665/1474475073963294741/1474476049600479416)\n- [Thieving](https://discord.com/channels/284739382219505665/1474475073963294741/1474476964596289760)\n- [Mystics](https://discord.com/channels/284739382219505665/1474475073963294741/1474477407783092274)\n- [Muttadile](https://discord.com/channels/284739382219505665/1474475073963294741/1474477472736088176)",
+                ""
+              ],
+              [
+                "# Olm <:olm:1150148786144944138> \n- Placeholder\n- Fancy is a Furry",
+                ""
+              ]
+            ],
+            "1492998255523528935": [
+              [
+                "## Floor 2\n- Vanguards <:Vanguard:1469669780976963635> \nGo close and insta ZCB the mage vanguard\nIf Range or Melee is infront of you, Scythe Range 2x\nif Mage is infront of you, Shadow Melee 2x\nGo to melee vanguard after 1st dig. \nAfter 2nd dig, go to ranger Claw if you have Spec, then continue to Shadow the Melee.\nHeal other whoevers low hp to die.\nAim to die around 10-25% vanguard health. If you cant die, run upstairs by 5-10%.\n\n- Prep <:Buchuleaf:1110957743495446589> \nTarget Prep #'s: 20B / 11R\nOnce finished with prep withdraw all from private chest, bank **Claws + Ring** and log out.\nYou can click login as the team is visually turning the corner or when the true tile reaches the tile indicated with the [red square](https://i.imgur.com/1raQxpP.png)",
+                "## Floor 2\n- Vanguards <:Vanguard:1469669780976963635> \nGo close and insta ZCB the mage vanguard\nIf Range or Melee is infront of you, Scythe Range 2x\nif Mage is infront of you, Shadow Melee 2x\nGo to melee vanguard after 1st dig. \nAfter 2nd dig, go to ranger Claw if you have Spec, then continue to Shadow the Melee.\nHeal other whoevers low hp to die.\nAim to die around 10-25% vanguard health. If you cant die, run upstairs by 5-10%.\n\n- Prep <:Buchuleaf:1110957743495446589> \nTarget Prep #'s: 20B / 11R\nOnce finished with prep withdraw all from private chest, bank **Claws + Ring** and log out.\nYou can click login as the team is visually turning the corner or when the true tile reaches the tile indicated with the [red square](https://i.vgy.me/ch906o.png)"
+              ],
+              [
+                "# Table of Contents\n- [42 / 43 Crabs](https://discord.com/channels/284739382219505665/1492998255523528935/1492998494238277702)\n- [Ring Prep](https://discord.com/channels/284739382219505665/1492998255523528935/1492998824682324191)\n- [Olm Head Stepping In](https://discord.com/channels/284739382219505665/1492998255523528935/1512197396958810283)\n- [Ironman Guide](https://discord.com/channels/284739382219505665/1492998255523528935/1512197423768801490)",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "tob",

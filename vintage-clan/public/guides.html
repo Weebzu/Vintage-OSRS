@@ -27,7 +27,7 @@
 .scale-panel[hidden] { display: none; }
 .mini-route { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .room { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 6px 14px; border: 1px solid var(--line); text-decoration: none; color: var(--stone); transition: border-color 0.15s, color 0.15s; }
-.room img { height: 64px; width: 100%; object-fit: contain; filter: grayscale(1) brightness(0.6); transition: filter 0.2s; }
+.room img { height: var(--art, 64px); width: var(--art-w, 100%); object-fit: contain; filter: grayscale(1) brightness(0.6); transition: filter 0.2s; }
 .room:hover { border-color: var(--ember); color: var(--text); }
 .room:hover img { filter: none; }
 .panel-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -46,7 +46,7 @@
 .route::before { content: ''; position: absolute; left: 0; right: 0; top: 30px; height: 1px; background: var(--line-strong); }
 .stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 8px 28px; text-decoration: none; color: var(--stone); }
 .stop .dot { width: 12px; height: 12px; background: var(--bg); border: 1px solid var(--line-strong); z-index: 1; transition: background-color 0.15s, border-color 0.15s; }
-.stop img { height: 110px; width: 100%; object-fit: contain; filter: grayscale(1) brightness(0.55); transition: filter 0.2s, transform 0.2s; }
+.stop img { height: var(--art, 110px); width: var(--art-w, 100%); object-fit: contain; filter: grayscale(1) brightness(0.55); transition: filter 0.2s, transform 0.2s; }
 .stop:hover img { filter: grayscale(0.3) brightness(0.85); }
 .stop:hover { color: var(--text); }
 .stop.on { color: var(--text); }
@@ -99,7 +99,7 @@
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .route { grid-auto-columns: 96px; overflow-x: auto; scrollbar-width: none; }
   .route::before { width: 576px; }
-  .stop img { height: 64px; }
+  .stop img { height: min(var(--art, 64px), 64px); }
   .stop .fact { font-size: 10px; text-align: center; }
   .pager a .shout { font-size: 24px; }
 }
@@ -141,15 +141,15 @@ const MARKS = { '***': ['strong', 'em'], '**': ['strong'], __: ['u'], '~~': ['s'
 
 function inline(text) {
   const out = document.createDocumentFragment();
-  const pattern = /\[(?<label>[^\]]+)\]\((?<href>https?:\/\/[^)\s]+)\)|<(?<animated>a?):(?<emoji>\w+):(?<id>\d+)>|(?<mark>\*\*\*|\*\*|__|~~|\|\|)(?<marked>.+?)\k<mark>|`(?<code>[^`]+)`|(?<url>https?:\/\/[^\s)]+)|\*(?<star>[^*\s][^*]*?)\*|\b_(?<under>[^_\s][^_]*?)_\b/g;
+  const pattern = /\[(?<label>[^\]]+)\]\((?<href>(?:https?:\/\/|\/)[^)\s]+)\)|\((?<rlabel>[^()\n]+)\)\[(?<rhref>(?:https?:\/\/|\/)[^\]\s]+)\]|<(?<animated>a?):(?<emoji>\w+):(?<id>\d+)>|(?<mark>\*\*\*|\*\*|__|~~|\|\|)(?<marked>.+?)\k<mark>|`(?<code>[^`]+)`|(?<url>https?:\/\/[^\s)]+)|\*(?<star>[^*\s][^*]*?)\*|\b_(?<under>[^_\s][^_]*?)_\b/g;
   let last = 0;
   for (const m of text.matchAll(pattern)) {
     const g = m.groups;
     out.append(text.slice(last, m.index));
-    if (g.label) {
+    if (g.label || g.rlabel) {   // [text](link)  and the back-to-front  (text)[link]
       const a = el('a');
-      a.href = g.href;
-      a.append(inline(g.label));
+      a.href = g.href || g.rhref;
+      a.append(inline(g.label || g.rlabel));
       out.append(a);
     } else if (g.id) {
       const img = el('img', 'emoji');
@@ -207,7 +207,8 @@ function renderPost(post, guide) {
   const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
   const shift = !levels.includes(1) && levels.includes(2) ? 1 : 0;
 
-  // Overrides from layout.json: [line, replacement, which occurrence] so a fix survives the next import
+  // Overrides from layout.json so a fix survives the next import: [text, replacement, which occurrence].
+  // One line of text is matched as a whole line; text spanning several lines (with \n) is matched anywhere in a message and replaced once.
   const seen = {};
   const fix = (line) => {
     const key = line.trim();
@@ -218,7 +219,10 @@ function renderPost(post, guide) {
 
   post.messages.forEach((m, i) => {
     const banner = isBanner(m, i);
-    const lines = banner ? [] : m.content.split('\n').flatMap(fix).filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
+    // A fix whose first part spans several lines replaces that whole block of the message (once), before the message is split into lines
+    let content = m.content;
+    (guide.fixes?.[post.id] || []).forEach(([from, to]) => { if (from.includes('\n') && content.includes(from)) content = content.replace(from, () => to); });
+    const lines = banner ? [] : content.split('\n').flatMap(fix).filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
     let para = null;
     lines.forEach((raw) => {
       const line = raw.replace(/^(__|\*\*)(#{1,3}\s.*?)\1$/, '$2');
@@ -256,6 +260,9 @@ function renderPost(post, guide) {
         li.append(inline(item[3]));
         list.append(li);
         para = null;
+      } else if (imageUrl(line)) {
+        add(embed(imageUrl(line)));
+        para = list = null;
       } else if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\/\S+$/.test(line.trim())) {
         add(video(line.trim()));
         para = list = null;
@@ -291,6 +298,46 @@ function isBanner(m, i) {
   return i === 0 && !m.content.includes('\n') && m.content.length < 60;
 }
 
+// A link on its own line to an image on imgur or vgy.me shows as a picture. Anything else stays a link.
+function imageUrl(text) {
+  const url = text.trim().replace(/^<(.*)>$/, '$1');
+  const page = url.match(/^https?:\/\/imgur\.com\/([A-Za-z0-9]{5,8})$/);   // imgur.com/abc1234 -> the picture itself
+  if (page) return `https://i.imgur.com/${page[1]}.png`;
+  return /^https?:\/\/i\.(imgur\.com|vgy\.me)\/[\w-]+\.(png|jpe?g|gif|webp)(\?\S*)?$/i.test(url) ? url : null;
+}
+
+function embed(url) {
+  const img = el('img', 'shot');
+  img.src = url;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  return img;
+}
+
+// The picture for a room's card. In order of preference:
+//   1. layout.json "art": { "<post id or room name>": "<picture>" }. A picture is a full https:// link, a path inside
+//      guides/library/ (cm5s/images/123.png), or just a file name (123.png) from this guide's own images folder
+//   2. an image attached to the post's first message (how the ToB guides do it)
+//   3. an imgur / vgy.me link in the post's first few messages
+const resolveArt = (g, set) => (/^https?:/.test(set) ? set : /\//.test(set) ? LIBRARY + set : `${LIBRARY}${g.library}/images/${set}`);   // link | library/path | just a file name from this guide's images
+const setSize = (node, g) => {   // layout.json "artSize": 48 shows every picture at 48px (good for small icons that look blown up)
+  if (!g.artSize) return;
+  node.style.setProperty('--art', `${g.artSize}px`);
+  node.style.setProperty('--art-w', `${g.artSize}px`);
+  node.classList.add('art-fixed');
+};
+function artUrl(g, post) {
+  const set = g.art?.[post.id] || g.art?.[slug(post.title)] || g.art?.[slug(post.name)];
+  if (set) return resolveArt(g, set);
+  const first = post.messages[0]?.images?.[0];
+  if (first) return `${LIBRARY}${g.library}/images/${first}`;
+  const fixes = g.fixes?.[post.id] || [];
+  const text = (m) => fixes.reduce((line, [from, to]) => (line.trim() === from ? to : line), m.content);   // apply single-line fixes
+  const linked = post.messages.slice(0, 3).find((m) => imageUrl(text(m)));
+  return linked ? imageUrl(text(linked)) : null;
+}
+
 function index() {
   app.replaceChildren(el('h1', 'shout page-title', 'Guides'));
   const toc = el('div', 'toc');
@@ -308,14 +355,29 @@ function index() {
       const toggle = el('button', 'scale-head');
       toggle.setAttribute('aria-expanded', 'false');
       const icons = el('span', 'role-icons');
-      guide.roles.forEach((r) => {
+      const addIcon = (src, name) => {
         const img = el('img');
-        img.src = `${LIBRARY}emojis/${r.icon}`;
-        img.alt = r.name;
-        img.title = r.name;
+        img.src = src;
+        img.alt = name;
+        img.title = name;
+        img.referrerPolicy = 'no-referrer';
         icons.append(img);
-      });
-      toggle.append(el('span', 'shout', guide.title), icons, el('span', 'fact muted', `${guide.chapters.length} rooms`));
+      };
+      if (Array.isArray(guide.indexIcons)) {   // layout.json "indexIcons": ["cm5s/images/a.png", { "name": "Telegrab", "image": "https://..." }]
+        guide.indexIcons.forEach((ic) => addIcon(resolveArt(guide, typeof ic === 'string' ? ic : ic.image), typeof ic === 'string' ? '' : ic.name || ''));
+      } else if (guide.indexIcons === 'art') {   // "indexIcons": "art" shows each room's "art" picture, in chapter order
+        fetch(`${LIBRARY}${guide.library}/index.json`).then((r) => r.json()).then((lib) => {
+          guide.chapters.forEach((id) => {
+            const meta = lib.posts.find((p) => p.id === id);
+            const title = guide.titles?.[id] || meta?.title || '';
+            const src = artUrl(guide, { id, title, name: meta?.title || '', messages: [] });
+            if (src) addIcon(src, title);
+          });
+        }).catch(() => {});
+      } else {
+        guide.roles.forEach((r) => addIcon(`${LIBRARY}emojis/${r.icon}`, r.name));
+      }
+      toggle.append(el('span', 'shout', guide.title), icons, el('span', 'fact muted', `${guide.chapters.length} ${guide.chapterLabel || raid.chapterLabel || 'rooms'}`));
       toggle.insertAdjacentHTML('beforeend', '<svg class="chevron" width="12" height="12" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
 
       const panel = el('div', 'scale-panel');
@@ -328,6 +390,7 @@ function index() {
         loaded = true;
         const posts = await Promise.all([...guide.chapters, ...guide.extras].map((id) => loadPost(guide, id)));
         const rooms = el('div', 'mini-route');
+        setSize(rooms, guide);
         const extras = el('div', 'extras');
         posts.forEach((post) => {
           const href = `/guides/${raid.id}-${guide.id}/${slug(post.title)}`;
@@ -339,10 +402,11 @@ function index() {
           }
           const a = el('a', 'room');
           a.href = href;
+          const src = artUrl(guide, post);
           const img = el('img');
-          img.src = LIBRARY + (guide.art?.[post.id] || `${guide.library}/images/${post.messages[0].images[0]}`);
+          if (src) { img.src = src; img.referrerPolicy = 'no-referrer'; }
           img.alt = '';
-          a.append(img, el('span', 'fact', post.title));
+          a.append(...(src ? [img] : []), el('span', 'fact', post.title));
           rooms.append(a);
         });
         (guide.links || []).forEach((l) => {
@@ -384,13 +448,15 @@ async function guide(raid, g, chapter) {
   crumbs.append(home, el('span', 'muted', '/'), el('span', 'muted', raid.short));
 
   const route = el('nav', 'route');
+  setSize(route, g);
   g.chapters.forEach((id) => {
     const stop = el('a', id === current ? 'stop on' : 'stop');
     stop.href = link(id);
+    const src = artUrl(g, posts[id]);
     const img = el('img');
-    img.src = LIBRARY + (g.art?.[id] || `${g.library}/images/${posts[id].messages[0].images[0]}`);
+    if (src) { img.src = src; img.referrerPolicy = 'no-referrer'; }
     img.alt = '';
-    stop.append(el('span', 'dot'), img, el('span', 'fact', posts[id].title));
+    stop.append(el('span', 'dot'), ...(src ? [img] : []), el('span', 'fact', posts[id].title));
     route.append(stop);
   });
   const extras = el('div', 'extras');
@@ -413,7 +479,7 @@ async function guide(raid, g, chapter) {
     app.querySelectorAll('[data-role]').forEach((block) => { block.hidden = role !== 'all' && block.dataset.role !== '' && block.dataset.role !== role; });
   };
   if (role !== 'all' && !g.roles.some((r) => r.name === role)) role = 'all';
-  [{ name: 'All roles' }, ...g.roles].forEach((r) => {
+  [{ name: g.allLabel || raid.allLabel || 'All roles' }, ...g.roles].forEach((r) => {
     const b = el('button', 'control');
     b.dataset.value = r.icon ? r.name : 'all';
     if (r.icon) {
@@ -430,7 +496,7 @@ async function guide(raid, g, chapter) {
     };
     buttons.append(b);
   });
-  roles.append(el('span', 'fact muted', 'Select a Role'), buttons);
+  roles.append(el('span', 'fact muted', g.roleLabel || raid.roleLabel || 'Select a Role'), buttons);
 
   const post = posts[current];
   const section = el('section', 'chapter');
