@@ -30,8 +30,18 @@ function withParam(path, key, value) {
   return `${path}${path.includes('?') ? '&' : '?'}${key}=${value}`;
 }
 
+// Discord sometimes answers 503 or 429 for a moment, so give it a couple more tries before failing the sign-in
+async function retry(request) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await request();
+    if (attempt === 3 || (res.status !== 429 && res.status < 500)) return res;
+    const wait = Number(res.headers.get('retry-after')) || attempt * 0.5;
+    await new Promise((r) => setTimeout(r, Math.min(wait, 2) * 1000));
+  }
+}
+
 async function discord(path, auth) {
-  const res = await fetch(`https://discord.com/api/v10${path}`, { headers: { Authorization: auth } });
+  const res = await retry(() => fetch(`https://discord.com/api/v10${path}`, { headers: { Authorization: auth } }));
   return res.ok ? res.json() : null;
 }
 
@@ -62,7 +72,7 @@ module.exports = async (req, res) => {
     res.setHeader('Set-Cookie', clearStateCookie());
     if (!code || !state || state !== expected) return res.redirect(302, withParam(back, 'error', 'invalid_state'));
     try {
-      const tokenRes = await fetch('https://discord.com/api/v10/oauth2/token', {
+      const tokenRes = await retry(() => fetch('https://discord.com/api/v10/oauth2/token', {
         method:  'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -72,7 +82,7 @@ module.exports = async (req, res) => {
           code,
           redirect_uri:  redirectUri(req),
         }),
-      });
+      }));
       if (!tokenRes.ok) throw new Error(`Token exchange ${tokenRes.status}: ${await tokenRes.text()}`);
       const { access_token } = await tokenRes.json();
 
