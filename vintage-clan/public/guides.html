@@ -52,11 +52,11 @@
 .stop.on { color: var(--text); }
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
-.fork { position: relative; display: grid; align-content: start; }
-.fork .stop img { height: min(var(--art, 110px), 72px); }
-.fork .stop.other { opacity: 0.45; }
-.fork .stop.other:hover { opacity: 1; }
-.fork .branch { position: absolute; left: 0; right: 0; top: 30px; border: 1px solid var(--line-strong); border-top: 0; pointer-events: none; }
+.stop .switch { display: flex; gap: 2px; z-index: 1; }
+.stop .switch a { padding: 5px 8px; border: 1px solid var(--line-strong); font: 500 10px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; color: var(--stone); background: var(--bg); }
+.stop .switch a:hover { color: var(--text); border-color: var(--ember); }
+.stop .switch a.on { background: var(--ember); border-color: var(--ember); color: var(--bg); }
+.stop .pick { display: flex; flex-direction: column; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
 .stop.on::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; background: var(--ember); }
 .roles { margin-top: 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .roles > div { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -103,6 +103,8 @@
   .scale-head { grid-template-columns: auto 1fr auto; gap: 14px; }
   .scale-head .fact { display: none; }
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stop .switch { flex-direction: column; align-self: stretch; }
+  .stop .switch a { padding: 4px 2px; font-size: 9px; text-align: center; }
   .route { grid-auto-columns: 96px; overflow-x: auto; scrollbar-width: none; }
   .route::before { width: 576px; }
   .stop img { height: min(var(--art, 64px), 64px); }
@@ -515,23 +517,38 @@ async function guide(raid, g, chapter) {
   g.chapters.forEach((id) => {
     const fork = forkOf(id);
     if (fork && fork[0] !== id) return;
-    if (fork) {
-      const col = el('div', 'fork');
-      const branch = el('span', 'branch');
-      const stops = fork.map((alt) => stopFor(alt, alt !== choice(fork)));
-      col.append(branch, ...stops);
-      new ResizeObserver(() => { branch.style.height = `${stops.at(-1).offsetTop}px`; }).observe(col);
-      route.append(col);
-    } else route.append(stopFor(id));
+    route.append(fork ? forkStop(fork) : stopFor(id));
   });
-  function stopFor(id, other) {
-    const stop = el('a', `stop${id === current ? ' on' : ''}${other ? ' other' : ''}`);
-    stop.href = link(id);
+  function art(id) {
     const src = artUrl(g, posts[id]);
+    if (!src) return [];
     const img = el('img');
-    if (src) { img.src = src; img.referrerPolicy = 'no-referrer'; }
+    img.src = src;
+    img.referrerPolicy = 'no-referrer';
     img.alt = '';
-    stop.append(el('span', 'dot'), ...(src ? [img] : []), el('span', 'fact', posts[id].title));
+    return [img];
+  }
+  function stopFor(id) {
+    const stop = el('a', id === current ? 'stop on' : 'stop');
+    stop.href = link(id);
+    stop.append(el('span', 'dot'), ...art(id), el('span', 'fact', posts[id].title));
+    return stop;
+  }
+  // One slot for rooms a team picks between, with a switch to the other one
+  function forkStop(fork) {
+    const shown = choice(fork);
+    const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
+    const sw = el('div', 'switch');
+    fork.forEach((alt) => {
+      const a = el('a', alt === shown ? 'on' : '', posts[alt].title.replace(/ trio$/i, ''));
+      a.href = link(alt);
+      if (alt === current) a.setAttribute('aria-current', 'page');
+      sw.append(a);
+    });
+    const pick = el('a', 'pick');
+    pick.href = link(shown);
+    pick.append(...art(shown), el('span', 'fact', posts[shown].title));
+    stop.append(el('span', 'dot'), pick, sw);
     return stop;
   }
   const extras = el('div', 'extras');
