@@ -218,16 +218,27 @@ async function decide(req, res) {
 
 async function saveSetup(req, res) {
   if (!requireStaff(req, res)) return;
-  const { tiers, activities, achievements } = req.body || {};
+  const { tiers, activities, achievements, force } = req.body || {};
   const diary = await loadYear();
   if (!diary || !Array.isArray(tiers) || !tiers.length || !Array.isArray(activities) || !Array.isArray(achievements)) return res.status(400).json({ error: 'invalid' });
-  if (activities.some((a) => !a.boss || a.times.length !== tiers.length || a.times.some((t) => t && !TIME.test(t)))) return res.status(400).json({ error: 'invalid' });
+  activities.forEach((a) => { a.times = tiers.map((_, i) => String(a.times?.[i] || '').trim()); });
+  const bad = activities.find((a) => !a.boss || a.times.some((t) => t && !TIME.test(t)));
+  if (bad) {
+    console.error('[diary/setup] rejected', JSON.stringify({ boss: bad.boss, size: bad.size, times: bad.times }));
+    return res.status(400).json({ error: 'invalid' });
+  }
 
   const kept = activities.filter((a) => a.id).map((a) => a.id);
   const removed = diary.activities.filter((a) => !kept.includes(a.id)).map((a) => a.id);
   if (removed.length) {
-    const { count } = await supabase.from('diary_submissions').select('id', { count: 'exact', head: true }).in('activity', removed);
-    if (count) return res.status(409).json({ error: 'in_use' });
+    // Staff can remove an activity members have times on after confirming; its times and screenshots go with it
+    const { data: gone } = await supabase.from('diary_submissions').select('id, image').in('activity', removed);
+    if (gone?.length && !force) return res.status(409).json({ error: 'in_use' });
+    if (gone?.length) {
+      const images = gone.map((s) => s.image).filter(Boolean);
+      if (images.length) await supabase.storage.from('diary').remove(images);
+      await supabase.from('diary_submissions').delete().in('activity', removed);
+    }
     await supabase.from('diary_activities').delete().in('id', removed);
   }
 
@@ -237,7 +248,10 @@ async function saveSetup(req, res) {
     const { data, error } = a.id
       ? await supabase.from('diary_activities').update(row).eq('id', a.id).select('id').single()
       : await supabase.from('diary_activities').insert(row).select('id').single();
-    if (error) return res.status(500).json({ error: error.message });
+    if (error) {
+      console.error('[diary/setup]', error.message);
+      return res.status(500).json({ error: error.message });
+    }
     ids[a.key] = data.id;
   }
   await supabase.from('diary_years').update({ tiers }).eq('year', diary.year);
