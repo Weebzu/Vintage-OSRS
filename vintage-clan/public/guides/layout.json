@@ -650,6 +650,12 @@
             "1579915444020842539": {
               "roles": [
                 {
+                  "name": "DPS",
+                  "match": [],
+                  "icon": "/api/icons?v=2&wiki=Special_attack_orb",
+                  "player": 1
+                },
+                {
                   "name": "Mage",
                   "match": [
                     "mage"
@@ -664,12 +670,6 @@
                   ],
                   "icon": "1579598649154080899.png",
                   "player": 3
-                },
-                {
-                  "name": "DPS",
-                  "match": [],
-                  "icon": "/api/icons?v=2&wiki=Special_attack_orb",
-                  "player": 1
                 }
               ],
               "swap": {
