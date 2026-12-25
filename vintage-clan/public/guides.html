@@ -52,6 +52,7 @@
 .stop.on { color: var(--text); }
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
+.stop:has(.duel) { cursor: pointer; }
 .duel { position: relative; width: 100%; height: var(--art, 110px); --front: none; --back: translate(34%, -16%) scale(0.72); --pass-back: translate(-30%, -6%) scale(0.86); --pass-front: translate(40%, 4%) scale(0.86); }
 .duel a { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
 .duel img { height: 100%; width: auto; max-width: 100%; pointer-events: auto; transition: filter 0.2s; }
@@ -570,6 +571,8 @@ async function guide(raid, g, chapter) {
       setTimeout(() => go(link(other), true), still ? 0 : 500);
     };
     stop.append(el('span', 'dot'), duel, el('span', 'fact', posts[shown].title));
+    // The whole slot lights up on hover, so a click anywhere outside the pictures opens the room in front
+    stop.onclick = (e) => { if (!e.target.closest('a')) go(link(shown), true); };
     return stop;
   }
   const extras = el('div', 'extras');
