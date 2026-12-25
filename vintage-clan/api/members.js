@@ -71,15 +71,35 @@ async function withClanData(members) {
   });
 }
 
-// Butterbot pushes member updates here instead of the weekly backup sync.
-// It needs the BUTTERBOT_KEY from Vercel's settings. Until BUTTERBOT_LIVE is 'true' (or with ?test=1) a payload
-// is only checked and echoed back, nothing is saved.
+// Butterbot pushes member updates to ?action=update instead of the weekly backup sync. ?action=test takes the same
+// request but only checks it and echoes it back, and so does ?action=update until BUTTERBOT_LIVE is 'true'.
+// A GET on ?action=test describes the format. Both POSTs need the BUTTERBOT_KEY from Vercel's settings.
 const TEXT_FIELDS = ['discord_username', 'rank', 'diary'];
+const FORMAT = {
+  test: 'POST https://vintageosrs.com/api/members?action=test  (checks only, never saves)',
+  live: 'POST https://vintageosrs.com/api/members?action=update',
+  headers: { Authorization: 'Bearer <key>', 'Content-Type': 'application/json' },
+  body: { members: [{ discord_user_id: '123456789012345678', points: 1240, rank: 'Veteran', diary: '', joined_at: '1715000000000', discord_username: 'name' }] },
+  fields: {
+    discord_user_id: 'required. Discord user ID as a string of digits',
+    points: 'optional. number',
+    rank: 'optional. text up to 100 characters, as Butterbot names it (New Member, Full Member, Senior, Veteran, Elder, Champion)',
+    diary: 'optional. text up to 100 characters',
+    joined_at: 'optional. ISO date or a timestamp in milliseconds',
+    discord_username: 'optional. text up to 100 characters',
+  },
+  rules: ['1 to 2000 members per request', 'fields left out keep their saved value', 'nothing is ever deleted'],
+  replies: {
+    ok: '{ ok: true, saved: n }  (test: { ok, test: true, received, valid, errors, would_save })',
+    bad_payload: '400 { ok: false, errors: [{ index, field, problem }] }',
+    bad_key: '401 { error: "bad_key" }',
+  },
+};
 async function butterbotUpdate(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const key = process.env.BUTTERBOT_KEY;
   if (!key || req.headers.authorization !== `Bearer ${key}`) return res.status(401).json({ error: 'bad_key' });
-  const test = req.query.test === '1' || process.env.BUTTERBOT_LIVE !== 'true';
+  const test = req.query.action === 'test' || req.query.test === '1' || process.env.BUTTERBOT_LIVE !== 'true';
   const list = req.body?.members;
   if (!Array.isArray(list) || !list.length || list.length > 2000) {
     return res.status(400).json({ error: 'body must be { "members": [ ... ] } with 1 to 2000 members' });
@@ -131,7 +151,8 @@ async function butterbotUpdate(req, res) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method === 'POST' && req.query.action === 'update') return butterbotUpdate(req, res);
+  if (req.method === 'POST' && ['update', 'test'].includes(req.query.action)) return butterbotUpdate(req, res);
+  if (req.query.action === 'test') return res.status(200).json(FORMAT);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=10800');
