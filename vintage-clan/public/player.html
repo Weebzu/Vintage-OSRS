@@ -51,6 +51,10 @@
 .tag { padding: 6px 12px; border: 1px solid var(--ember); color: var(--ember); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
 .tag.top { background: var(--ember); color: var(--ember-dark); }
 .badges .tag { border-color: var(--line-strong); color: var(--stone); }
+.achievements:empty { display: none; }
+.achievements:empty + .diary-split { margin-top: 0; }
+.diary-progress { margin: 16px 0 8px; }
+.diary-progress .achievement { padding: 14px 18px; }
 .achievements { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px; }
 .achievement { padding: 18px; border: 1px solid var(--line); }
 .achievement.done { border-color: var(--ember); }
@@ -189,8 +193,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <section class="panel" id="diaryPanel" role="tabpanel" hidden>
 <div class="achievements" id="achievements"></div>
 <div class="diary-split">
-<div><h3 class="shout">Team diary</h3><table class="diaries" id="teamDiary"></table></div>
-<div><h3 class="shout">Solo diary</h3><table class="diaries" id="soloDiary"></table></div>
+<div><h3 class="shout">Team diary</h3><div class="diary-progress" id="teamProgress"></div><table class="diaries" id="teamDiary"></table></div>
+<div><h3 class="shout">Solo diary</h3><div class="diary-progress" id="soloProgress"></div><table class="diaries" id="soloDiary"></table></div>
 </div>
 <form class="submit" id="submit" hidden>
 <h3 class="shout">Submit a diary</h3>
@@ -351,8 +355,13 @@ async function diary(rsn) {
     return c;
   };
   const top = d.tiers[d.tiers.length - 1];
+  // Team and solo progress sit under their own table headings, so they don't repeat the name
+  [['teamProgress', d.team], ['soloProgress', d.solo]].forEach(([id, g]) => {
+    const c = card('', progress(g, d.tiers), g.tier === top, g.of ? g.score / g.of : 0);
+    c.querySelector('.shout').remove();
+    document.getElementById(id).replaceChildren(c);
+  });
   document.getElementById('achievements').replaceChildren(
-    ...[['Team diary', d.team], ['Solo diary', d.solo]].map(([name, g]) => card(name, progress(g, d.tiers), g.tier === top, g.of ? g.score / g.of : 0)),
     ...d.achievements.map((a) => card(a.name, `${a.done} of ${a.of} ${top} times`, a.of && a.done === a.of, a.of ? a.done / a.of : 0)),
   );
 
