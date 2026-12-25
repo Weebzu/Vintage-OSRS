@@ -51,6 +51,7 @@ button { font: inherit; cursor: pointer; }
 .nav-arrow[disabled] { visibility: hidden; }
 .site-header nav .waiting { margin-left: 8px; padding: 2px 6px; background: var(--ember); color: var(--ember-dark); font: 500 11px 'DM Mono', monospace; text-align: center; }
 .account-menu[hidden] { display: none; }
+.account .waiting { margin-left: 8px; padding: 2px 6px; background: var(--ember); color: var(--ember-dark); font: 500 11px 'DM Mono', monospace; }
 .account-menu > * { padding: 10px 16px; text-align: right; text-decoration: none; color: var(--stone); background: none; border: 0; cursor: pointer; }
 .account-menu > span { cursor: default; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .account-menu img { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; }
@@ -62,6 +63,8 @@ button { font: inherit; cursor: pointer; }
 .tabs { display: flex; gap: 28px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tabs button { padding: 0 0 12px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--stone); font-size: 30px; white-space: nowrap; transition: color 0.15s; }
 .tabs button:hover { color: var(--text); }
+.tabs .waiting { margin-left: 10px; padding: 3px 7px; background: var(--ember); color: var(--ember-dark); font: 500 13px 'DM Mono', monospace; vertical-align: 6px; }
+.tabs .waiting[hidden] { display: none; }
 .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--ember); }
 
 .row { display: grid; gap: 16px; align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); }

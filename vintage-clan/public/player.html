@@ -385,6 +385,7 @@ async function diary(rsn) {
         }
         best.append(result);
       }
+      if (r.rejected) rejectedShown = true;
       if (r.rejected) {
         const marker = el(r.reason ? 'button' : 'span', 'tier rejected', `Rejected · ${shortDate(r.rejected)}`);
         best.append(marker);
@@ -404,10 +405,29 @@ async function diary(rsn) {
       return tr;
     }));
   };
+  let rejectedShown = false;
   table('teamDiary', false);
   table('soloDiary', true);
+  if (rejectedShown) noticeRejections();
 
   if (d.canSubmit && !document.getElementById('submit').dataset.ready) submitForm(d, rsn);
+}
+
+// The member's own rejections stay up for this visit and are marked seen, so they're gone next time.
+// The Diary tab carries a badge until it has been opened.
+function noticeRejections() {
+  const tab = document.getElementById('diaryTab');
+  const mark = () => {
+    tab.querySelector('.waiting')?.remove();
+    document.querySelectorAll('.rejected-notice').forEach((b) => b.remove());
+    fetch('/api/diary?action=seen', { method: 'POST', credentials: 'same-origin' }).then(forgetMe);
+  };
+  currentMe.then((me) => {
+    if (!me?.rejected) return;
+    if (tab.getAttribute('aria-selected') === 'true') return mark();
+    if (!tab.querySelector('.waiting')) tab.append(Object.assign(el('b', 'waiting'), { textContent: me.rejected }));
+    tab.addEventListener('click', mark, { once: true });
+  });
 }
 
 const seconds = (t) => t.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);

@@ -45,7 +45,7 @@ function summarise(diary, submissions) {
     const best = top?.tier || null;
     const pending = mine.find((s) => s.status === 'pending')?.tier || null;
     const latest = [...mine].sort((x, y) => new Date(y.created_at) - new Date(x.created_at))[0];
-    const rejected = latest?.status === 'rejected' ? latest.decided_at : null;
+    const rejected = latest?.status === 'rejected' && !latest.seen ? latest.decided_at : null;
     const reason = rejected ? latest.note || null : null;
     return { id: a.id, label: label(a), solo: a.solo, best, pending, rejected, reason, proof: top ? { time: top.time, image: top.image, at: top.decided_at } : null };
   });
@@ -99,7 +99,7 @@ async function member(req, res) {
   if (!owner || !diary) return res.status(200).json({ tags: [], badges: [] });
 
   const { data: subs } = await supabase.from('diary_submissions')
-    .select('activity, tier, status, time, image, note, decided_at, created_at, diary_activities!inner(year)').eq('discord_user_id', owner);
+    .select('activity, tier, status, time, image, note, seen, decided_at, created_at, diary_activities!inner(year)').eq('discord_user_id', owner);
   const current = summarise(diary, subs.filter((s) => s.diary_activities.year === diary.year));
 
   const tags = [['Team diary', current.team.tier], ['Solo diary', current.solo.tier]]
@@ -204,6 +204,14 @@ async function queue(req, res) {
   return res.status(200).json(data.map(({ diary_activities: a, image, ...s }) => ({ ...s, activity: label(a), image: urls[image] || null })));
 }
 
+// A rejection shows on the member's diary until they've looked at it once
+async function seen(req, res) {
+  const session = verifySession(req);
+  if (!session) return res.status(401).json({ error: 'Not authenticated' });
+  await supabase.from('diary_submissions').update({ seen: true }).eq('discord_user_id', session.discord_id).eq('status', 'rejected').eq('seen', false);
+  return res.status(200).json({ ok: true });
+}
+
 async function decide(req, res) {
   const session = requireStaff(req, res);
   if (!session) return;
@@ -305,6 +313,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET' && action === 'log') return log(req, res);
   if (req.method === 'POST' && action === 'submit') return submit(req, res);
   if (req.method === 'POST' && action === 'decide') return decide(req, res);
+  if (req.method === 'POST' && action === 'seen') return seen(req, res);
   if (req.method === 'POST' && action === 'setup') return saveSetup(req, res);
   if (req.method === 'POST' && action === 'new-year') return newYear(req, res);
   return res.status(400).json({ error: 'Unknown action' });

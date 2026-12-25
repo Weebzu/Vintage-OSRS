@@ -155,6 +155,8 @@ function showAccount(slot, me) {
   button.className = 'account-button fact';
   button.setAttribute('aria-expanded', 'false');
   button.append(avatar, Object.assign(document.createElement('span'), { textContent: me.name }));
+  const notice = () => Object.assign(document.createElement('b'), { className: 'waiting rejected-notice', textContent: me.rejected, title: 'Diary rejected' });
+  if (me.rejected) button.append(notice());
 
   const menu = document.createElement('div');
   menu.className = 'account-menu';
@@ -171,6 +173,7 @@ function showAccount(slot, me) {
     mine.className = 'fact';
     mine.href = `/player/${encodeURIComponent(me.rsn)}`;
     mine.textContent = 'Profile';
+    if (me.rejected) mine.append(notice());
     menu.append(mine);
   }
   const signout = document.createElement('button');
