@@ -419,12 +419,12 @@ function duelOf(g, fork, posts, link, done) {
     duel.append(a);
   });
   const name = el('span', 'fact', posts[shown].title);
-  const swap = () => {
+  const swap = (fromSwitch) => {
     if (duel.classList.contains('swap')) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     duel.classList.add('swap');
     name.textContent = posts[other].title;
-    setTimeout(() => { savePick(g, other); done(other); }, still ? 0 : 500);
+    setTimeout(() => { savePick(g, other); done(other, fromSwitch); }, still ? 0 : 500);
   };
   duel.querySelector('.back').onclick = (e) => {
     e.preventDefault();
@@ -445,7 +445,7 @@ function pathSwitch(g, fork, shown, swap) {
       e.stopPropagation();
       if (id === shown) return;
       box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      swap();
+      swap(true);
     };
     box.append(b);
   });
@@ -628,7 +628,8 @@ async function guide(raid, g, chapter) {
   home.href = '/guides';
   crumbs.append(home, el('span', 'muted', '/'), el('span', 'muted', raid.short));
 
-  if (forkOf(g, current)) savePick(g, current);
+  if (forkOf(g, current) && !keepPick) savePick(g, current);
+  keepPick = false;
 
   const route = el('nav', 'route');
   setSize(route, g);
@@ -655,7 +656,11 @@ async function guide(raid, g, chapter) {
   function forkStop(fork) {
     const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
     const chosen = Boolean(picks(g)[fork[0]]);
-    const { duel, name, shown, swap } = duelOf(g, fork, posts, link, (other) => go(link(other), true));
+    // The silhouette opens the other room; the BMD / BMX switch only changes the path and stays on this page
+    const { duel, name, shown, swap } = duelOf(g, fork, posts, link, (other, fromSwitch) => {
+      if (!fromSwitch) return go(link(other), true);
+      redrawKeepingPick();
+    });
     stop.append(el('span', 'dot'), duel, name, ...(g.pathLabels ? [pathSwitch(g, fork, shown, swap)] : []), ...(chosen ? [] : [el('span', 'fact path-note', 'Choose room before reading')]));
     // The whole slot lights up on hover, so a click anywhere outside the pictures opens the room in front
     stop.onclick = (e) => { if (!e.target.closest('a')) go(link(shown), true); };
@@ -787,6 +792,12 @@ function route() {
 // Moving between rooms of a guide redraws the page in place instead of reloading it.
 // Route clicks keep the scroll position; anything else goes back to the top like a normal page change.
 let routeScroll = null;
+let keepPick = false;   // set when the path is switched while reading a room, so that room doesn't become the pick
+function redrawKeepingPick() {
+  keepPick = true;
+  routeScroll = document.querySelector('.route')?.scrollLeft ?? null;
+  route();
+}
 function go(path, keepScroll) {
   if (keepScroll) routeScroll = document.querySelector('.route')?.scrollLeft ?? null;
   history.pushState(null, '', path);
