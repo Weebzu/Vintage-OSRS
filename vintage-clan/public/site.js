@@ -205,24 +205,37 @@ function showAccount(slot, me) {
   }
 }
 
-// Resources opens its menu just under the button
+// Resources opens its menu just under the button: on hover with a mouse, on tap on a touch screen
 function resourcesMenu() {
   const button = document.querySelector('.nav-group');
   const menu = document.getElementById('resources');
   if (!button || !menu) return;
   const header = button.closest('header');
+  let timer;
   const close = () => { menu.hidden = true; button.setAttribute('aria-expanded', 'false'); };
-  button.onclick = () => {
-    if (!menu.hidden) return close();
+  const open = () => {
+    clearTimeout(timer);
+    if (!menu.hidden) return;
     menu.hidden = false;
     const b = button.getBoundingClientRect();
     const h = header.getBoundingClientRect();
     const left = Math.min(Math.max(b.left + b.width / 2 - menu.offsetWidth / 2, h.left + 8), h.right - menu.offsetWidth - 8);
     menu.style.left = `${left - h.left}px`;
-    menu.style.top = `${b.bottom - h.top + 4}px`;
+    menu.style.top = `${b.bottom - h.top}px`;
     button.setAttribute('aria-expanded', 'true');
   };
-  document.addEventListener('pointerdown', (e) => { if (!button.contains(e.target) && !menu.contains(e.target)) close(); });
+  if (matchMedia('(hover: hover)').matches) {
+    const later = () => { timer = setTimeout(close, 150); };   // a short grace period to move the mouse from the button to the menu
+    [button, menu].forEach((node) => {
+      node.addEventListener('mouseenter', open);
+      node.addEventListener('mouseleave', later);
+    });
+    button.addEventListener('focus', open);
+    menu.addEventListener('focusout', (e) => { if (!menu.contains(e.relatedTarget) && e.relatedTarget !== button) close(); });
+  } else {
+    button.onclick = () => (menu.hidden ? open() : close());
+    document.addEventListener('pointerdown', (e) => { if (!button.contains(e.target) && !menu.contains(e.target)) close(); });
+  }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.addEventListener('resize', close);
 }

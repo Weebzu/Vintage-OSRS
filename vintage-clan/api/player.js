@@ -10,7 +10,7 @@ const STATS_TTL_MS = 6 * 60 * 60 * 1000;
 async function onTemple(rsn) {
   const r = await fetch(`https://templeosrs.com/api/player_info.php?player=${encodeURIComponent(rsn)}`, { headers: { 'User-Agent': USER_AGENT } });
   if (!r.ok) return false;
-  const json = await r.json();
+  const json = await r.json().catch(() => null);
   return Boolean(json?.data) && !json?.error;
 }
 
@@ -24,9 +24,12 @@ async function isTaken(rsn) {
   return Boolean(data?.length);
 }
 
-async function myAccounts(discordId) {
-  const { data: pending } = await supabase.from('member_alts').select('rsn').eq('discord_user_id', discordId).eq('status', 'pending');
-  return [...accountsOf(await linkedAccounts(), discordId), ...(pending || []).map((a) => ({ rsn: a.rsn, main: false, added: true, pending: true }))];
+async function myAccounts(discordId, linked) {
+  const [all, { data: pending }] = await Promise.all([
+    linked || linkedAccounts(),
+    supabase.from('member_alts').select('rsn').eq('discord_user_id', discordId).eq('status', 'pending'),
+  ]);
+  return [...accountsOf(all, discordId), ...(pending || []).map((a) => ({ rsn: a.rsn, main: false, added: true, pending: true }))];
 }
 
 // Hiscores are only asked when someone opens an account's stats, and each answer is kept for 6 hours.
@@ -76,7 +79,7 @@ module.exports = async (req, res) => {
     const all = await linkedAccounts();
     const owner = all.find((a) => rsnKey(a.rsn) === rsnKey(rsn))?.discord_user_id;
     const own = Boolean(session && owner && session.discord_id === owner);
-    const accounts = own ? await myAccounts(owner) : owner ? accountsOf(all, owner) : [{ rsn, main: true, added: false }];
+    const accounts = own ? await myAccounts(owner, all) : owner ? accountsOf(all, owner) : [{ rsn, main: true, added: false }];
     return res.status(200).json({ accounts, own });
   }
 
