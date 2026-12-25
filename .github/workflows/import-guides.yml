@@ -2,6 +2,11 @@ name: Import guides
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only these folders, comma separated (blank imports every guide). e.g. tfa2s,tfa3s'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -20,7 +25,8 @@ jobs:
       - name: Import from Discord
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
-          GUIDE_FORUMS: '1243257983605932144,1243257965323092040,1243253990301634672'
+          GUIDE_FORUMS: '1243257983605932144:tob4s,1243257965323092040:tob3s,1243253990301634672:cm5s,1577240402094854207:tfa2s,1577637659663269988:tfa3s'
+          ONLY: ${{ inputs.only }}
         run: node scripts/import-guides.js | tee summary.txt
 
       - name: Open a pull request for review

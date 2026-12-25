@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { DISCORD_TOKEN, GUIDE_FORUMS } = process.env;
+const { DISCORD_TOKEN, GUIDE_FORUMS, ONLY } = process.env;
 const API = 'https://discord.com/api/v10';
 const LIBRARY = path.join(__dirname, '../vintage-clan/public/guides/library');
 const HEADERS = { Authorization: `Bot ${DISCORD_TOKEN}`, 'User-Agent': 'DiscordBot (https://vintageosrs.com, 1.0)' };
@@ -66,9 +66,12 @@ async function saveEmojis(content) {
   }
 }
 
-async function importForum(id, summary) {
+// A plain text channel is one guide, so it becomes a single post
+const TEXT_CHANNELS = [0, 5];
+
+async function importForum(id, folder, summary) {
   const forum = await discord(`/channels/${id}`);
-  const dir = path.join(LIBRARY, slug(forum.name));
+  const dir = path.join(LIBRARY, folder || slug(forum.name));
   const images = path.join(dir, 'images');
   fs.mkdirSync(images, { recursive: true });
 
@@ -77,7 +80,8 @@ async function importForum(id, summary) {
   const tagNames = Object.fromEntries((forum.available_tags || []).map(t => [t.id, t.name]));
   const posts = [];
 
-  for (const thread of await threadsOf(forum)) {
+  const threads = TEXT_CHANNELS.includes(forum.type) ? [forum] : await threadsOf(forum);
+  for (const thread of threads) {
     const messages = await messagesOf(thread);
     const post = {
       id: thread.id,
@@ -112,7 +116,12 @@ async function importForum(id, summary) {
 
 async function main() {
   const summary = { added: [], edited: [], removed: [], empty: [] };
-  for (const id of GUIDE_FORUMS.split(',')) await importForum(id.trim(), summary);
+  const only = (ONLY || '').split(',').map((f) => f.trim()).filter(Boolean);
+  for (const entry of GUIDE_FORUMS.split(',')) {
+    const [id, folder] = entry.trim().split(':');
+    if (only.length && !only.includes(folder)) continue;
+    await importForum(id, folder, summary);
+  }
 
   const lines = [
     `${summary.added.length} new, ${summary.edited.length} edited, ${summary.removed.length} no longer in Discord`,
