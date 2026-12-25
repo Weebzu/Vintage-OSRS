@@ -56,7 +56,6 @@
 .path-switch button { padding: 6px 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .path-switch button:hover { color: var(--text); border-color: var(--ember); }
 .path-switch button[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--ember-dark); cursor: default; }
-.path-note { color: var(--ember); font-size: 10px; }
 .path-pick { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
 .room .duel { height: var(--art, 64px); }
 .room .duel .front img { filter: grayscale(1) brightness(0.6); }
@@ -655,13 +654,12 @@ async function guide(raid, g, chapter) {
   }
   function forkStop(fork) {
     const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
-    const chosen = Boolean(picks(g)[fork[0]]);
     // The silhouette opens the other room; the BMD / BMX switch only changes the path and stays on this page
     const { duel, name, shown, swap } = duelOf(g, fork, posts, link, (other, fromSwitch) => {
       if (!fromSwitch) return go(link(other), true);
       redrawKeepingPick();
     });
-    stop.append(el('span', 'dot'), duel, name, ...(g.pathLabels ? [pathSwitch(g, fork, shown, swap)] : []), ...(chosen ? [] : [el('span', 'fact path-note', 'Choose room before reading')]));
+    stop.append(el('span', 'dot'), duel, name, ...(g.pathLabels ? [pathSwitch(g, fork, shown, swap)] : []));
     // The whole slot lights up on hover, so a click anywhere outside the pictures opens the room in front
     stop.onclick = (e) => { if (!e.target.closest('a')) go(link(shown), true); };
     return stop;

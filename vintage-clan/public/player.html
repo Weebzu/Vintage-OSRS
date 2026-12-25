@@ -325,7 +325,7 @@ proof.onclick = (e) => { if (e.target === proof) proof.close(); };
 function showProof(row) {
   document.getElementById('proofTitle').textContent = `${row.label} · ${row.best}`;
   document.getElementById('proofImage').src = row.proof.image;
-  document.getElementById('proofMeta').textContent = `${row.proof.time} · ${shortDate(row.proof.at)}`;
+  document.getElementById('proofMeta').textContent = `${showTime(row.proof.time)} · ${shortDate(row.proof.at)}`;
   proof.showModal();
 }
 
@@ -378,7 +378,7 @@ async function diary(rsn) {
       if (!r.best) best.append(el('span', 'muted', '–'));
       else {
         const result = el(r.proof?.image ? 'button' : 'span', 'best');
-        result.append(el('span', '', r.proof.time), el('span', 'tier got', r.best));
+        result.append(el('span', '', showTime(r.proof.time)), el('span', 'tier got', r.best));
         if (r.proof?.image) {
           result.type = 'button';
           result.onclick = () => showProof(r);
@@ -401,7 +401,7 @@ async function diary(rsn) {
           best.append(reason);
         }
       }
-      tr.append(el('td', '', r.label), td, el('td', 'target', targets[r.id] || '–'));
+      tr.append(el('td', '', r.label), td, el('td', 'target', showTime(targets[r.id]) || '–'));
       return tr;
     }));
   };

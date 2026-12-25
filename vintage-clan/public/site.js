@@ -72,6 +72,9 @@ function dropdown(select) {
 }
 
 // Typing only digits fills in the punctuation, like osrsrecords.com: 12546 becomes 12:54.6.
+// Times are kept with tenths (12:45.0); on the page a whole second drops the .0
+const showTime = (t) => (t ? t.replace(/\.0$/, '') : t);
+
 function timeInput(input) {
   input.inputMode = 'numeric';
   input.addEventListener('input', () => {

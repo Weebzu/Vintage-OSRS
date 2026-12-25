@@ -229,19 +229,19 @@
               "icon": "1150148773947920535.png"
             },
             {
-              "name": "MDPS",
-              "match": [
-                "mdps"
-              ],
-              "icon": "1306426961228202156.png"
-            },
-            {
               "name": "RDPS",
               "match": [
                 "rdps",
                 "range"
               ],
               "icon": "1306426761193590854.png"
+            },
+            {
+              "name": "MDPS",
+              "match": [
+                "mdps"
+              ],
+              "icon": "1306426961228202156.png"
             }
           ],
           "chapters": [
@@ -311,19 +311,19 @@
               "icon": "1306426742352642099.png"
             },
             {
-              "name": "MDPS",
-              "match": [
-                "mdps"
-              ],
-              "icon": "1306426961228202156.png"
-            },
-            {
               "name": "RDPS",
               "match": [
                 "rdps",
                 "range"
               ],
               "icon": "1306426761193590854.png"
+            },
+            {
+              "name": "MDPS",
+              "match": [
+                "mdps"
+              ],
+              "icon": "1306426961228202156.png"
             }
           ],
           "chapters": [
@@ -650,6 +650,12 @@
             "1579915444020842539": {
               "roles": [
                 {
+                  "name": "DPS",
+                  "match": [],
+                  "icon": "/api/icons?v=2&wiki=Special_attack_orb",
+                  "player": 1
+                },
+                {
                   "name": "Mage",
                   "match": [
                     "mage"
@@ -664,12 +670,6 @@
                   ],
                   "icon": "1579598649154080899.png",
                   "player": 3
-                },
-                {
-                  "name": "DPS",
-                  "match": [],
-                  "icon": "/api/icons?v=2&wiki=Special_attack_orb",
-                  "player": 1
                 }
               ],
               "swap": {

@@ -127,7 +127,7 @@ function table(id, rows, tiers) {
     name.append(activity);
     tr.append(name, ...a.times.map((time, i) => {
       const td = el('td');
-      td.append(el('span', 'time', time || '–'));
+      td.append(el('span', 'time', showTime(time) || '–'));
       if (time) td.append(el('span', 'fact muted holders', members(a.holders[i])));
       return td;
     }));
