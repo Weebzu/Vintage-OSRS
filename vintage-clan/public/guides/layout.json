@@ -447,6 +447,14 @@
               [
                 "**Notes:**",
                 "# Notes"
+              ],
+              [
+                "**Mage**",
+                "## Mage"
+              ],
+              [
+                "**Dinh's**",
+                "## Dinh's"
               ]
             ],
             "1579595448098758758": [
@@ -467,7 +475,33 @@
               "title": "Inventory Setups",
               "href": "/setups/"
             }
-          ]
+          ],
+          "paths": {
+            "1579598407675281579": {
+              "roles": [
+                {
+                  "name": "Mage",
+                  "match": [
+                    "mage"
+                  ],
+                  "icon": "/icons/metrics/magic.png",
+                  "covers": [
+                    "Grasp"
+                  ]
+                },
+                {
+                  "name": "Dinh's",
+                  "match": [
+                    "dinh's"
+                  ],
+                  "icon": "1579598649154080899.png",
+                  "covers": [
+                    "Horn"
+                  ]
+                }
+              ]
+            }
+          }
         },
         {
           "id": "trio",
@@ -478,7 +512,8 @@
               "name": "Horn",
               "match": [
                 "p1 - horn",
-                "player 1 - horn"
+                "player 1 - horn",
+                "p1 - horn (p3 if bmd)"
               ],
               "icon": "1579601610227589120.png"
             },
@@ -496,7 +531,8 @@
               "match": [
                 "p3 - dps",
                 "player 3 - dps",
-                "player 1 - dps"
+                "player 1 - dps",
+                "p3 - dps (p1 if bmd)"
               ],
               "icon": "/api/icons?v=2&wiki=Special_attack_orb"
             }
@@ -558,6 +594,14 @@
               [
                 "**Notes:**",
                 "# Notes"
+              ],
+              [
+                "**Mage**",
+                "## Mage"
+              ],
+              [
+                "**Dinh's**",
+                "## Dinh's"
               ]
             ],
             "1579914225176936600": [
@@ -578,7 +622,38 @@
               "title": "Inventory Setups",
               "href": "/setups/"
             }
-          ]
+          ],
+          "paths": {
+            "1579915444020842539": {
+              "roles": [
+                {
+                  "name": "Mage",
+                  "match": [
+                    "mage"
+                  ],
+                  "icon": "/icons/metrics/magic.png",
+                  "covers": [
+                    "Grasp"
+                  ]
+                },
+                {
+                  "name": "Dinh's",
+                  "match": [
+                    "dinh's"
+                  ],
+                  "icon": "1579598649154080899.png",
+                  "covers": [
+                    "Horn"
+                  ]
+                },
+                {
+                  "name": "DPS",
+                  "match": [],
+                  "icon": "/api/icons?v=2&wiki=Special_attack_orb"
+                }
+              ]
+            }
+          }
         }
       ]
     },

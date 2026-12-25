@@ -52,7 +52,10 @@
 .stop.on { color: var(--text); }
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
-.stop:has(.duel) { cursor: pointer; }
+.stop:has(.duel), .room:has(.duel) { cursor: pointer; }
+.room .duel { height: var(--art, 64px); }
+.room .duel .front img { filter: grayscale(1) brightness(0.6); }
+.room:hover .duel .front img, .room .duel.swap .back img { filter: none; }
 .duel { position: relative; width: 100%; height: var(--art, 110px); --front: none; --back: translate(34%, -16%) scale(0.72); --pass-back: translate(-30%, -6%) scale(0.86); --pass-front: translate(40%, 4%) scale(0.86); }
 .duel a { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
 .duel img { height: 100%; width: auto; max-width: 100%; pointer-events: auto; transition: filter 0.2s; }
@@ -216,7 +219,7 @@ const tidyHeading = (text) => text
 // Heading sizes depend on which heading levels a post uses: with no "#" headings, "##" is drawn one size bigger (shift = 1).
 function headingShift(post, guide) {
   if (guide.headingShift !== undefined) return guide.headingShift;   // layout.json can set it for a whole guide
-  const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
+  const isRole = (text) => allRoles(guide).find((r) => r.match.includes(plain(text).toLowerCase()));
   const texts = post.messages.filter((m, i) => !isBanner(m, i)).map((m) => m.content).join('\n');
   const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
   return !levels.includes(1) && levels.includes(2) ? 1 : 0;
@@ -230,7 +233,7 @@ function renderPost(post, guide) {
   let list = null;
   let skipping = false;
   const add = (node) => { node.dataset.role = role || ''; blocks.push(node); };
-  const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
+  const isRole = (text) => allRoles(guide).find((r) => r.match.includes(plain(text).toLowerCase()));
 
   const shift = post.shift ?? headingShift(post, guide);   // a moved section keeps the shift of the post it came from
 
@@ -359,6 +362,57 @@ async function loadPost(guide, id) {
   return post;
 }
 
+// layout.json "forks": [["a", "b"]] marks rooms where a team does one or the other; the pick is remembered per guide.
+// "paths": { "b": { "roles": [...] } } swaps the role picker when room b is the pick. A path role's "covers" lists
+// base roles whose sections it also shows, e.g. Dinh's covers Horn because the same player plays both.
+const forkOf = (g, id) => (g.forks || []).find((f) => f.includes(id));
+function picks(g) {
+  try { return JSON.parse(localStorage.getItem(`guidePath:${g.library}`)) || {}; } catch { return {}; }
+}
+function savePick(g, id) {
+  const all = picks(g);
+  all[forkOf(g, id)[0]] = id;
+  try { localStorage.setItem(`guidePath:${g.library}`, JSON.stringify(all)); } catch {}
+}
+const choice = (g, fork) => picks(g)[fork[0]] || fork[0];
+function pathRoles(g) {
+  const path = (g.forks || []).map((f) => g.paths?.[choice(g, f)]).find(Boolean);
+  return path ? path.roles : g.roles;
+}
+const allRoles = (g) => [...g.roles, ...Object.values(g.paths || {}).flatMap((p) => p.roles)];
+
+// The picked room in front, the other as a silhouette behind it. Clicking the silhouette swaps them round,
+// fighting-game style, then calls done(other).
+function duelOf(g, fork, posts, link, done) {
+  const shown = choice(g, fork);
+  const other = fork.find((alt) => alt !== shown);
+  const duel = el('div', 'duel');
+  [[shown, 'front'], [other, 'back']].forEach(([id, side]) => {
+    const a = el('a', side);
+    a.href = link(id);
+    a.setAttribute('aria-label', posts[id].title);
+    const src = artUrl(g, posts[id]);
+    if (src) {
+      const img = el('img');
+      img.src = src;
+      img.referrerPolicy = 'no-referrer';
+      img.alt = '';
+      a.append(img);
+    }
+    duel.append(a);
+  });
+  const name = el('span', 'fact', posts[shown].title);
+  duel.querySelector('.back').onclick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    duel.classList.add('swap');
+    name.textContent = posts[other].title;
+    setTimeout(() => { savePick(g, other); done(other); }, still ? 0 : 500);
+  };
+  return { duel, name, shown };
+}
+
 // A role icon is a Discord emoji saved in the library, or a full path such as a wiki icon through /api/icons
 const roleIcon = (r) => (r.icon.startsWith('/') ? r.icon : `${LIBRARY}emojis/${r.icon}`);
 
@@ -443,7 +497,9 @@ function index() {
           });
         }).catch(() => {});
       } else {
-        guide.roles.forEach((r) => addIcon(roleIcon(r), r.name));
+        const roleIcons = () => { icons.replaceChildren(); pathRoles(guide).forEach((r) => addIcon(roleIcon(r), r.name)); };
+        roleIcons();
+        icons.refresh = roleIcons;
       }
       toggle.append(el('span', 'shout', guide.title), icons, el('span', 'fact muted', `${guide.chapters.length} ${guide.chapterLabel || raid.chapterLabel || 'rooms'}`));
       toggle.insertAdjacentHTML('beforeend', '<svg class="chevron" width="12" height="12" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
@@ -460,8 +516,25 @@ function index() {
         const rooms = el('div', 'mini-route');
         setSize(rooms, guide);
         const extras = el('div', 'extras');
+        const byId = Object.fromEntries(posts.map((p) => [p.id, p]));
+        const hrefOf = (id) => `/guides/${raid.id}-${guide.id}/${slug(byId[id].title)}`;
+        const forkRoom = (fork) => {
+          const card = el('div', 'room');
+          const { duel, name, shown } = duelOf(guide, fork, byId, hrefOf, () => {
+            card.replaceWith(forkRoom(fork));
+            icons.refresh?.();
+          });
+          card.append(duel, name);
+          card.onclick = (e) => { if (!e.target.closest('a')) location.href = hrefOf(shown); };
+          return card;
+        };
         posts.forEach((post) => {
           const href = `/guides/${raid.id}-${guide.id}/${slug(post.title)}`;
+          const fork = forkOf(guide, post.id);
+          if (fork) {
+            if (fork[0] === post.id) rooms.append(forkRoom(fork));
+            return;
+          }
           if (guide.extras.includes(post.id)) {
             const a = el('a', 'control', post.title);
             a.href = href;
@@ -515,22 +588,12 @@ async function guide(raid, g, chapter) {
   home.href = '/guides';
   crumbs.append(home, el('span', 'muted', '/'), el('span', 'muted', raid.short));
 
-  // layout.json "forks": [["a", "b"]] marks rooms where a team does one or the other. The route splits there,
-  // and Previous / Next follow the room picked (remembered per guide).
-  const forkOf = (id) => (g.forks || []).find((f) => f.includes(id));
-  const pathKey = `guidePath:${g.library}`;
-  let picked = {};
-  try { picked = JSON.parse(localStorage.getItem(pathKey)) || {}; } catch {}
-  if (forkOf(current)) {
-    picked[forkOf(current)[0]] = current;
-    try { localStorage.setItem(pathKey, JSON.stringify(picked)); } catch {}
-  }
-  const choice = (fork) => picked[fork[0]] || fork[0];
+  if (forkOf(g, current)) savePick(g, current);
 
   const route = el('nav', 'route');
   setSize(route, g);
   g.chapters.forEach((id) => {
-    const fork = forkOf(id);
+    const fork = forkOf(g, id);
     if (fork && fork[0] !== id) return;
     route.append(fork ? forkStop(fork) : stopFor(id));
   });
@@ -549,28 +612,10 @@ async function guide(raid, g, chapter) {
     stop.append(el('span', 'dot'), ...art(id), el('span', 'fact', posts[id].title));
     return stop;
   }
-  // One slot for rooms a team picks between: the picked room in front, the other as a silhouette behind it.
-  // Clicking the silhouette swaps them round, fighting-game style, then opens it.
   function forkStop(fork) {
-    const shown = choice(fork);
-    const other = fork.find((alt) => alt !== shown);
     const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
-    const duel = el('div', 'duel');
-    [[shown, 'front'], [other, 'back']].forEach(([id, side]) => {
-      const a = el('a', side);
-      a.href = link(id);
-      a.setAttribute('aria-label', posts[id].title);
-      a.append(...art(id));
-      duel.append(a);
-    });
-    duel.querySelector('.back').onclick = (e) => {
-      e.preventDefault();
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      duel.classList.add('swap');
-      stop.querySelector('.fact').textContent = posts[other].title;
-      setTimeout(() => go(link(other), true), still ? 0 : 500);
-    };
-    stop.append(el('span', 'dot'), duel, el('span', 'fact', posts[shown].title));
+    const { duel, name, shown } = duelOf(g, fork, posts, link, (other) => go(link(other), true));
+    stop.append(el('span', 'dot'), duel, name);
     // The whole slot lights up on hover, so a click anywhere outside the pictures opens the room in front
     stop.onclick = (e) => { if (!e.target.closest('a')) go(link(shown), true); };
     return stop;
@@ -590,12 +635,16 @@ async function guide(raid, g, chapter) {
 
   const roles = el('div', 'roles');
   const buttons = el('div');
+  const here = pathRoles(g);
+  // The saved role carries across paths: Horn shows as Dinh's on a path where Dinh's covers Horn, and back again
+  const saved = allRoles(g).find((r) => r.name === role);
+  let active = here.find((r) => r.name === role || r.covers?.includes(role) || saved?.covers?.includes(r.name))?.name || 'all';
   const apply = () => {
-    buttons.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.value === role));
-    app.querySelectorAll('[data-role]').forEach((block) => { block.hidden = role !== 'all' && block.dataset.role !== '' && block.dataset.role !== role; });
+    const shown = active === 'all' ? null : [active, ...(here.find((r) => r.name === active).covers || [])];
+    buttons.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.value === active));
+    app.querySelectorAll('[data-role]').forEach((block) => { block.hidden = Boolean(shown) && block.dataset.role !== '' && !shown.includes(block.dataset.role); });
   };
-  if (role !== 'all' && !g.roles.some((r) => r.name === role)) role = 'all';
-  [{ name: g.allLabel || raid.allLabel || 'All roles' }, ...g.roles].forEach((r) => {
+  [{ name: g.allLabel || raid.allLabel || 'All roles' }, ...here].forEach((r) => {
     const b = el('button', 'control');
     b.dataset.value = r.icon ? r.name : 'all';
     if (r.icon) {
@@ -606,7 +655,7 @@ async function guide(raid, g, chapter) {
     }
     b.append(r.name);
     b.onclick = () => {
-      role = b.dataset.value;
+      role = active = b.dataset.value;
       try { localStorage.setItem('guideRole', role); } catch {}
       apply();
     };
@@ -654,7 +703,7 @@ async function guide(raid, g, chapter) {
     section.append(bar, ...panes.map((x) => x.pane));
   } else section.append(...renderPost(post, g));
 
-  const order = [...g.chapters.filter((id) => !forkOf(id) || choice(forkOf(id)) === id), ...g.extras];
+  const order = [...g.chapters.filter((id) => !forkOf(g, id) || choice(g, forkOf(g, id)) === id), ...g.extras];
   const at = order.indexOf(current);
   const pager = el('div', 'pager');
   [[order[at - 1], 'prev'], [order[at + 1], 'next']].forEach(([id, cls]) => {
