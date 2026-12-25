@@ -1,0 +1,137 @@
+{
+  "id": "1579914225176936600",
+  "title": "Ocellus",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1579914225176936600",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:35:04.669000+00:00",
+      "edited": "2026-12-08T17:38:54.998000+00:00",
+      "content": "**Sections**\n\n[Pre-room](https://discord.com/channels/284739382219505665/1579914225176936600/1579914309436317869)\n[Horn procedure](https://discord.com/channels/284739382219505665/1579914225176936600/1579914396585431123)\n[Grasp procedure](https://discord.com/channels/284739382219505665/1579914225176936600/1579914594472820787)\n[DPS procedure](https://discord.com/channels/284739382219505665/1579914225176936600/1579914767051661354)\n[Notes](https://discord.com/channels/284739382219505665/1579914225176936600/1579914900111622165)\n[Ocellus Tiles](https://pastebin.com/QbSQxKtu)\n[Ocellus Tiles (Picture)](https://i.vgy.me/hYyINo.jpg)",
+      "images": [
+        "1579914225487183962.webp"
+      ]
+    },
+    {
+      "id": "1579914309436317869",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:35:24.758000+00:00",
+      "edited": null,
+      "content": "**Pre-room:**\n**Horn:** <:Vengeance:1579596065387315220> + <:Sbs:1579596172283355247> + <:thrall:1449830840866574366>\n**DPS:** <:Vengeance:1579596065387315220> + <:Sbs:1579596172283355247> + <:thrall:1449830840866574366>\n\n**Specs:**\n**Horn:** <:Ralos:1365325860168532080> + <:Zcb:1579596322523324457> + 2x <:Maul:1579596355683491860> // 2x <:Ralos:1365325860168532080> + 2x <:Maul:1579596355683491860> \n**Grasp:** 2x <:Zcb:1579596322523324457> + <:Maul:1579596355683491860>\n**DPS:** 2x <:Zcb:1579596322523324457>\n\n<:Surge_potion:1579597373561110720> used here",
+      "images": []
+    },
+    {
+      "id": "1579914396585431123",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:35:45.536000+00:00",
+      "edited": null,
+      "content": "# P1 - Horn\n\n## Phase 1\n- <:Ralos:1365325860168532080> spec and hit the Zaros Censer into 1 blowpipe attack and a ZCB spec.\n- If you miss both Ralos hitsplats, send a backup and delay a tick. You can send an accurate Ralos to backup to avoid manually delaying a tick.\n- Switch to melee gear and Obligator the boss while stepping on vines, taking Venges where possible.\n- Switch to ranged gear outside of vine specials and send Tbow → blowpipe → Tbow between melee phases.\n- Ocellus will move to the middle for a vine phase at 66% and 25%.\n- At the end of the first middle vine phase, switch to ranged gear and send 1 tbow.\n- If damage is good (25%), you will then proc the second middle vine phase and can switch back to melee gear. If damage is bad and Ocellus begins to walk, send tbows.\n- At the end of P1, position yourself opposite the Bandos Censer.",
+      "images": []
+    },
+    {
+      "id": "1579914454110437509",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:35:59.251000+00:00",
+      "edited": null,
+      "content": "## Phase 2\n- <:Maul:1579596355683491860> spec the Blade, then switch to ranged gear with Lightbearer equipped until P3.\n- Tbow the boss without losing ticks while avoiding the wave attacks. We strongly recommend skipping using the skip tiles, but any method is fine as long as you aren't losing ticks.\n- After each portal phase, send 1 blowpipe attack, then switch back to tbow to stay in cycle.\n- Repeat until P3.\n- Try to Veng other your teammate during this phase.",
+      "images": []
+    },
+    {
+      "id": "1579914496074588254",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:36:09.256000+00:00",
+      "edited": "2026-12-10T18:28:51.576000+00:00",
+      "content": "## Phase 3\n- Activate the Bandos Censer, maul spec from the tank tile, and summon a <:thrall:1449830840866574366> (re-summon in every quadrant).\n- Manage your special attack energy from here until P4. You **must** play in a way that ensures you have a ZCB spec available after quadrant 3.\n- Move clockwise for Insolence in sync with your teammate to maintain the damage buff, taking hits on Venge where appropriate.\n- Move 1 tile around your corner during Ocellus' melee special.\n- If you are non-tank, you are responsible for killing quadrant 3 Voids. Use your judgement to decide whether your teammate needs the green healing void.\n- **Move counter-clockwise between phases**, bowing Ocellus once from the quadrant and once from the rocks. If confident, you can send both bows from the quadrant, but you will have less time to get your attacks off.\n- While phasing from quadrant 3 to P4, cast <:Vengeance:1579596065387315220> and Tbow into a <:ZCB:1110955852724174868> spec on Ocellus with your second ranged attack before hopping onto the rock. This will land for full damage in P4 and can utilise the 10% damage buff when set up properly.",
+      "images": []
+    },
+    {
+      "id": "1579914508435071066",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:36:12.203000+00:00",
+      "edited": null,
+      "content": "## Phase 4\n- Send 1 Obligator hit, then switch to ranged gear for 2 tbows. <:Vengeance:1579596065387315220> the life leech attack where possible and sip a Surge potion.\n- After your second tbow, move 1 tile and hit the boss to begin a 2t tbow cycle, moving towards your green health orb. You will be able to send 6 reduced-damage 2t bows. **If you use the Armadyl Censer in P4, you must delay 1 tick before getting into the 2t cycle.**\n- Collect your green orb and switch to melee gear after Ocellus phases, while praying against the special attack.\n- <:Surge_potion:1579597373561110720> if available, then send a <:Kisten:1567198928741339137> spec if possible, followed by 2 Obligator hits or 3 Obligator hits. You may use Horn spec if you don't have enough energy for a Kisten.\n- Move to the other side, where your green orb spawns, and begin a 2t melee cycle using the corner tiles.\n- Collect your green orb before the phase ends and pray correctly against the next special attack, or it will heal the boss.\n- <:Vengeance:1579596065387315220> the life leech attack where possible, and Tbow Ocellus 3 times before returning to the 2t cycle.\n- Voids will spawn from this point onwards. **Grasp** must kill them using reduced-damage tbows with <:dc:1579597007520137296> while moving towards their health orb.\n- Repeat until completion.",
+      "images": []
+    },
+    {
+      "id": "1579914594472820787",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:36:32.716000+00:00",
+      "edited": null,
+      "content": "# P2 - Grasp\n\n## Phase 1\n- ZCB spec Ocellus, followed by 1 Blowpipe attack and an accurate ZCB spec after the activation of the Zaros Censer, then sip a Surge potion.\n- Switch to melee gear and hit Ocellus while stepping on vines, taking Venges where possible.\n- Switch to ranged gear outside of vine specials and send tbow → blowpipe → tbow between melee phases.\n- Ocellus will move to the middle for a vine phase at 66% and 25%.\n- At the end of the first middle vine phase, switch to ranged gear and send 1 tbow.\n- If damage is good (25%), you will then proc the second middle vine phase and can switch back to melee gear. If damage is bad and Ocellus begins to walk, activate the Armadyl Censer and send tbows. Otherwise, save this Censer for the first hit of whichever quadrant it is in during P3.\n- At the end of P1, position yourself opposite the Bandos Censer.",
+      "images": []
+    },
+    {
+      "id": "1579914618590203937",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:36:38.466000+00:00",
+      "edited": null,
+      "content": "## Phase 2\n- Send 1 accurate Tbow attack, then switch to rapid to get into cycle.\n- Tbow the boss without losing ticks while avoiding the wave attacks. We strongly recommend skipping using the skip tiles, but any method is fine as long as you aren't losing ticks.\n- After each portal phase, send 1 blowpipe attack, then switch back to tbow to stay in cycle.\n- Repeat until P3.",
+      "images": []
+    },
+    {
+      "id": "1579914665612419205",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:36:49.677000+00:00",
+      "edited": null,
+      "content": "## Phase 3\n- <:Maul:1579596355683491860> spec from opposite the tank, then step back to the void tiles. Wait 1 tick before placing it on the outside of the quadrant. Summon a <:thrall:1449830840866574366> (re-summon in every quadrant).\n- Manage your special attack energy from here until P4. You **must** play in a way that ensures you have a ZCB spec available after quadrant 3.\n- Move clockwise for Insolence in synchronisation with your teammate to maintain the damage buff, taking hits on Venge where appropriate.\n- Move 1 tile around your corner during Ocellus' melee special.\n- If you are non-tank, you are responsible for killing all voids, including blocking the green voids from healing Ocellus. Use your judgement to decide whether your teammate needs the green healing void. As Grasp, you must kill all blue voids with Shadow, even if you are the tank.\n- **Move counter-clockwise between phases**, bowing Ocellus once from the quadrant and once from the rocks. If confident, you can send both bows from the quadrant, but you will have less time to get your attacks off.\n- While phasing from quadrant 3 to P4, Tbow into a <:ZCB:1110955852724174868> spec on Ocellus with your second ranged attack before hopping onto the rock. This will land for full damage in P4 and can utilise the 10% damage buff when set up properly.",
+      "images": []
+    },
+    {
+      "id": "1579914672591741110",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:36:51.341000+00:00",
+      "edited": null,
+      "content": "## Phase 4\n- Send 1 Obligator hit, then switch to ranged gear for 2 tbows. Sip a Surge Potion.\n- After your second tbow, move 1 tile and hit the boss to begin a 2t tbow cycle, moving towards your green health orb. You will be able to send 6 reduced-damage 2t bows. **If you use the Armadyl Censer in P4, you must delay 1 tick before getting into the 2t cycle.**\n- Collect your green orb and switch to melee gear after Ocellus phases, while praying against the special attack.\n- <:Surge_potion:1579597373561110720> if available, then send a <:Kisten:1567198928741339137> spec if possible, followed by 2 Obligator hits or 3 Obligator hits. You may use Horn spec if you don't have enough energy for a Kisten.\n- Move to the other side, where your green orb spawns, and begin a 2t melee cycle using the corner tiles.\n- Collect your green orb before the phase ends and pray correctly against the next special attack, or it will heal the boss.\n- Tbow Ocellus 3 times before returning to the 2t cycle.\n- Voids will spawn from this point onwards. **Grasp** must kill them using reduced-damage tbows with <:dc:1579597007520137296> while moving towards their health orb.\n- Repeat until completion.",
+      "images": []
+    },
+    {
+      "id": "1579914767051661354",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:37:13.862000+00:00",
+      "edited": null,
+      "content": "# P3 - DPS\n## Phase 1\n- ZCB spec Ocellus, followed by 1 Blowpipe attack and an accurate ZCB spec after the activation of the Zaros Censer, then sip a Surge potion if you went the BMX route.\n- Switch to melee gear and Obligator the boss while stepping on vines, taking Venges where possible.\n- Switch to ranged gear outside of vine specials and send Tbow → Blowpipe → Tbow between melee phases.\n- Ocellus will move to the middle for a vine phase at 66% and 25%.\n- At the end of the first middle vine phase, switch to ranged gear and send 1 Tbow.\n- If damage is good (25%), you will then proc the second middle vine phase and can switch back to melee gear. If damage is bad and Ocellus begins to walk, send Tbow.\n- At the end of P1, position yourself opposite the Bandos Censer.",
+      "images": []
+    },
+    {
+      "id": "1579914783799640155",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:37:17.855000+00:00",
+      "edited": null,
+      "content": "## Phase 2\n- <:Soulflame_horn:1579601610227589120>  Player 1 and Obligator the boss once then swap to range gear and do 1 accurate bow shot, swap back to rapid after. \n- Tbow the boss without losing ticks while avoiding the wave attacks. We strongly recommend using the skip tiles, but any method is fine as long as you aren't losing ticks.\n- After each portal phase, send 1 Blowpipe attack, then switch back to Tbow to stay in cycle.\n- Repeat until P3.",
+      "images": []
+    },
+    {
+      "id": "1579914812731691009",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:37:24.753000+00:00",
+      "edited": null,
+      "content": "## Phase 3\n- Send an Obligator hit from opposite the tank, then step back to the void tiles. Wait 1 tick before placing it on the outside of the quadrant. Summon a <:thrall:1449830840866574366> (re-summon in every quadrant).\n- Manage your special attack energy from this point until P4. You **must** play in a way that ensures you have a ZCB spec available after quadrant 3.\n- Move clockwise for Insolence in sync with your teammates to maintain the damage buff, taking hits on venge where appropriate.\n- Move 1 tile around your corner during Ocellus' melee special.\n- If you are non-tank, you are responsible for killing Voids on the 2nd quadrant, unless it is a Void Augmentor, then leave it for the Grasp.\n- **Move counter-clockwise between phases**, bowing Ocellus once from the quadrant and once from the rocks. If confident, you can send both bows from the quadrant, but you will have less time to get your attacks off.\n- You will be the tank in the 3rd quadrant. Run to the tank tile once you reach that quadrant. Step back 1 tile from the tank tile when Ocellus performs his sweep attack. You can <:Vengeance:1579596065387315220> the Grasp at the start of the phase so they can carry it over to P4 if they flinch.\n- While phasing from quadrant 3 to P4, cast <:Vengeance:1579596065387315220> and Tbow into a ZCB spec on Ocellus with your second ranged attack before hopping onto the rock. This will land for full damage in P4 and can utilise the 10% damage buff when set up properly.",
+      "images": []
+    },
+    {
+      "id": "1579914825155354728",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:37:27.715000+00:00",
+      "edited": null,
+      "content": "## Phase 4\n- Send 1 Obligator hit, then switch to ranged gear for 2 Tbows. Venge the life leech attack where possible and sip a Surge Potion.\n- After your second Tbow, move 1 tile and hit the boss to begin a 2 tick Tbow cycle, moving towards your green health orb. You will be able to send 6 reduced damage 2 tick bows. **If you use the Armadyl Censer in P4, you must delay 1 tick before starting the 2 tick cycle.**\n- Collect your green orb and switch to melee gear after Ocellus phases, while praying against the special attack.\n- <:Surge_potion:1579597373561110720> if available, then send a <:Kisten:1567198928741339137> spec if possible, followed by 2 Obligator hits or 3 Obligator hits.\n- Move to the other side, where your green orb spawns, and begin a 2-tick melee cycle using the corner tiles.\n- Collect your green orb before the phase ends and pray correctly against the next special attack, or it will heal the boss.\n- Venge the life leech attack where possible, and Tbow Ocellus 3 times before returning to the 2 tick cycle.\n- Voids will spawn from this point onwards. **Grasp** must kill them using reduced damage Tb​​ows with DC while moving towards their health orb.\n- Repeat until completion.",
+      "images": []
+    },
+    {
+      "id": "1579914900111622165",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:37:45.586000+00:00",
+      "edited": "2026-12-09T15:02:06.255000+00:00",
+      "content": "**Notes:**\n- Phase 3: Do not tank a <:Vengeance:1579596065387315220> on one of the Prayer Specials to avoid binds.\n- Phase 3: Sometimes the untether special will occur if DPS is too good or too bad. In this case, you must free your teammate using Obligator before the next special. If you are tank, it is not your job.\n- Phase 3: if someone on the team misses 1 prayer against the Melee Prayer special attack, the bind attack will also spawn, requiring a non-tank to free their teammate.\n- Player 3 on BMD route will not Horn at P2 (no horn in the setup).",
+      "images": []
+    },
+    {
+      "id": "1579915120803450973",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:38:38.203000+00:00",
+      "edited": "2026-12-08T17:38:44.422000+00:00",
+      "content": "**Sections**\n[Pre-room](https://discord.com/channels/284739382219505665/1579914225176936600/1579914309436317869)\n[Horn procedure](https://discord.com/channels/284739382219505665/1579914225176936600/1579914396585431123)\n[Grasp procedure](https://discord.com/channels/284739382219505665/1579914225176936600/1579914594472820787)\n[DPS procedure](https://discord.com/channels/284739382219505665/1579914225176936600/1579914767051661354)\n[Notes](https://discord.com/channels/284739382219505665/1579914225176936600/1579914900111622165)\n[Ocellus Tiles](https://pastebin.com/QbSQxKtu)\n[Ocellus Tiles (Picture)](https://i.vgy.me/hYyINo.jpg)",
+      "images": []
+    }
+  ]
+}

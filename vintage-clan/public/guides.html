@@ -52,6 +52,19 @@
 .stop.on { color: var(--text); }
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
+.duel { position: relative; width: 100%; height: var(--art, 110px); --front: none; --back: translate(34%, -16%) scale(0.72); --pass-back: translate(-30%, -6%) scale(0.86); --pass-front: translate(40%, 4%) scale(0.86); }
+.duel a { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
+.duel img { height: 100%; width: auto; max-width: 100%; pointer-events: auto; transition: filter 0.2s; }
+.duel .front { z-index: 2; transform: var(--front); }
+.duel .back { z-index: 1; transform: var(--back); }
+.duel .back img { filter: brightness(0) invert(0.22); cursor: pointer; }
+.duel .back:hover img { filter: brightness(0) invert(0.45); }
+.duel.swap .front { animation: to-back 0.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.duel.swap .back { animation: to-front 0.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.duel.swap .front img { filter: brightness(0) invert(0.22); transition-duration: 0.5s; }
+.duel.swap .back img { filter: none; transition-duration: 0.5s; }
+@keyframes to-back { 0% { transform: var(--front); z-index: 2; } 50% { transform: var(--pass-back); z-index: 2; } 51% { z-index: 1; } 100% { transform: var(--back); z-index: 1; } }
+@keyframes to-front { 0% { transform: var(--back); z-index: 1; } 50% { transform: var(--pass-front); z-index: 1; } 51% { z-index: 3; } 100% { transform: var(--front); z-index: 3; } }
 .stop.on::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; background: var(--ember); }
 .roles { margin-top: 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .roles > div { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -98,6 +111,10 @@
   .scale-head { grid-template-columns: auto 1fr auto; gap: 14px; }
   .scale-head .fact { display: none; }
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .duel { height: min(var(--art, 64px), 64px); }
+  .duel { --front: translateX(-16%); --back: translate(26%, -14%) scale(0.8); --pass-back: translate(-28%, -6%) scale(0.9); --pass-front: translate(34%, 4%) scale(0.9); }
+  .duel .front img { max-width: 72%; }
+  .duel .back { pointer-events: auto; }   /* on a phone the whole slot outside the front picture swaps */
   .route { grid-auto-columns: 96px; overflow-x: auto; scrollbar-width: none; }
   .route::before { width: 576px; }
   .stop img { height: min(var(--art, 64px), 64px); }
@@ -197,6 +214,7 @@ const tidyHeading = (text) => text
 
 // Heading sizes depend on which heading levels a post uses: with no "#" headings, "##" is drawn one size bigger (shift = 1).
 function headingShift(post, guide) {
+  if (guide.headingShift !== undefined) return guide.headingShift;   // layout.json can set it for a whole guide
   const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
   const texts = post.messages.filter((m, i) => !isBanner(m, i)).map((m) => m.content).join('\n');
   const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
@@ -225,10 +243,15 @@ function renderPost(post, guide) {
     return match ? match[1].split('\n') : [line];
   };
 
+  let indexSeen = false;
   post.messages.forEach((m, i) => {
     const banner = isBanner(m, i);
+    // A "Sections" message is a list of jumps to Discord messages, often repeated at the end. Only its outside links (tiles etc.) are kept, once.
+    const index = plain(m.content.trim().split('\n')[0]) === 'Sections';
+    if (index && indexSeen) return;
     // A fix whose first part spans several lines replaces that whole block of the message (once), before the message is split into lines
-    let content = m.content;
+    let content = index ? m.content.split('\n').filter((l) => /\]\((?!https:\/\/discord\.com\/channels\/)/.test(l)).join('\n') : m.content;
+    indexSeen ||= index;
     (guide.fixes?.[post.id] || []).forEach(([from, to]) => { if (from.includes('\n') && content.includes(from)) content = content.replace(from, () => to); });
     const lines = banner ? [] : content.split('\n').flatMap(fix).filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
     let para = null;
@@ -253,7 +276,7 @@ function renderPost(post, guide) {
         const h = el(['h3', 'h4', 'h5'][Math.max(level - shift, 1) - 1], match ? 'role-head' : '');
         if (match) {
           const icon = el('img', 'emoji');
-          icon.src = `${LIBRARY}emojis/${match.icon}`;
+          icon.src = roleIcon(match);
           icon.alt = '';
           h.append(icon, match.name);
         } else h.append(inline(tidyHeading(heading[2])));
@@ -283,7 +306,7 @@ function renderPost(post, guide) {
         list = null;
       } else para = list = null;
     });
-    if (banner || skipping) return;
+    if (banner || skipping || index) return;
     m.images.filter((file) => !guide.hide?.includes(file)).forEach((file) => {
       const img = el('img', 'shot');
       img.src = `${LIBRARY}${guide.library}/images/${file}`;
@@ -324,12 +347,19 @@ function carve(post, start, end, keepTitle, guide) {
   return { ...post, messages: taken, shift };
 }
 
+// Posts are fetched once per visit; each use gets its own copy because "moves" cut sections out of them
+const postCache = {};
 async function loadPost(guide, id) {
-  const post = await fetch(`${LIBRARY}${guide.library}/${id}.json`).then((r) => r.json());
+  const url = `${LIBRARY}${guide.library}/${id}.json`;
+  postCache[url] ||= fetch(url).then((r) => r.json());
+  const post = structuredClone(await postCache[url]);
   post.name = post.title;
   post.title = guide.titles?.[id] || post.title;
   return post;
 }
+
+// A role icon is a Discord emoji saved in the library, or a full path such as a wiki icon through /api/icons
+const roleIcon = (r) => (r.icon.startsWith('/') ? r.icon : `${LIBRARY}emojis/${r.icon}`);
 
 function isBanner(m, i) {
   return i === 0 && !m.content.includes('\n') && m.content.length < 60;
@@ -412,7 +442,7 @@ function index() {
           });
         }).catch(() => {});
       } else {
-        guide.roles.forEach((r) => addIcon(`${LIBRARY}emojis/${r.icon}`, r.name));
+        guide.roles.forEach((r) => addIcon(roleIcon(r), r.name));
       }
       toggle.append(el('span', 'shout', guide.title), icons, el('span', 'fact muted', `${guide.chapters.length} ${guide.chapterLabel || raid.chapterLabel || 'rooms'}`));
       toggle.insertAdjacentHTML('beforeend', '<svg class="chevron" width="12" height="12" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
@@ -484,18 +514,64 @@ async function guide(raid, g, chapter) {
   home.href = '/guides';
   crumbs.append(home, el('span', 'muted', '/'), el('span', 'muted', raid.short));
 
+  // layout.json "forks": [["a", "b"]] marks rooms where a team does one or the other. The route splits there,
+  // and Previous / Next follow the room picked (remembered per guide).
+  const forkOf = (id) => (g.forks || []).find((f) => f.includes(id));
+  const pathKey = `guidePath:${g.library}`;
+  let picked = {};
+  try { picked = JSON.parse(localStorage.getItem(pathKey)) || {}; } catch {}
+  if (forkOf(current)) {
+    picked[forkOf(current)[0]] = current;
+    try { localStorage.setItem(pathKey, JSON.stringify(picked)); } catch {}
+  }
+  const choice = (fork) => picked[fork[0]] || fork[0];
+
   const route = el('nav', 'route');
   setSize(route, g);
   g.chapters.forEach((id) => {
+    const fork = forkOf(id);
+    if (fork && fork[0] !== id) return;
+    route.append(fork ? forkStop(fork) : stopFor(id));
+  });
+  function art(id) {
+    const src = artUrl(g, posts[id]);
+    if (!src) return [];
+    const img = el('img');
+    img.src = src;
+    img.referrerPolicy = 'no-referrer';
+    img.alt = '';
+    return [img];
+  }
+  function stopFor(id) {
     const stop = el('a', id === current ? 'stop on' : 'stop');
     stop.href = link(id);
-    const src = artUrl(g, posts[id]);
-    const img = el('img');
-    if (src) { img.src = src; img.referrerPolicy = 'no-referrer'; }
-    img.alt = '';
-    stop.append(el('span', 'dot'), ...(src ? [img] : []), el('span', 'fact', posts[id].title));
-    route.append(stop);
-  });
+    stop.append(el('span', 'dot'), ...art(id), el('span', 'fact', posts[id].title));
+    return stop;
+  }
+  // One slot for rooms a team picks between: the picked room in front, the other as a silhouette behind it.
+  // Clicking the silhouette swaps them round, fighting-game style, then opens it.
+  function forkStop(fork) {
+    const shown = choice(fork);
+    const other = fork.find((alt) => alt !== shown);
+    const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
+    const duel = el('div', 'duel');
+    [[shown, 'front'], [other, 'back']].forEach(([id, side]) => {
+      const a = el('a', side);
+      a.href = link(id);
+      a.setAttribute('aria-label', posts[id].title);
+      a.append(...art(id));
+      duel.append(a);
+    });
+    duel.querySelector('.back').onclick = (e) => {
+      e.preventDefault();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      duel.classList.add('swap');
+      stop.querySelector('.fact').textContent = posts[other].title;
+      setTimeout(() => go(link(other), true), still ? 0 : 500);
+    };
+    stop.append(el('span', 'dot'), duel, el('span', 'fact', posts[shown].title));
+    return stop;
+  }
   const extras = el('div', 'extras');
   g.extras.forEach((id) => {
     const a = el('a', id === current ? 'control on' : 'control', posts[id].title);
@@ -521,7 +597,7 @@ async function guide(raid, g, chapter) {
     b.dataset.value = r.icon ? r.name : 'all';
     if (r.icon) {
       const icon = el('img');
-      icon.src = `${LIBRARY}emojis/${r.icon}`;
+      icon.src = roleIcon(r);
       icon.alt = '';
       b.append(icon);
     }
@@ -575,7 +651,7 @@ async function guide(raid, g, chapter) {
     section.append(bar, ...panes.map((x) => x.pane));
   } else section.append(...renderPost(post, g));
 
-  const order = [...g.chapters, ...g.extras];
+  const order = [...g.chapters.filter((id) => !forkOf(id) || choice(forkOf(id)) === id), ...g.extras];
   const at = order.indexOf(current);
   const pager = el('div', 'pager');
   [[order[at - 1], 'prev'], [order[at + 1], 'next']].forEach(([id, cls]) => {
@@ -592,6 +668,10 @@ async function guide(raid, g, chapter) {
   titles.append(crumbs, el('h1', 'shout guide-title', `${raid.short} ${g.title}`));
   head.append(titles, extras);
   app.replaceChildren(head, route, roles, section, pager);
+  // On phones the route scrolls sideways: keep it where it was after a route click, otherwise bring the current room into view
+  const on = route.querySelector('.on');
+  route.scrollLeft = routeScroll ?? (on ? on.offsetLeft - (route.clientWidth - on.offsetWidth) / 2 : 0);
+  routeScroll = null;
   apply();
 }
 
@@ -603,6 +683,25 @@ function route() {
   }
   index();
 }
+
+// Moving between rooms of a guide redraws the page in place instead of reloading it.
+// Route clicks keep the scroll position; anything else goes back to the top like a normal page change.
+let routeScroll = null;
+function go(path, keepScroll) {
+  if (keepScroll) routeScroll = document.querySelector('.route')?.scrollLeft ?? null;
+  history.pushState(null, '', path);
+  route();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !/^\/guides\/[^/]+-[^/]+/.test(url.pathname)) return;
+  e.preventDefault();
+  go(url.pathname, Boolean(a.closest('.route')));
+});
+window.addEventListener('popstate', route);
 
 fetch('/guides/layout.json').then((r) => r.json()).then((data) => {
   layout = data;
