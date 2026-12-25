@@ -378,7 +378,8 @@
                 "p1 - horn",
                 "player 1 - horn"
               ],
-              "icon": "1579601610227589120.png"
+              "icon": "1579601610227589120.png",
+              "player": 1
             },
             {
               "name": "Grasp",
@@ -387,7 +388,8 @@
                 "player 2 - grasp",
                 "p2  - grasp"
               ],
-              "icon": "/api/icons?v=2&wiki=Undead_Grasp_icon_(mobile)"
+              "icon": "/api/icons?v=2&wiki=Undead_Grasp_icon_(mobile)",
+              "player": 2
             }
           ],
           "chapters": [
@@ -491,9 +493,7 @@
                     "mage"
                   ],
                   "icon": "/icons/metrics/magic.png",
-                  "covers": [
-                    "Grasp"
-                  ]
+                  "player": 2
                 },
                 {
                   "name": "Dinh's",
@@ -501,9 +501,7 @@
                     "dinh's"
                   ],
                   "icon": "1579598649154080899.png",
-                  "covers": [
-                    "Horn"
-                  ]
+                  "player": 1
                 }
               ]
             }
@@ -521,7 +519,8 @@
                 "player 1 - horn",
                 "p1 - horn (p3 if bmd)"
               ],
-              "icon": "1579601610227589120.png"
+              "icon": "1579601610227589120.png",
+              "player": 1
             },
             {
               "name": "Grasp",
@@ -530,7 +529,8 @@
                 "player 2 - grasp",
                 "p2  - grasp"
               ],
-              "icon": "/api/icons?v=2&wiki=Undead_Grasp_icon_(mobile)"
+              "icon": "/api/icons?v=2&wiki=Undead_Grasp_icon_(mobile)",
+              "player": 2
             },
             {
               "name": "DPS",
@@ -540,7 +540,8 @@
                 "player 1 - dps",
                 "p3 - dps (p1 if bmd)"
               ],
-              "icon": "/api/icons?v=2&wiki=Special_attack_orb"
+              "icon": "/api/icons?v=2&wiki=Special_attack_orb",
+              "player": 3
             }
           ],
           "chapters": [
@@ -644,9 +645,7 @@
                     "mage"
                   ],
                   "icon": "/icons/metrics/magic.png",
-                  "covers": [
-                    "Grasp"
-                  ]
+                  "player": 2
                 },
                 {
                   "name": "Dinh's",
@@ -654,16 +653,23 @@
                     "dinh's"
                   ],
                   "icon": "1579598649154080899.png",
-                  "covers": [
-                    "Horn"
-                  ]
+                  "player": 3
                 },
                 {
                   "name": "DPS",
                   "match": [],
-                  "icon": "/api/icons?v=2&wiki=Special_attack_orb"
+                  "icon": "/api/icons?v=2&wiki=Special_attack_orb",
+                  "player": 1
                 }
-              ]
+              ],
+              "swap": {
+                "1579917028041433171": [
+                  [
+                    1,
+                    3
+                  ]
+                ]
+              }
             }
           }
         }
