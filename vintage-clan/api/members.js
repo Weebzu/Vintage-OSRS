@@ -71,12 +71,12 @@ async function withClanData(members) {
   });
 }
 
-// Butterbot pushes member updates to /api/butterbot/members instead of the weekly backup sync. It needs the
+// Butterbot pushes member updates to /api/butterbot-submit instead of the weekly backup sync. It needs the
 // BUTTERBOT_KEY from Vercel's settings. Until BUTTERBOT_LIVE is 'true' a request is only checked and echoed back.
 // A GET on the same address describes the format.
 const TEXT_FIELDS = ['discord_username', 'rank', 'diary'];
 const FORMAT = {
-  endpoint: 'POST https://vintageosrs.com/api/butterbot/members',
+  endpoint: 'POST https://vintageosrs.com/api/butterbot-submit',
   headers: { Authorization: 'Bearer <key>', 'Content-Type': 'application/json' },
   body: { members: [{ discord_user_id: '123456789012345678', points: 1240, rank: 'Veteran', diary: '', joined_at: '1715000000000', discord_username: 'name' }] },
   fields: {

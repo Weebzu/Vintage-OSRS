@@ -5,7 +5,7 @@
       "destination": "/api/auth?action=:action"
     },
     {
-      "source": "/api/butterbot/members",
+      "source": "/api/butterbot-submit",
       "destination": "/api/members?action=butterbot"
     },
     {
