@@ -229,19 +229,19 @@
               "icon": "1150148773947920535.png"
             },
             {
-              "name": "MDPS",
-              "match": [
-                "mdps"
-              ],
-              "icon": "1306426961228202156.png"
-            },
-            {
               "name": "RDPS",
               "match": [
                 "rdps",
                 "range"
               ],
               "icon": "1306426761193590854.png"
+            },
+            {
+              "name": "MDPS",
+              "match": [
+                "mdps"
+              ],
+              "icon": "1306426961228202156.png"
             }
           ],
           "chapters": [
@@ -311,19 +311,19 @@
               "icon": "1306426742352642099.png"
             },
             {
-              "name": "MDPS",
-              "match": [
-                "mdps"
-              ],
-              "icon": "1306426961228202156.png"
-            },
-            {
               "name": "RDPS",
               "match": [
                 "rdps",
                 "range"
               ],
               "icon": "1306426761193590854.png"
+            },
+            {
+              "name": "MDPS",
+              "match": [
+                "mdps"
+              ],
+              "icon": "1306426961228202156.png"
             }
           ],
           "chapters": [
