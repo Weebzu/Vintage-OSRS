@@ -197,6 +197,7 @@ const tidyHeading = (text) => text
 
 // Heading sizes depend on which heading levels a post uses: with no "#" headings, "##" is drawn one size bigger (shift = 1).
 function headingShift(post, guide) {
+  if (guide.headingShift !== undefined) return guide.headingShift;   // layout.json can set it for a whole guide
   const isRole = (text) => guide.roles.find((r) => r.match.includes(plain(text).toLowerCase()));
   const texts = post.messages.filter((m, i) => !isBanner(m, i)).map((m) => m.content).join('\n');
   const levels = [...texts.matchAll(/^(?:__|\*\*)?(#{1,3})\s+(.*)/gm)].filter(([, , t]) => !isRole(t) && plain(t) !== post.name).map(([, h]) => h.length);
@@ -225,10 +226,15 @@ function renderPost(post, guide) {
     return match ? match[1].split('\n') : [line];
   };
 
+  let indexSeen = false;
   post.messages.forEach((m, i) => {
     const banner = isBanner(m, i);
+    // A "Sections" message is a list of jumps to Discord messages, often repeated at the end. Only its outside links (tiles etc.) are kept, once.
+    const index = plain(m.content.trim().split('\n')[0]) === 'Sections';
+    if (index && indexSeen) return;
     // A fix whose first part spans several lines replaces that whole block of the message (once), before the message is split into lines
-    let content = m.content;
+    let content = index ? m.content.split('\n').filter((l) => /\]\((?!https:\/\/discord\.com\/channels\/)/.test(l)).join('\n') : m.content;
+    indexSeen ||= index;
     (guide.fixes?.[post.id] || []).forEach(([from, to]) => { if (from.includes('\n') && content.includes(from)) content = content.replace(from, () => to); });
     const lines = banner ? [] : content.split('\n').flatMap(fix).filter((l) => l.trim() !== '.' && !/^https:\/\/cdn\.discordapp\.com\/attachments\//.test(l.trim()));
     let para = null;
@@ -283,7 +289,7 @@ function renderPost(post, guide) {
         list = null;
       } else para = list = null;
     });
-    if (banner || skipping) return;
+    if (banner || skipping || index) return;
     m.images.filter((file) => !guide.hide?.includes(file)).forEach((file) => {
       const img = el('img', 'shot');
       img.src = `${LIBRARY}${guide.library}/images/${file}`;
