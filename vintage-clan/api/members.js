@@ -71,7 +71,67 @@ async function withClanData(members) {
   });
 }
 
+// Butterbot pushes member updates here instead of the weekly backup sync.
+// It needs the BUTTERBOT_KEY from Vercel's settings. Until BUTTERBOT_LIVE is 'true' (or with ?test=1) a payload
+// is only checked and echoed back, nothing is saved.
+const TEXT_FIELDS = ['discord_username', 'rank', 'diary'];
+async function butterbotUpdate(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const key = process.env.BUTTERBOT_KEY;
+  if (!key || req.headers.authorization !== `Bearer ${key}`) return res.status(401).json({ error: 'bad_key' });
+  const test = req.query.test === '1' || process.env.BUTTERBOT_LIVE !== 'true';
+  const list = req.body?.members;
+  if (!Array.isArray(list) || !list.length || list.length > 2000) {
+    return res.status(400).json({ error: 'body must be { "members": [ ... ] } with 1 to 2000 members' });
+  }
+
+  const errors = [];
+  const rows = [];
+  list.forEach((m, index) => {
+    const problem = (field, text) => errors.push({ index, field, problem: text });
+    const id = String(m?.discord_user_id ?? '');
+    if (!/^\d{15,21}$/.test(id)) return problem('discord_user_id', 'needs to be a Discord user ID');
+    const row = { discord_user_id: id };
+    if (m.points !== undefined) {
+      if (!Number.isFinite(Number(m.points))) return problem('points', 'needs to be a number');
+      row.points = Number(m.points);
+    }
+    for (const field of TEXT_FIELDS) {
+      if (m[field] === undefined) continue;
+      if (typeof m[field] !== 'string' || m[field].length > 100) return problem(field, 'needs to be text, at most 100 characters');
+      row[field] = m[field];
+    }
+    if (m.joined_at !== undefined) {
+      const when = new Date(/^\d+$/.test(String(m.joined_at)) ? Number(m.joined_at) : m.joined_at);
+      if (isNaN(when)) return problem('joined_at', 'needs to be a date or a timestamp in milliseconds');
+      row.joined_at = String(m.joined_at);
+    }
+    rows.push(row);
+  });
+
+  if (test) {
+    return res.status(errors.length ? 400 : 200).json({
+      ok: !errors.length, test: true, received: list.length, valid: rows.length, errors: errors.slice(0, 50), would_save: rows.slice(0, 5),
+    });
+  }
+  if (errors.length) return res.status(400).json({ ok: false, errors: errors.slice(0, 50) });
+
+  // Members are saved in groups by the fields they came with, so a field Butterbot left out keeps its stored value
+  const now = new Date().toISOString();
+  const groups = {};
+  rows.forEach((row) => { (groups[Object.keys(row).sort().join()] ||= []).push({ ...row, bot_updated_at: now, synced_at: now }); });
+  for (const batch of Object.values(groups)) {
+    const { error } = await supabase.from('members').upsert(batch, { onConflict: 'discord_user_id' });
+    if (error) {
+      console.error('[members/update]', error.message);
+      return res.status(500).json({ ok: false, error: error.message });
+    }
+  }
+  return res.status(200).json({ ok: true, saved: rows.length });
+}
+
 module.exports = async (req, res) => {
+  if (req.method === 'POST' && req.query.action === 'update') return butterbotUpdate(req, res);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=10800');
