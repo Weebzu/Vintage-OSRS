@@ -31,7 +31,7 @@
 .room:hover img { filter: none; }
 .panel-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .role-icons { display: flex; gap: 6px; }
-.role-icons img { width: 20px; height: 20px; object-fit: contain; }
+.role-icons img { width: 30px; height: 30px; object-fit: contain; }
 
 .crumbs { margin-top: 48px; display: flex; gap: 10px; }
 .crumbs a { color: var(--stone); text-decoration: none; }
@@ -41,6 +41,9 @@
 .extras { display: flex; gap: 4px; margin-bottom: 18px; }
 .extras a { display: inline-flex; align-items: center; text-decoration: none; }
 .extras a.on { border-color: var(--ember); color: var(--ember); }
+.extras a.away { gap: 8px; }
+.extras a.away .away-arrow { color: var(--ember); font-family: 'DM Mono', monospace; font-size: 1.3em; line-height: 1; transition: transform 0.15s; }
+.extras a.away:hover .away-arrow { transform: translate(2px, -2px); }
 .route { position: relative; margin-top: 40px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--text); }
 .route::before { content: ''; position: absolute; left: 0; right: 0; top: 30px; height: 1px; background: var(--line-strong); }
 .stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 8px 28px; text-decoration: none; color: var(--stone); }
@@ -362,6 +365,21 @@ function carve(post, start, end, keepTitle, guide) {
 
 // Posts are fetched once per visit; each use gets its own copy because "moves" cut sections out of them
 const postCache = {};
+// A button in layout.json "links". If it goes to another page (Inventory Setups, say) and not to a part of this guide,
+// it gets an arrow so it isn't mistaken for one of the guide's own tabs.
+function pageLink(l) {
+  const a = el('a', 'control', l.title);
+  a.href = l.href;
+  if (!/^\/guides(\/|$)/.test(l.href)) {
+    a.classList.add('away');
+    const arrow = el('span', 'away-arrow', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    a.append(arrow);
+    a.title = `Opens ${l.title} (a different page)`;
+  }
+  return a;
+}
+
 async function loadPost(guide, id) {
   const url = `${LIBRARY}${guide.library}/${id}.json`;
   postCache[url] ||= fetch(url).then((r) => r.json());
@@ -589,11 +607,7 @@ function index() {
           a.append(...(src ? [img] : []), el('span', 'fact', post.title));
           rooms.append(a);
         });
-        (guide.links || []).forEach((l) => {
-          const a = el('a', 'control', l.title);
-          a.href = l.href;
-          extras.append(a);
-        });
+        (guide.links || []).forEach((l) => extras.append(pageLink(l)));
         const open = el('a', 'btn btn-ember', 'Open guide');
         open.href = `/guides/${raid.id}-${guide.id}`;
         const foot = el('div', 'panel-foot');
@@ -671,11 +685,7 @@ async function guide(raid, g, chapter) {
     extras.append(a);
   });
 
-  (g.links || []).forEach((l) => {
-    const a = el('a', 'control', l.title);
-    a.href = l.href;
-    extras.append(a);
-  });
+  (g.links || []).forEach((l) => extras.append(pageLink(l)));
 
   const roles = el('div', 'roles');
   const buttons = el('div');
