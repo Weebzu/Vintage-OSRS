@@ -110,10 +110,13 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <a class="fact" href="/">Home</a>
 <a class="fact" href="/roster">Roster</a>
 <a class="fact" href="/stats">Stats</a>
+<button class="fact nav-group" type="button" aria-expanded="false" aria-controls="resources">Resources</button>
+</nav>
+<div class="nav-menu" id="resources" hidden>
 <a class="fact" href="/diary">Diary</a>
 <a class="fact" href="/guides">Guides</a>
 <a class="fact" href="/setups/">Setups</a>
-</nav>
+</div>
 <span></span>
 </header>
 
@@ -246,9 +249,13 @@ function card(s) {
 
   const side = el('div', 'decide');
   const buttons = el('div');
+  const reason = el('input', 'field');
+  reason.maxLength = 200;
+  reason.placeholder = 'Reason (optional)';
+  reason.setAttribute('aria-label', 'Rejection reason (optional)');
   const decide = (approve) => async (e) => {
     e.target.disabled = true;
-    const { ok } = await post('decide', { id: s.id, approve });
+    const { ok } = await post('decide', { id: s.id, approve, reason: approve ? '' : reason.value });
     if (!ok) return void (e.target.disabled = false);
     forgetMe();
     row.remove();
@@ -256,7 +263,7 @@ function card(s) {
     document.getElementById('waitingLine').textContent = left ? `Pending · ${left}` : '';
   };
   buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
-  side.append(buttons);
+  side.append(reason, buttons);
   row.append(shot, claim, side);
   return row;
 }
@@ -292,7 +299,7 @@ async function loadLog() {
     const player = el('dd');
     player.append(who);
     facts.append(el('dt', '', 'Player'), player);
-    [['Activity', s.activity], ['Time', s.time], ['Tier', s.tier], ['Submitted', shortDate(s.created_at)], [verdict, `${shortDate(s.decided_at)} by ${s.decided_by}`]]
+    [['Activity', s.activity], ['Time', s.time], ['Tier', s.tier], ['Submitted', shortDate(s.created_at)], [verdict, `${shortDate(s.decided_at)} by ${s.decided_by}`], ...(s.note ? [['Reason', s.note]] : [])]
       .forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
     body.append(shot, facts);
     item.append(summary, body);

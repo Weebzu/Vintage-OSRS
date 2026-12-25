@@ -205,6 +205,29 @@ function showAccount(slot, me) {
   }
 }
 
+// Resources opens its menu just under the button
+function resourcesMenu() {
+  const button = document.querySelector('.nav-group');
+  const menu = document.getElementById('resources');
+  if (!button || !menu) return;
+  const header = button.closest('header');
+  const close = () => { menu.hidden = true; button.setAttribute('aria-expanded', 'false'); };
+  button.onclick = () => {
+    if (!menu.hidden) return close();
+    menu.hidden = false;
+    const b = button.getBoundingClientRect();
+    const h = header.getBoundingClientRect();
+    const left = Math.min(Math.max(b.left + b.width / 2 - menu.offsetWidth / 2, h.left + 8), h.right - menu.offsetWidth - 8);
+    menu.style.left = `${left - h.left}px`;
+    menu.style.top = `${b.bottom - h.top + 4}px`;
+    button.setAttribute('aria-expanded', 'true');
+  };
+  document.addEventListener('pointerdown', (e) => { if (!button.contains(e.target) && !menu.contains(e.target)) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', close);
+}
+resourcesMenu();
+
 // On phones the menu shows one link at a time; the arrows step to the previous or next one.
 function navArrows() {
   const nav = document.querySelector('.site-header nav');
@@ -231,7 +254,7 @@ function navArrows() {
   nav.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   const settle = () => {
-    nav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    nav.querySelector('[aria-current="page"], [data-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     update();
   };
   settle();

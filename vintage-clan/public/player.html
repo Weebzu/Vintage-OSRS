@@ -23,23 +23,29 @@
 .panel { padding-top: 32px; min-height: 360px; }
 .panel[hidden] { display: none; }
 
-.accounts { display: flex; gap: 4px; flex-wrap: wrap; }
+.accounts-panel { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; flex-wrap: wrap; }
+.alt-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin-left: auto; }
+.alt-side[hidden] { display: none; }
+.accounts { display: flex; gap: 4px; flex-wrap: wrap; align-items: flex-start; }
 .accounts > div { min-width: 200px; padding: 16px 18px; border: 1px solid var(--line); }
 .accounts strong { display: block; font-size: 20px; margin-bottom: 6px; }
 .accounts .remove { margin-top: 12px; }
 .accounts .top { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
-.stats-button { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); background: transparent; cursor: pointer; }
-.stats-button:hover { border-color: var(--ember); }
-#stats { width: min(420px, calc(100vw - 32px)); }
-.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 20px 24px 24px; }
-.skills div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--surface); font: 500 16px 'DM Mono', monospace; }
+.account-buttons { display: flex; flex-direction: column; gap: 4px; }
+.stats-button { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); background: transparent; color: var(--stone); cursor: pointer; }
+.stats-button:hover, .stats-button[aria-expanded="true"] { border-color: var(--ember); color: var(--text); }
+.stats-button img { width: 20px; height: 20px; object-fit: contain; }
+.skills { display: grid; grid-template-columns: repeat(3, 76px); gap: 4px; margin-top: 14px; }
+.skills[hidden] { display: none; }
+.skills > .fact { grid-column: 1 / -1; }
+.skills div { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: var(--surface); font: 500 14px 'DM Mono', monospace; }
 .skills .total { grid-column: 1 / -1; color: var(--ember); }
 .skills img { width: 20px; height: 20px; object-fit: contain; }
-.add-alt { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
+.add-alt { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .add-alt[hidden] { display: none; }
 .add-alt input { min-height: 44px; width: 240px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); font: 500 12px 'DM Mono', monospace; letter-spacing: 0.08em; }
 .add-alt input::placeholder { color: var(--stone); text-transform: uppercase; }
-.alt-note { margin-top: 12px; color: var(--ember); }
+.alt-note { margin: 0; color: var(--ember); }
 .tags { margin-top: 16px; display: flex; gap: 6px; flex-wrap: wrap; }
 .tags:empty { display: none; }
 .tag { padding: 6px 12px; border: 1px solid var(--ember); color: var(--ember); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -66,6 +72,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 button.best { cursor: zoom-in; }
 button.best:hover .tier { background: var(--ember); color: var(--ember-dark); }
 .best-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.best-cell .reason { flex-basis: 100%; color: var(--stone); font-size: 13px; line-height: 1.4; }
 .tier.rejected { border-color: var(--ember); background: rgba(190, 101, 53, 0.12); color: var(--ember); }
 .diaries { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .diaries th:first-child { width: 34%; }
@@ -123,10 +130,13 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <a class="fact" href="/">Home</a>
 <a class="fact" href="/roster">Roster</a>
 <a class="fact" href="/stats">Stats</a>
+<button class="fact nav-group" type="button" aria-expanded="false" aria-controls="resources">Resources</button>
+</nav>
+<div class="nav-menu" id="resources" hidden>
 <a class="fact" href="/diary">Diary</a>
 <a class="fact" href="/guides">Guides</a>
 <a class="fact" href="/setups/">Setups</a>
-</nav>
+</div>
 <span></span>
 </header>
 
@@ -149,12 +159,17 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </div></div>
 
 <section class="panel" id="accountsPanel" role="tabpanel">
+<div class="accounts-panel">
 <div class="accounts" id="accounts"></div>
+<div class="alt-side" id="altSide" hidden>
+<button class="control" id="altToggle" aria-expanded="false" aria-controls="addAlt">Add alt</button>
 <form class="add-alt" id="addAlt" hidden>
 <input name="rsn" maxlength="12" placeholder="Alt RSN" aria-label="Alt RSN" required>
 <button class="control">Add alt</button>
 </form>
 <p class="alt-note fact" id="altNote" hidden></p>
+</div>
+</div>
 </section>
 
 <section class="panel recent" id="recentPanel" role="tabpanel" hidden>
@@ -192,10 +207,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <p class="fact muted proof-meta" id="proofMeta"></p>
 </dialog>
 
-<dialog id="stats" aria-labelledby="statsTitle">
-<div class="proof-head"><h2 class="shout" id="statsTitle"></h2><button id="statsClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-<div class="skills" id="skills"></div>
-</dialog>
+
 
 <p class="fact muted" id="missing" hidden>Player not found</p>
 <p class="fact muted loading" id="loading">Loading…</p>
@@ -293,7 +305,7 @@ async function start() {
   });
 
   showAccounts(profile.accounts, profile.own);
-  document.getElementById('addAlt').hidden = !profile.own;
+  document.getElementById('altSide').hidden = !profile.own;
   recent(profile.accounts.filter((a) => !a.pending).map((a) => a.rsn));
   bossRecords(member.bosses || {});
   diary(main.rsn);
@@ -362,6 +374,7 @@ async function diary(rsn) {
         best.append(result);
       }
       if (r.rejected) best.append(el('span', 'tier rejected', `Rejected · ${shortDate(r.rejected)}`));
+      if (r.reason) best.append(el('span', 'reason', r.reason));
       tr.append(el('td', '', r.label), td, el('td', 'target', targets[r.id] || '–'));
       return tr;
     }));
@@ -453,12 +466,29 @@ function showAccounts(accounts, own) {
     const card = el('div');
     const top = el('div', 'top');
     top.append(el('strong', '', a.rsn));
+    const skills = el('div', 'skills');
+    skills.hidden = true;
     if (!a.pending) {
+      const buttons = el('div', 'account-buttons');
+      const temple = el('a', 'stats-button');
+      temple.href = `https://templeosrs.com/player/overview.php?player=${encodeURIComponent(a.rsn)}`;
+      temple.target = '_blank';
+      temple.rel = 'noopener';
+      temple.title = 'TempleOSRS';
+      temple.setAttribute('aria-label', `${a.rsn} on TempleOSRS`);
+      temple.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1h5v5M13 1L6 8M11 9v4H1V3h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
       const open = el('button', 'stats-button');
-      open.onclick = () => showStats(a.rsn);
+      open.title = 'Stats';
       open.setAttribute('aria-label', `${a.rsn} stats`);
+      open.setAttribute('aria-expanded', 'false');
       open.append(img('/icons/metrics/overall.png'));
-      top.append(open);
+      open.onclick = () => {
+        skills.hidden = !skills.hidden;
+        open.setAttribute('aria-expanded', !skills.hidden);
+        if (!skills.hidden && !skills.childElementCount) showStats(a.rsn, skills);
+      };
+      buttons.append(temple, open);
+      top.append(buttons);
     }
     card.append(top, el('span', 'fact muted', a.pending ? 'Alt · Pending' : a.main ? 'Main' : 'Alt'));
     if (own && a.added) {
@@ -466,21 +496,16 @@ function showAccounts(accounts, own) {
       remove.onclick = () => changeAlt('DELETE', a.rsn, remove);
       card.append(el('br'), remove);
     }
+    card.append(skills);
     return card;
   }));
 }
 
-// OSRS skill panel order, read across the rows
+// OSRS skill panel order, read across the rows. Hiscores are only asked when an account's stats are opened.
 const SKILLS = ['attack', 'hitpoints', 'mining', 'strength', 'agility', 'smithing', 'defence', 'herblore', 'fishing', 'ranged', 'thieving', 'cooking', 'prayer', 'crafting', 'firemaking', 'magic', 'fletching', 'woodcutting', 'runecrafting', 'slayer', 'farming', 'construction', 'hunter', 'sailing'];
-const statsBox = document.getElementById('stats');
-document.getElementById('statsClose').onclick = () => statsBox.close();
-statsBox.onclick = (e) => { if (e.target === statsBox) statsBox.close(); };
 
-async function showStats(rsn) {
-  document.getElementById('statsTitle').textContent = rsn;
-  const skills = document.getElementById('skills');
+async function showStats(rsn, skills) {
   skills.replaceChildren(el('span', 'fact muted', 'Loading…'));
-  statsBox.showModal();
   const res = await fetch(`/api/player?action=stats&rsn=${encodeURIComponent(rsn)}`);
   if (!res.ok) return skills.replaceChildren(el('span', 'fact muted', res.status === 404 ? 'Not on the hiscores' : 'Try again later'));
   const levels = await res.json();
@@ -491,6 +516,15 @@ async function showStats(rsn) {
   };
   skills.replaceChildren(...SKILLS.map((s) => cell(s, levels[s] ?? 1)), cell('overall', `Total ${levels.overall ?? '–'}`, 'total'));
 }
+
+const altToggle = document.getElementById('altToggle');
+altToggle.onclick = () => {
+  const form = document.getElementById('addAlt');
+  form.hidden = !form.hidden;
+  altToggle.setAttribute('aria-expanded', !form.hidden);
+  altToggle.textContent = form.hidden ? 'Add alt' : 'Cancel';
+  if (!form.hidden) form.rsn.focus();
+};
 
 async function changeAlt(method, rsn, button) {
   const note = document.getElementById('altNote');

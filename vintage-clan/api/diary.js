@@ -46,7 +46,8 @@ function summarise(diary, submissions) {
     const pending = mine.find((s) => s.status === 'pending')?.tier || null;
     const latest = [...mine].sort((x, y) => new Date(y.created_at) - new Date(x.created_at))[0];
     const rejected = latest?.status === 'rejected' ? latest.decided_at : null;
-    return { id: a.id, label: label(a), solo: a.solo, best, pending, rejected, proof: top ? { time: top.time, image: top.image, at: top.decided_at } : null };
+    const reason = rejected ? latest.note || null : null;
+    return { id: a.id, label: label(a), solo: a.solo, best, pending, rejected, reason, proof: top ? { time: top.time, image: top.image, at: top.decided_at } : null };
   });
   const group = (solo) => {
     const list = rows.filter((r) => r.solo === solo);
@@ -99,7 +100,7 @@ async function member(req, res) {
   if (!owner || !diary) return res.status(200).json({ tags: [], badges: [] });
 
   const { data: subs } = await supabase.from('diary_submissions')
-    .select('activity, tier, status, time, image, decided_at, created_at, diary_activities!inner(year)').eq('discord_user_id', owner);
+    .select('activity, tier, status, time, image, note, decided_at, created_at, diary_activities!inner(year)').eq('discord_user_id', owner);
   const current = summarise(diary, subs.filter((s) => s.diary_activities.year === diary.year));
 
   const tags = [['Team diary', current.team.tier], ['Solo diary', current.solo.tier]]
@@ -113,9 +114,10 @@ async function member(req, res) {
     [['Team diary', past.team.tier], ['Solo diary', past.solo.tier]].forEach(([name, tier]) => tier && badges.push(`${year} · ${name} ${tier}`));
   }
 
+  // Everyone sees the times; what's waiting or was turned down stays between the member and Staff
   const session = verifySession(req);
   const canSee = session && (session.discord_id === owner || session.is_staff);
-  if (!canSee) return res.status(200).json({ tags, badges });
+  if (!canSee) current.rows.forEach((row) => { row.pending = null; row.rejected = null; row.reason = null; });
   const paths = current.rows.map((row) => row.proof?.image).filter(Boolean);
   const { data: signed } = paths.length ? await supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] };
   const urls = Object.fromEntries((signed || []).map((u) => [u.path, u.signedUrl]));
@@ -123,7 +125,7 @@ async function member(req, res) {
   return res.status(200).json({
     tags, badges, year: diary.year, tiers: diary.tiers, ...current,
     activities: diary.activities.map((a) => ({ id: a.id, label: label(a), times: a.times })),
-    canSubmit: session.discord_id === owner && session.rank !== 'Trial',
+    canSubmit: Boolean(session && session.discord_id === owner && session.rank !== 'Trial'),
   });
 }
 
@@ -174,7 +176,7 @@ async function fetchImage(req, res) {
 async function log(req, res) {
   if (!requireStaff(req, res)) return;
   let query = supabase.from('diary_submissions')
-    .select('id, rsn, time, tier, image, status, decided_by, decided_at, created_at, diary_activities(boss, size)')
+    .select('id, rsn, time, tier, image, status, note, decided_by, decided_at, created_at, diary_activities(boss, size)')
     .neq('status', 'pending').order('decided_at', { ascending: false }).limit(50);
   if (req.query.before) query = query.lt('decided_at', req.query.before);
   const { data, error } = await query;
@@ -200,9 +202,10 @@ async function queue(req, res) {
 async function decide(req, res) {
   const session = requireStaff(req, res);
   if (!session) return;
-  const { id, approve } = req.body || {};
+  const { id, approve, reason } = req.body || {};
   const { error } = await supabase.from('diary_submissions').update({
     status: approve ? 'approved' : 'rejected', decided_by: session.name, decided_at: new Date().toISOString(),
+    note: !approve && typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 200) : null,
   }).eq('id', id).eq('status', 'pending');
   if (error) return res.status(500).json({ error: error.message });
   return res.status(200).json({ ok: true });
