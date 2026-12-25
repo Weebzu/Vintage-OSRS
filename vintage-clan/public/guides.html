@@ -52,6 +52,12 @@
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
 .stop:has(.duel), .room:has(.duel) { cursor: pointer; }
+.path-switch { display: flex; gap: 2px; }
+.path-switch button { padding: 6px 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--stone); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.path-switch button:hover { color: var(--text); border-color: var(--ember); }
+.path-switch button[aria-pressed="true"] { background: var(--ember); border-color: var(--ember); color: var(--ember-dark); cursor: default; }
+.path-note { color: var(--ember); font-size: 10px; }
+.path-pick { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
 .room .duel { height: var(--art, 64px); }
 .room .duel .front img { filter: grayscale(1) brightness(0.6); }
 .room:hover .duel .front img, .room .duel.swap .back img { filter: none; }
@@ -114,6 +120,7 @@
   .scale-head { grid-template-columns: auto 1fr auto; gap: 14px; }
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .duel { height: min(var(--art, 64px), 64px); }
+  .stop .path-switch button { padding: 5px 6px; font-size: 10px; }
   .duel { --front: translateX(-16%); --back: translate(26%, -14%) scale(0.8); --pass-back: translate(-28%, -6%) scale(0.9); --pass-front: translate(34%, 4%) scale(0.9); }
   .duel .front img { max-width: 72%; }
   .duel .back { pointer-events: auto; }   /* on a phone the whole slot outside the front picture swaps */
@@ -412,15 +419,37 @@ function duelOf(g, fork, posts, link, done) {
     duel.append(a);
   });
   const name = el('span', 'fact', posts[shown].title);
-  duel.querySelector('.back').onclick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const swap = () => {
+    if (duel.classList.contains('swap')) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     duel.classList.add('swap');
     name.textContent = posts[other].title;
     setTimeout(() => { savePick(g, other); done(other); }, still ? 0 : 500);
   };
-  return { duel, name, shown };
+  duel.querySelector('.back').onclick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    swap();
+  };
+  return { duel, name, shown, swap };
+}
+
+// The route buttons for a fork, e.g. BMD / BMX from layout.json "pathLabels"; picking the other one runs the swap
+function pathSwitch(g, fork, shown, swap) {
+  const box = el('div', 'path-switch');
+  (g.pathLabels || fork.map((id) => [id, id])).forEach(([id, text]) => {
+    const b = el('button', '', text);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', id === shown);
+    b.onclick = (e) => {
+      e.stopPropagation();
+      if (id === shown) return;
+      box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      swap();
+    };
+    box.append(b);
+  });
+  return box;
 }
 
 // A role icon is a Discord emoji saved in the library, or a full path such as a wiki icon through /api/icons
@@ -527,12 +556,14 @@ function index() {
         const extras = el('div', 'extras');
         const byId = Object.fromEntries(posts.map((p) => [p.id, p]));
         const hrefOf = (id) => `/guides/${raid.id}-${guide.id}/${slug(byId[id].title)}`;
+        const picker = el('div', 'path-pick');
         const forkRoom = (fork) => {
           const card = el('div', 'room');
-          const { duel, name, shown } = duelOf(guide, fork, byId, hrefOf, () => {
+          const { duel, name, shown, swap } = duelOf(guide, fork, byId, hrefOf, () => {
             card.replaceWith(forkRoom(fork));
             icons.refresh?.();
           });
+          if (guide.pathLabels) picker.replaceChildren(el('span', 'fact muted', 'Choose your path'), pathSwitch(guide, fork, shown, swap));
           card.append(duel, name);
           card.onclick = (e) => { if (!e.target.closest('a')) location.href = hrefOf(shown); };
           return card;
@@ -568,7 +599,7 @@ function index() {
         open.href = `/guides/${raid.id}-${guide.id}`;
         const foot = el('div', 'panel-foot');
         foot.append(extras, open);
-        panel.append(rooms, foot);
+        panel.append(...(picker.childElementCount ? [picker] : []), rooms, foot);
       };
       row.append(toggle, panel);
       scales.append(row);
@@ -623,8 +654,9 @@ async function guide(raid, g, chapter) {
   }
   function forkStop(fork) {
     const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
-    const { duel, name, shown } = duelOf(g, fork, posts, link, (other) => go(link(other), true));
-    stop.append(el('span', 'dot'), duel, name);
+    const chosen = Boolean(picks(g)[fork[0]]);
+    const { duel, name, shown, swap } = duelOf(g, fork, posts, link, (other) => go(link(other), true));
+    stop.append(el('span', 'dot'), duel, name, ...(g.pathLabels ? [pathSwitch(g, fork, shown, swap)] : []), ...(chosen ? [] : [el('span', 'fact path-note', 'Choose room before reading')]));
     // The whole slot lights up on hover, so a click anywhere outside the pictures opens the room in front
     stop.onclick = (e) => { if (!e.target.closest('a')) go(link(shown), true); };
     return stop;
