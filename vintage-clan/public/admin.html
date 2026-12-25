@@ -419,6 +419,7 @@ document.getElementById('linkAlt').onsubmit = async (e) => {
 // Diary setup
 
 let tiers = [];
+let removedUsed = 0;   // activities with members' times on them that are about to be removed
 let activities = [];
 let sets = [];
 let newKey = 0;
@@ -428,7 +429,9 @@ const activityLabel = (a) => [a.boss, a.size].filter(Boolean).join(' ') || 'New 
 function showSetup(diary) {
   document.getElementById('year').textContent = diary.year;
   tiers = [...diary.tiers];
-  activities = diary.activities.map((a) => ({ ...a, key: String(a.id) }));
+  // Every activity gets exactly one time per tier, so a row saved under an older scale still lines up
+  activities = diary.activities.map((a) => ({ ...a, key: String(a.id), times: tiers.map((_, i) => (a.times[i] || '').trim()) }));
+  removedUsed = 0;
   sets = diary.achievements.map((s) => ({ name: s.name, activities: s.activities.map(String) }));
   drawScale();
   drawActivities();
@@ -527,8 +530,12 @@ function drawActivities() {
       return td;
     });
     const remove = el('td');
-    const x = button('x', '×', () => { activities.splice(i, 1); drawActivities(); drawSets(); });
-    x.disabled = Boolean(a.used);
+    const x = button('x', '×', () => {
+      if (a.used) removedUsed += 1;
+      activities.splice(i, 1);
+      drawActivities();
+      drawSets();
+    });
     x.title = a.used ? 'Has submissions' : '';
     remove.append(x);
     tr.append(bossCell, sizeCell, type, ...times, remove);
@@ -583,14 +590,22 @@ document.getElementById('save').onclick = async (e) => {
   const names = [...document.querySelectorAll('#scale input, #activities .boss .field')];
   names.forEach((n) => n.classList.toggle('bad', !n.value.trim()));
   if (document.querySelector('.field.bad, #scale input.bad')) return;
+  // Removing an activity that members have times on deletes those times too, so it asks once more first
+  if (removedUsed && save.dataset.confirm !== 'yes') {
+    save.dataset.confirm = 'yes';
+    save.textContent = 'Confirm: deletes members\' times';
+    return;
+  }
+  delete save.dataset.confirm;
   save.disabled = true;
   const { ok, body } = await post('setup', {
     tiers,
     activities: activities.map((a) => ({ id: a.id, key: a.key, boss: a.boss, size: a.size, solo: typeOf(a) === 'Solo', times: a.times })),
     achievements: sets,
-  });
+    force: removedUsed > 0,
+  }).catch(() => ({ ok: false, body: {} }));
   save.disabled = false;
-  if (!ok) return flash(save, 'Try again');
+  if (!ok) return flash(save, { invalid: 'Check the times', in_use: 'Has submissions' }[body.error] || (body.error === 'Not authenticated' || body.error === 'Insufficient permissions' ? 'Sign in again' : 'Save failed'));
   showSetup(body);
   flash(save, 'Saved');
 };
