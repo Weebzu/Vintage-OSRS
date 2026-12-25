@@ -1,0 +1,93 @@
+{
+  "id": "1579919144575574197",
+  "title": "Inventory Setups",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1579919144575574197",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:54:37.545000+00:00",
+      "edited": "2026-12-09T15:24:59.864000+00:00",
+      "content": "**Sections**\n\n**BMX Route**\n[Horn](https://discord.com/channels/284739382219505665/1579919144575574197/1580241775597985822)\n[Grasp](https://discord.com/channels/284739382219505665/1579919144575574197/1580241796250992680)\n[DPS](https://discord.com/channels/284739382219505665/1579919144575574197/1580241835115421878)\n\n**BMD Route**\n[DPS](https://discord.com/channels/284739382219505665/1579919144575574197/1580241920867700877)\n[Mage](https://discord.com/channels/284739382219505665/1579919144575574197/1580242210543112395)\n[Dinh's](https://discord.com/channels/284739382219505665/1579919144575574197/1580242247457185802)",
+      "images": [
+        "1579919144952922275.webp"
+      ]
+    },
+    {
+      "id": "1580241732321411143",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:16:28.457000+00:00",
+      "edited": null,
+      "content": "# BMX Route",
+      "images": []
+    },
+    {
+      "id": "1580241775597985822",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:16:38.775000+00:00",
+      "edited": null,
+      "content": "## Player 1 - Horn\nSpellbook: <:Lunar_spellbook:1369015373114118284> \nRunes: <:blood:1110957698696101919> <:Aether:1376566895318143006> <:Death:1110957826513317929> <:Lava:1110957048872575007> <:Astral:1110957585852551230> <:Law:1110957050177011795>",
+      "images": [
+        "1580241774532624466.webp"
+      ]
+    },
+    {
+      "id": "1580241796250992680",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:16:43.699000+00:00",
+      "edited": "2026-12-09T23:30:34.707000+00:00",
+      "content": "## Player 2 - Grasp\nSpellbook: <:Arceuus_spellbook:1369015371075686514> \nRunes: <:fire:1110958944270176326> <:blood:1110957698696101919> <:Aether:1376566895318143006> <:Death:1110957826513317929>\n*Note: Replace Guthix Rest with a Moth*",
+      "images": [
+        "1580241794833186927.webp"
+      ]
+    },
+    {
+      "id": "1580241835115421878",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:16:52.965000+00:00",
+      "edited": null,
+      "content": "## Player 3 - DPS\nSpellbook: <:Lunar_spellbook:1369015373114118284> \nRunes: <:blood:1110957698696101919> <:Aether:1376566895318143006> <:Death:1110957826513317929> <:Lava:1110957048872575007> <:Astral:1110957585852551230> <:Law:1110957050177011795>",
+      "images": [
+        "1580241834657976410.webp"
+      ]
+    },
+    {
+      "id": "1580241845949300967",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:16:55.548000+00:00",
+      "edited": null,
+      "content": "# BMD Route",
+      "images": []
+    },
+    {
+      "id": "1580241920867700877",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:17:13.410000+00:00",
+      "edited": null,
+      "content": "## Player 1 - DPS\nSpellbook: <:Lunar_spellbook:1369015373114118284> \nRunes: <:blood:1110957698696101919> <:Aether:1376566895318143006> <:Death:1110957826513317929> <:Lava:1110957048872575007> <:Astral:1110957585852551230> <:Law:1110957050177011795>",
+      "images": [
+        "1580241920028836085.webp"
+      ]
+    },
+    {
+      "id": "1580242210543112395",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:18:22.474000+00:00",
+      "edited": "2026-12-09T15:20:05.330000+00:00",
+      "content": "## Player 2 - Mage\nSpellbook: <:Lunar_spellbook:1369015373114118284> \nRunes: <:blood:1110957698696101919> <:Aether:1376566895318143006> <:Death:1110957826513317929> <:Lava:1110957048872575007> <:Astral:1110957585852551230> <:Law:1110957050177011795> <:Mist:1110956853099249737>\n*Note: Must use pot share at Moia if applicable*",
+      "images": [
+        "1580242210018828420.webp"
+      ]
+    },
+    {
+      "id": "1580242247457185802",
+      "author": "Vintage",
+      "posted": "2026-12-09T15:18:31.275000+00:00",
+      "edited": "2026-12-09T15:24:12.504000+00:00",
+      "content": "## Player 3 - Dinh's\nSpellbook: <:Lunar_spellbook:1369015373114118284> \nRunes: <:blood:1110957698696101919> <:Aether:1376566895318143006> <:Death:1110957826513317929> <:Lava:1110957048872575007> <:Astral:1110957585852551230> <:Law:1110957050177011795>\n*Note: Must use Cure spells at Moia if applicable*",
+      "images": [
+        "1580242246941544459.webp"
+      ]
+    }
+  ]
+}

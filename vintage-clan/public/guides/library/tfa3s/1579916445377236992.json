@@ -1,0 +1,65 @@
+{
+  "id": "1579916445377236992",
+  "title": "Xarth",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1579916445377236992",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:43:54.006000+00:00",
+      "edited": "2026-12-08T17:45:35.949000+00:00",
+      "content": "**Sections:**\n\n[Pre-room](https://discord.com/channels/284739382219505665/1579916445377236992/1579916510095351940)\n[Horn procedure](https://discord.com/channels/284739382219505665/1579916445377236992/1579916548527759461)\n[Grasp procedure](https://discord.com/channels/284739382219505665/1579916445377236992/1579916588142825493)\n[DPS procedure](https://discord.com/channels/284739382219505665/1579916445377236992/1579916643079819345)\n[Notes](https://discord.com/channels/284739382219505665/1579916445377236992/1579916708154577105)\n[Xarth Tiles](https://pastebin.com/TkQpc8HE)\n[Xarth Tiles (Picture)](https://i.vgy.me/HZvehu.png))",
+      "images": [
+        "1579916445683556432.webp"
+      ]
+    },
+    {
+      "id": "1579916510095351940",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:44:09.436000+00:00",
+      "edited": null,
+      "content": "**Pre-room:**\n**Horn:** <:Vengeance:1579596065387315220> + <:Sbs:1579596172283355247>\n**Grasp:** <:Mark_of_darkness:1579600434128097363>\n**DPS:** <:Vengeance:1579596065387315220> + <:Sbs:1579596172283355247>\n\n**Specs:**\n**Horn:** <:Ralos:1365325860168532080> + <:Zcb:1579596322523324457> // 2x <:Ralos:1365325860168532080>\n**Grasp:** <:Zcb:1579596322523324457> + <:Kisten:1567198928741339137>\n**DPS:** <:Zcb:1579596322523324457> + <:Kisten:1567198928741339137>",
+      "images": []
+    },
+    {
+      "id": "1579916548527759461",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:44:18.599000+00:00",
+      "edited": null,
+      "content": "# P1 - Horn\n- Summon a <:thrall:1449830840866574366> and use one <:Ralos:1365325860168532080> spec. If you hit 0 splats, send another Ralos spec; otherwise, Tbow Xarth.\n- Equip Lightbearer and take the first hit off-prayer with <:Vengeance:1579596065387315220>, then pray mage for the remainder of the phase.\n- Tbow the boss until its entangle attack, then move to the safe tiles behind the first pillar.\n- Repeat this process for all 3 pillars.\n- Alternate tanking when the current tank reaches approximately 3/4 burn stacks.\n- Either sip the remaining 3 doses of Armadyl brew or sip a Saradomin brew followed by an Armadyl brew, depending on how many Venges you are taking.\n- Restore your stats, then repot Divine Super Combat before Enrage phase.\n\n**Enrage:**\n- Pray range and ZCB spec.\n- Switch to melee gear and flinch Xarth.\n- Corpses will spawn and freeze next to the boss. Hit these so that you damage both the corpse and the boss simultaneously, with <:dc:1579597007520137296> active.\n- Help clean up any remaining corpses.\n- At approximately 15%, you may go for a skip. Hit Xarth directly instead of attacking through corpses, and use any remaining special attack, prioritising Kisten over Horn.\n- Sip Divine ranging potion.",
+      "images": []
+    },
+    {
+      "id": "1579916588142825493",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:44:28.044000+00:00",
+      "edited": null,
+      "content": "# P2 - Grasp\n- Pray mage, summon a <:thrall:1449830840866574366> and ZCB spec, then Tbow the boss, ensuring you stay further away from it than the tank.\n- If your burn stack reaches 3/4, swap places with the tank until their burn dissipates.\n- When entangled, step behind the pillar to avoid the fire attack before ranging the boss again.\n- Repeat this process for all 3 pillars.\n- Either sip the remaining 3 doses of Armadyl brew or sip a Saradomin brew followed by an Armadyl brew, depending on how many Venges you are taking.\n- Restore your stats, then repot Divine Super Combat before the Enrage phase.\n\n**Enrage:**\n- Pray range and switch to melee gear.\n- Flinch Xarth with the Obligator, saving your spec for the skip.\n- Switch to mage gear and Grasp the corpses next to Xarth, then melee them with the Obligator while <:dc:1579597007520137296> is active.\n- At approximately 15%, you may go for a skip. Grasp the corpses as they get close to Xarth, following an Obligator hit to minimise tick loss. It does not matter if they are directly next to the boss, as you aren't going to hit them anyway.\n- <:Kisten:1567198928741339137> spec Xarth and continue meleeing until it is dead, utilising any Venges your teammate may have cast on you.\n- Sip Divine ranging potion.",
+      "images": []
+    },
+    {
+      "id": "1579916643079819345",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:44:41.142000+00:00",
+      "edited": null,
+      "content": "# P3 - DPS\n- Summon a <:thrall:1449830840866574366> and send 1x <:ZCB:1110955852724174868> spec on Xarth, then swap to the Tbow and attack Xarth.\n- Take one hit off prayer with <:Vengeance:1579596065387315220>, then pray mage for the remainder of the phase.\n- Tbow the boss until its entangle attack, then move to the safe tiles behind the first pillar.\n- Repeat this process for all 3 pillars.\n- Alternate tanking when the current tank reaches approximately 3/4 burn stacks.\n- Either sip the remaining 3 doses of Armadyl brew or sip a Saradomin brew followed by an Armadyl brew, depending on how many <:Vengeance:1579596065387315220> hits you are taking.\n- Restore your stats, then repot with a Divine Super Combat before the Enrage phase.\n\n**Enrage:**\n- Pray range.\n- Switch to melee gear and flinch Xarth.\n- Corpses will spawn and freeze next to the boss. Hit these to damage both the corpse and the boss simultaneously. With <:dc:1579597007520137296> active, try not to double up on corpses with Player 1 if possible.\n- Help clean up any remaining corpses.\n- At approximately 15%, you can go for a skip by hitting Xarth directly instead of attacking through corpses. You can use a <:Kisten:1567198928741339137> spec at any time once you regenerate over 50% spec.\n- Sip a Divine Ranging potion.",
+      "images": []
+    },
+    {
+      "id": "1579916708154577105",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:44:56.657000+00:00",
+      "edited": null,
+      "content": "**Notes:**\n- The tank is determined by distance from the boss; it will prioritise whoever is closest.\n- You may tank fire wave attacks in P1. However, these can hit 60+ with burn damage, meaning you will lose a LOT of supplies. This should be coordinated before the raid.\n- If you are already burning, standing next to a corpse or fire will prevent your burn from dissipating.\n- Burn lasts 20 ticks and will reset its timer if you are hit by another burn.\n- You may pray melee in P2 and flick to range before a projectile hits you. This will reduce melee damage by 50%.\n- Skip thresholds can be subjective. If you want to play it safe, you can go down to 10% or even choose not to skip.\n- If 2 corpses accidentally leak, you may stand behind another teammate and use them as a pillar to tank the damage. They will get hit 40+, but you will only take around an 8, note that a burn will apply to everyone.\n- You may equip <:Lightbearer:1110957087330160640> until you regenerate 10% spec, then swap back to Venator Ring. It regens a Kisten if you have a very fast Xarth.\n- Advanced Horn players may save their ZCB spec for when they are flinching Xarth and would otherwise risk taking a melee hit.",
+      "images": []
+    },
+    {
+      "id": "1579916830561148972",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:45:25.841000+00:00",
+      "edited": null,
+      "content": "**Sections:**\n[Pre-room](https://discord.com/channels/284739382219505665/1579916445377236992/1579916510095351940)\n[Horn procedure](https://discord.com/channels/284739382219505665/1579916445377236992/1579916548527759461)\n[Grasp procedure](https://discord.com/channels/284739382219505665/1579916445377236992/1579916588142825493)\n[DPS procedure](https://discord.com/channels/284739382219505665/1579916445377236992/1579916643079819345)\n[Notes](https://discord.com/channels/284739382219505665/1579916445377236992/1579916708154577105)\n[Xarth Tiles](https://pastebin.com/TkQpc8HE)\n[Xarth Tiles (Picture)](https://i.vgy.me/HZvehu.png)",
+      "images": []
+    }
+  ]
+}

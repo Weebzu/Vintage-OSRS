@@ -1,0 +1,73 @@
+{
+  "id": "1579598407675281579",
+  "title": "Dagon'hai Trio",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1579598407675281579",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:40:07.909000+00:00",
+      "edited": "2026-12-07T20:46:39.985000+00:00",
+      "content": "**Sections**\n\n[Procedure](https://discord.com/channels/284739382219505665/1579598407675281579/1579598891945435328)\n[Table Info](https://discord.com/channels/284739382219505665/1579598407675281579/1579599076964573215)\n[Role Info](https://discord.com/channels/284739382219505665/1579598407675281579/1579599528275873883)\n[Notes](https://discord.com/channels/284739382219505665/1579598407675281579/1579599612464070748)\n[Dagon'hai Tiles](https://pastebin.com/fXr3KKmY)\n[Dagon'hai Tiles (Picture)](https://i.vgy.me/vL8Hj3.png)",
+      "images": [
+        "1579598408120016946.png"
+      ]
+    },
+    {
+      "id": "1579598703059144724",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:41:18.334000+00:00",
+      "edited": null,
+      "content": "**Specs:**\n**Mage:** 1x <:Ralos:1365325860168532080> Elder + 1x <:Ralos:1365325860168532080> Staff Dag\n**Dinh's:** 3x <:Dinhs:1579598649154080899>",
+      "images": []
+    },
+    {
+      "id": "1579598891945435328",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:42:03.368000+00:00",
+      "edited": "2026-12-16T02:47:23.255000+00:00",
+      "content": "# General Information\n- If both players are within the imps' aggro range, the first player in orb order takes tank. Be careful during table transitions or when dodging a Bandos special, as someone else might get imp tank for a few imps because they're closer to their spawn. If imp tank, pray melee and tank the Elder's autos.\n- If in transition, focus the stunned Monk with your Tbow.\n- The room always follows a set cycle. This doesn't matter for this strategy, but the portals always start NE or SE before moving clockwise.\n- The close Monk always performs the first special, which is always Zamorak. The far Monk then performs Bandos, followed by the close Monk performing Saradomin.\n- The stun order is always Elder → Far Monk → Elder → Close Monk → Elder, then repeated.\n- The Elder moves 2 tiles as long as you are outside of his aggro range when he starts moving. Otherwise, he only moves 1 tile. He only moves when he isn't autoing or stunned.\n- Bandos will be let in, dealing approximately 25 damage to all players. You will then wave skip through the shockwave. See clips if needed.\n- At the end of the room, you need to kill each Wizard by dealing approximately 10 damage. Use Obligator if both are lined up; otherwise, use your Tbow.",
+      "images": []
+    },
+    {
+      "id": "1579599076964573215",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:42:47.480000+00:00",
+      "edited": null,
+      "content": "# Tables\n\n**Table 1 Start**\n- When the Elder is lined up, start with Obligator.\n- When the stun is about to end, send 4–5 Obligator hits, depending on how quickly the mager stuns, then run to the Orange tile by Table 2.\n- Move 1 tile south to dodge Zamorak rag, then AFK Tbow while the small Monk moves.\n- If he moves to Table 2, the setup is complete.\n- If he moves to Table 3, run to the Green tile south of Table 3 to drag the Elder. Start with Obligator once they are lined up.\n- If you need to tank Saradomin at the end, you can determine this by checking whether the yellow HP bar is 75% full. This usually won't be the case.\n\n**Table 2 Start**\n- AFK Tbow on the starting tile. P1 tanks Zamorak by moving to the tile next to the Elder, then returning to the starting tile or moving 1–3 tiles north of it to dodge Zamorak rag tiles.\n- If the small Monk paths towards Table 3, run to the Green drag tile south of Table 3 to drag the Elder into position. Start with Obligator once they are lined up.\n- If he moves to Table 1, the Elder should still be in position, so start with Obligator.\n\n**Table 3 Start**\n- AFK Tbow on the starting tile. Zamorak will be tanked on this tile, so move 1–3 tiles north to dodge the Zamorak rag tiles.\n- When the small Monk starts moving, pay attention to its pathing. If it moves diagonally before reaching Table 2, it is going to Table 1. Otherwise, it is going to Table 2.\n- If it goes to Table 1, the setup is already complete.\n- If it goes to Table 2, you need to move from the starting tile to the Green drag tile west of Table 2. Move when the small Monk's true tile reaches the table or when the Elder autos.\n- When the Elder autos, he cannot move. This gives you enough time to get out of his aggro range and allow him to walk 2 tiles. If he only walks 1 tile, they won't line up, and you will have to Tbow instead of using Obligator.",
+      "images": []
+    },
+    {
+      "id": "1579599444196986933",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:44:15.035000+00:00",
+      "edited": null,
+      "content": "**Advanced Table 1**\n\n- If Table 1 starts, you should play for it to go to Table 2 and drag the Elder to position him diagonally from the Monk, giving the Obligator +20% DPS.\n- To do this, you must ensure that the Mager enters first, even if they aren't Player 1. They must stun the Elder on tick 22. There are a couple of ways to do this:\n  - **Trio:** Enter first, path to the start tile, Ralos the Elder, Bow 2x, Obligator 1x → stun. The DPS role can back you up if needed to ensure you stay on tick.\n  - **Duo:** Right-click the Monk while entering to Ralos on the first tick → Ralos the Elder → Bow 1x → Obligator 1x → stun.\n- After the stun, everyone should use Obligator 2x before running to their respective tiles. The Mager goes to Tile 1.M, while the other roles go to Tile 1.\n  - **Mager:** The Mager will always be on the same tick, so they can run to Tile 1.M → Pipe the Elder → Bow the Elder → Run to Tile 3 and dodge Zammy.\n  - **Other roles:** These roles may be on different ticks depending on entry timing, whether they used Ralos, etc. After using Obligator 2x, run to Tile 1 → move to Tile 2 once the Elder passes the start tile → run to Tile 3.\n- From Tile 3, you can red x the Elder once the Monk reaches Table 2, and the setup will be complete.\n- If the Monk goes to Table 3, run to the drag tile and continue as normal.\n- If you proc the imps, this can cause the lure to fail, as the portals delay the Elder's attacks, causing him to move for an additional 2 ticks. If this happens, the Elder and Monk should still be positioned correctly for the Obligator, just without the diagonal lure. This happens rarely in duos and almost never in trios, but it's worth noting.\n- **Example video (Mager POV):** [Watch here](https://www.youtube.com/watch?v=mVMO5EyLIIA) (This video doesn't include Tile 1 and Tile 1.M. Tile 1 in the video corresponds to Tile 1.M in the guide's tiles.)",
+      "images": []
+    },
+    {
+      "id": "1579599528275873883",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:44:35.081000+00:00",
+      "edited": "2026-12-09T15:01:34.032000+00:00",
+      "content": "# Roles\n\n**Mage**\n- <:Ralos:1365325860168532080> + <:thrall:1449830840866574366> , then Tbow + <:Sbs:1579596172283355247> standards.\n- After each Surge, <:Sbs:1579596172283355247> on the next hit to ensure you are always on standards.\n- You can ignore the far Monk. Just stun the Elder and close Monk.\n\n**Dinh's**\n- Ensure you have enough special attack energy for 2x <:dc:1579597007520137296> and have your Surge potion active.\n- You must use <:Dinhs:1579598649154080899> in Torva top and bottom.\n- Make sure to use <:Dinhs:1579598649154080899> when all imps are out, targeting the Elder if possible.\n- If the rotation is Table X → 3, you can drive by the small Monk with Dinh's while running to the drag tile, provided all imps are out. Otherwise, use Dinh's when possible without disrupting the Elder's drag. If needed, you can dinhs the imps instead of one of the Dags.\n- If the rotation is Table X → 1, move 1 tile west if needed to drag all imps around the cauldron before speccing.\n- You only have enough special attack energy for 3x <:Dinhs:1579598649154080899> specs, so the final set of imps will remain in the room. Player 1 must make sure to pray melee while these imps are out until the room ends.",
+      "images": []
+    },
+    {
+      "id": "1579599612464070748",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:44:55.153000+00:00",
+      "edited": null,
+      "content": "**Notes:**\n\nTable video that shows all Tables from 2 - x to 3 - x\n\nhttps://www.youtube.com/watch?v=vFc6PUfSx-w",
+      "images": []
+    },
+    {
+      "id": "1579600014731386880",
+      "author": "Vintage",
+      "posted": "2026-12-07T20:46:31.061000+00:00",
+      "edited": "2026-12-07T20:46:45.525000+00:00",
+      "content": "**Sections**\n[Procedure](https://discord.com/channels/284739382219505665/1579598407675281579/1579598891945435328)\n[Table Info](https://discord.com/channels/284739382219505665/1579598407675281579/1579599076964573215)\n[Role Info](https://discord.com/channels/284739382219505665/1579598407675281579/1579599528275873883)\n[Notes](https://discord.com/channels/284739382219505665/1579598407675281579/1579599612464070748)\n[Dagon'hai Tiles](https://pastebin.com/fXr3KKmY)\n[Dagon'hai Tiles (Picture)](https://i.vgy.me/vL8Hj3.png)",
+      "images": []
+    }
+  ]
+}

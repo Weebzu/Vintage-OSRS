@@ -1,0 +1,65 @@
+{
+  "id": "1579918605221498993",
+  "title": "Archive Guardian",
+  "tags": [],
+  "messages": [
+    {
+      "id": "1579918605221498993",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:52:28.953000+00:00",
+      "edited": "2026-12-08T17:54:20.550000+00:00",
+      "content": "**Sections**\n\n[Pre-room](https://discord.com/channels/284739382219505665/1579918605221498993/1579918650587226296)\n[Horn procedure](https://discord.com/channels/284739382219505665/1579918605221498993/1579918714491641968)\n[Grasp procedure](https://discord.com/channels/284739382219505665/1579918605221498993/1579918800047054891)\n[DPS procedure](https://discord.com/channels/284739382219505665/1579918605221498993/1579918845110517801)\n[Notes](https://discord.com/channels/284739382219505665/1579918605221498993/1579918889519939730)\n[Guardian Tiles](https://pastebin.com/GJQ2Eemf)\n[Guardian Tiles (Picture)](https://i.vgy.me/gIWY3g.png)",
+      "images": [
+        "1579918605867557116.webp"
+      ]
+    },
+    {
+      "id": "1579918650587226296",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:52:39.769000+00:00",
+      "edited": null,
+      "content": "**Pre-room:**\n**Horn:** Venge the team + <:thrall:1449830840866574366> + <:dc:1579597007520137296> \n**Grasp:** <:thrall:1449830840866574366> + <:dc:1579597007520137296>\n**DPS:** Venge the team + <:thrall:1449830840866574366> + <:dc:1579597007520137296>\n\n**Specs:**\n**Horn:** <:Ralos:1365325860168532080> + <:Surge_potion:1579597373561110720> + 2x <:Kisten:1567198928741339137>  on down\n**Grasp:** <:Ralos:1365325860168532080> + <:Surge_potion:1579597373561110720> + 2x <:Kisten:1567198928741339137>  on down\n**DPS:** <:Zcb:1579596322523324457> + <:Surge_potion:1579597373561110720> + <:Kisten:1567198928741339137> on down\n\n<:Surge_potion:1579597373561110720> used here",
+      "images": []
+    },
+    {
+      "id": "1579918714491641968",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:52:55.005000+00:00",
+      "edited": null,
+      "content": "# P1 - Horn\n- Wake the guardian from the NW tile and send 1 Ralos spec with protection prayers off, then sip Surge.\n- Blowpipe the NW inert guardian until it is dead, ensuring <:dc:1579597007520137296> is active. Pray range once <:Vengeance:1579596065387315220> has been used.\n- Blowpipe the Archive Guardian until 0% (keep track of the boss's health percentage, as each inert guardian will deal 40% damage and you may proc it quickly).\n- Switch to melee gear and run vines, starting West. Do 2 Obligator hits to start, followed by 1 Obligator hit on each side while running clockwise.\n- <:Vengeance:1579596065387315220> yourself at the start of the vine phase and ensure you carry it through to the 2nd phase.\n- Kisten spec West and North after completing 1 lap, then send 1 final Obligator hit.\n- If the boss goes below 33% shield, switch back to ranged gear and Tbow the Archive Guardian while lined up with the SE inert guardian.\n- If the boss is at 34% shield or higher after the 1st down, Tbow the Archive Guardian until it goes down a 2nd time. Repeat the procedure from the 1st down, starting from the North side (you will get a minimum of 3 Obligator hits).\n- Once the boss goes below 33% during the 2nd down, switch to ranged gear, veng your teammate and blowpipe the NE inert guardian until it is dead, then get back on the boss.\n- Be prepared to tick eat the laser attack with an Armadyl brew and take <:Vengeance:1579596065387315220>.\n- <:Vengeance:1579596065387315220> your teammate on cooldown and hit the boss until it is dead.\n- Drink a Divine Super Combat before Bork.",
+      "images": []
+    },
+    {
+      "id": "1579918800047054891",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:53:15.403000+00:00",
+      "edited": null,
+      "content": "# P2 - Grasp\n- Send 1 Ralos spec with protection prayers off, then sip Surge.\n- Blowpipe the SW inert guardian until it is dead, ensuring <:dc:1579597007520137296> is active. Pray range once <:Vengeance:1579596065387315220> has been used.\n- Blowpipe the boss until 0% (keep track of the boss's health percentage, as each inert guardian will deal 40% damage and you may proc it quickly).\n- Switch to melee gear and run vines, starting West. Do 2 Obligator hits to start, followed by 1 Obligator hit on each side while running clockwise.\n- Kisten spec West and North after completing 1 lap, then send 1 final Obligator hit.\n- If the boss goes below 33% shield, switch back to ranged gear and blowpipe the NE inert guardian until it is dead, then get back on the boss.\n- If the boss is at 34% shield or higher, Tbow the Archive Guardian until it goes down a 2nd time. Repeat the procedure from the 1st down, starting from the North side (you will get a minimum of 3 Obligator hits).\n- Once the boss goes below 33% during the 2nd down, switch to ranged gear and stand in line with the SE inert guardian.\n- Be prepared to tick eat the laser attack with a Guthix rest and take <:Vengeance:1579596065387315220>.",
+      "images": []
+    },
+    {
+      "id": "1579918845110517801",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:53:26.147000+00:00",
+      "edited": null,
+      "content": "# P3 - DPS\n- Cast <:Vengeance:1579596065387315220> before entering and summon a <:thrall:1449830840866574366> inside. Blowpipe the SW inert guardian until it is below 40% HP, then proceed to help the Horn with the NW guardian. You can tank a <:Vengeance:1579596065387315220> here or when the boss falls.\n- Blowpipe the Archive Guardian until it reaches 0% (keep track of the boss's health percentage, as each inert guardian deals 40% damage and you may proc it quickly).\n- ZCB spec the downed boss and sip Surge potion, then switch to melee gear and run vines, starting West. Do 1 Obligator hit after the ZCB, followed by 1 Obligator hit on each side while running clockwise.\n- <:Vengeance:1579596065387315220> yourself at the start of the vine phase and ensure you carry it through to the 2nd phase.\n- Kisten spec West and do 1 more Kisten hit or one 3 tick Obligator hit North after completing 1 lap, then send 1 final Obligator hit.\n- If the boss goes below 33% shield, switch back to ranged gear and Tbow the Archive Guardian while lined up with the SE inert guardian.\n- If the boss is at 34% shield or higher after the 1st down, Tbow the Archive Guardian until it goes down a 2nd time. Repeat the procedure from the 1st down, starting from the North side (you will get a minimum of 3 Obligator hits).\n- Once the boss goes below 34% during the 2nd down, switch to ranged gear, Veng your teammate, and blowpipe the NE inert guardian until it is dead. Then get back on the boss.\n- Be prepared to tick eat the laser attack with an Armadyl brew and take <:Vengeance:1579596065387315220>. (whelping bawks)\n- <:Vengeance:1579596065387315220> your teammate on cooldown and hit the boss until it is dead.\n- Drink a Divine Super Combat before Bork.",
+      "images": []
+    },
+    {
+      "id": "1579918889519939730",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:53:36.735000+00:00",
+      "edited": null,
+      "content": "**Notes:**\n- If you are late to the down, switch your attack style to 3-tick for one hit, then be on tick for the next hit.\n- Avoid moving next to the boss too early, as you may spawn mushrooms that could rag you.\n- Ensure you are at 109 HP or below to be able to tick eat with an Armadyl brew, or 103 HP or below to tick eat with a Guthix rest.",
+      "images": []
+    },
+    {
+      "id": "1579919030125338737",
+      "author": "Vintage",
+      "posted": "2026-12-08T17:54:10.258000+00:00",
+      "edited": null,
+      "content": "**Sections**\n[Pre-room](https://discord.com/channels/284739382219505665/1579918605221498993/1579918650587226296)\n[Horn procedure](https://discord.com/channels/284739382219505665/1579918605221498993/1579918714491641968)\n[Grasp procedure](https://discord.com/channels/284739382219505665/1579918605221498993/1579918800047054891)\n[DPS procedure](https://discord.com/channels/284739382219505665/1579918605221498993/1579918845110517801)\n[Notes](https://discord.com/channels/284739382219505665/1579918605221498993/1579918889519939730)\n[Guardian Tiles](https://pastebin.com/GJQ2Eemf)\n[Guardian Tiles (Picture)](https://i.vgy.me/gIWY3g.png)",
+      "images": []
+    }
+  ]
+}
