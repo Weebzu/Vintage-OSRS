@@ -52,21 +52,19 @@
 .stop.on { color: var(--text); }
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
-.stop .switch { display: flex; gap: 2px; z-index: 1; }
-.stop .switch a { padding: 5px 8px; border: 1px solid var(--line-strong); font: 500 10px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; color: var(--stone); background: var(--bg); }
-.stop .switch a:hover { color: var(--text); border-color: var(--ember); }
-.stop .switch a.on { background: var(--ember); border-color: var(--ember); color: var(--bg); }
 .duel { position: relative; width: 100%; height: var(--art, 110px); }
-.duel a { position: absolute; inset: 0; display: flex; justify-content: center; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-.duel a { pointer-events: none; }
-.duel img { height: 100%; width: auto; max-width: 100%; pointer-events: auto; }
+.duel a { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
+.duel img { height: 100%; width: auto; max-width: 100%; pointer-events: auto; transition: filter 0.2s; }
 .duel .front { z-index: 2; }
-.duel .back { z-index: 1; transform: translateX(30%) scale(0.78); }
-.duel .back img, .duel.swap .front img { filter: brightness(0) invert(0.22); transform: none; }
-.duel .back:hover img { filter: brightness(0) invert(0.4); }
-.duel.swap .front { z-index: 1; transform: translateX(-30%) scale(0.78); }
-.duel.swap .back { z-index: 2; transform: none; }
-.duel.swap .back img { filter: none; }
+.duel .back { z-index: 1; transform: translate(34%, -16%) scale(0.72); }
+.duel .back img { filter: brightness(0) invert(0.22); cursor: pointer; }
+.duel .back:hover img { filter: brightness(0) invert(0.45); }
+.duel.swap .front { animation: to-back 0.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.duel.swap .back { animation: to-front 0.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
+.duel.swap .front img { filter: brightness(0) invert(0.22); transition-duration: 0.5s; }
+.duel.swap .back img { filter: none; transition-duration: 0.5s; }
+@keyframes to-back { 0% { transform: none; z-index: 2; } 50% { transform: translate(-30%, -6%) scale(0.86); z-index: 2; } 51% { z-index: 1; } 100% { transform: translate(34%, -16%) scale(0.72); z-index: 1; } }
+@keyframes to-front { 0% { transform: translate(34%, -16%) scale(0.72); z-index: 1; } 50% { transform: translate(40%, 4%) scale(0.86); z-index: 1; } 51% { z-index: 3; } 100% { transform: none; z-index: 3; } }
 .stop.on::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; background: var(--ember); }
 .roles { margin-top: 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .roles > div { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -114,8 +112,6 @@
   .scale-head .fact { display: none; }
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .duel { height: min(var(--art, 64px), 64px); }
-  .stop .switch { flex-direction: column; align-self: stretch; }
-  .stop .switch a { padding: 4px 2px; font-size: 9px; text-align: center; }
   .route { grid-auto-columns: 96px; overflow-x: auto; scrollbar-width: none; }
   .route::before { width: 576px; }
   .stop img { height: min(var(--art, 64px), 64px); }
@@ -348,8 +344,12 @@ function carve(post, start, end, keepTitle, guide) {
   return { ...post, messages: taken, shift };
 }
 
+// Posts are fetched once per visit; each use gets its own copy because "moves" cut sections out of them
+const postCache = {};
 async function loadPost(guide, id) {
-  const post = await fetch(`${LIBRARY}${guide.library}/${id}.json`).then((r) => r.json());
+  const url = `${LIBRARY}${guide.library}/${id}.json`;
+  postCache[url] ||= fetch(url).then((r) => r.json());
+  const post = structuredClone(await postCache[url]);
   post.name = post.title;
   post.title = guide.titles?.[id] || post.title;
   return post;
@@ -546,37 +546,27 @@ async function guide(raid, g, chapter) {
     return stop;
   }
   // One slot for rooms a team picks between: the picked room in front, the other as a silhouette behind it.
-  // Picking the other one swaps them round, fighting-game style, then opens it.
+  // Clicking the silhouette swaps them round, fighting-game style, then opens it.
   function forkStop(fork) {
     const shown = choice(fork);
     const other = fork.find((alt) => alt !== shown);
     const stop = el('div', fork.includes(current) ? 'stop on' : 'stop');
     const duel = el('div', 'duel');
-    const swapTo = (e) => {
-      e.preventDefault();
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      duel.classList.add('swap');
-      stop.querySelector('.fact').textContent = posts[other].title;
-      stop.querySelectorAll('.switch a').forEach((t) => t.classList.toggle('on'));
-      setTimeout(() => { location.href = link(other); }, still ? 0 : 400);
-    };
     [[shown, 'front'], [other, 'back']].forEach(([id, side]) => {
       const a = el('a', side);
       a.href = link(id);
       a.setAttribute('aria-label', posts[id].title);
       a.append(...art(id));
-      if (side === 'back') a.onclick = swapTo;
       duel.append(a);
     });
-    const sw = el('div', 'switch');
-    fork.forEach((alt) => {
-      const a = el('a', alt === shown ? 'on' : '', posts[alt].title.replace(/ trio$/i, ''));
-      a.href = link(alt);
-      if (alt === current) a.setAttribute('aria-current', 'page');
-      if (alt === other) a.onclick = swapTo;
-      sw.append(a);
-    });
-    stop.append(el('span', 'dot'), duel, el('span', 'fact', posts[shown].title), sw);
+    duel.querySelector('.back').onclick = (e) => {
+      e.preventDefault();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      duel.classList.add('swap');
+      stop.querySelector('.fact').textContent = posts[other].title;
+      setTimeout(() => go(link(other), true), still ? 0 : 500);
+    };
+    stop.append(el('span', 'dot'), duel, el('span', 'fact', posts[shown].title));
     return stop;
   }
   const extras = el('div', 'extras');
@@ -686,6 +676,23 @@ function route() {
   }
   index();
 }
+
+// Moving between rooms of a guide redraws the page in place instead of reloading it.
+// Route clicks keep the scroll position; anything else goes back to the top like a normal page change.
+function go(path, keepScroll) {
+  history.pushState(null, '', path);
+  route();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !/^\/guides\/[^/]+-[^/]+/.test(url.pathname)) return;
+  e.preventDefault();
+  go(url.pathname, Boolean(a.closest('.route')));
+});
+window.addEventListener('popstate', route);
 
 fetch('/guides/layout.json').then((r) => r.json()).then((data) => {
   layout = data;
