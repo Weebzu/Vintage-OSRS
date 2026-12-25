@@ -12,6 +12,8 @@
 .admin-tabs { margin-top: 56px; border-bottom: 1px solid var(--text); }
 .review-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 8px; min-height: 44px; }
 .review-head p { margin: 0; }
+.tabs .waiting { margin-left: 10px; padding: 3px 7px; background: var(--ember); color: var(--ember-dark); font: 500 13px 'DM Mono', monospace; vertical-align: 6px; }
+.tabs .waiting[hidden] { display: none; }
 .log { margin: 8px 0 32px; border-top: 1px solid var(--line); }
 .log details { border-bottom: 1px solid var(--line); }
 .log summary { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) auto; gap: 16px; padding: 12px 0; cursor: pointer; list-style: none; font: 500 12px 'DM Mono', monospace; letter-spacing: 0.04em; }
@@ -110,10 +112,13 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <a class="fact" href="/">Home</a>
 <a class="fact" href="/roster">Roster</a>
 <a class="fact" href="/stats">Stats</a>
+<button class="fact nav-group" type="button" aria-expanded="false" aria-controls="resources">Resources</button>
+</nav>
+<div class="nav-menu" id="resources" hidden>
 <a class="fact" href="/diary">Diary</a>
 <a class="fact" href="/guides">Guides</a>
 <a class="fact" href="/setups/">Setups</a>
-</nav>
+</div>
 <span></span>
 </header>
 
@@ -124,8 +129,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 
 <div id="staff" hidden>
 <div class="admin-tabs"><div class="tabs" role="tablist">
-<button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries</button>
-<button class="shout" role="tab" aria-selected="false" data-panel="altsPanel">Alts</button>
+<button class="shout" role="tab" aria-selected="true" data-panel="reviewPanel">Diaries<b class="waiting" id="diaryCount" hidden></b></button>
+<button class="shout" role="tab" aria-selected="false" data-panel="altsPanel">Alts<b class="waiting" id="altCount" hidden></b></button>
 <button class="shout" role="tab" aria-selected="false" data-panel="setupPanel">Diary setup</button>
 </div></div>
 
@@ -212,13 +217,34 @@ tabs.forEach((tab) => {
   });
 });
 
+// What's waiting, on the tabs and the header's Admin badge, kept up to date as requests are dealt with
+const waiting = { diaries: 0, alts: 0 };
+function showWaiting() {
+  [['diaryCount', waiting.diaries, 'waitingLine'], ['altCount', waiting.alts, 'altsLine']].forEach(([id, n, line]) => {
+    const badge = document.getElementById(id);
+    badge.textContent = n;
+    badge.hidden = !n;
+    document.getElementById(line).textContent = n ? `Pending · ${n}` : '';
+  });
+  currentMe.then(() => {
+    const link = document.querySelector('.site-header nav a[href="/admin"]');
+    if (!link) return;
+    const total = waiting.diaries + waiting.alts;
+    let badge = link.querySelector('.waiting');
+    if (!badge && total) badge = link.appendChild(Object.assign(document.createElement('b'), { className: 'waiting' }));
+    if (badge) { badge.textContent = total; badge.hidden = !total; }
+  });
+  forgetMe();
+}
+
 // Review queue
 
 async function loadQueue() {
   const box = document.getElementById('queue');
   box.replaceChildren(el('p', 'fact muted loading', 'Loading…'));
   const items = await fetch('/api/diary?action=queue', { credentials: 'same-origin' }).then((r) => r.json());
-  document.getElementById('waitingLine').textContent = items.length ? `Pending · ${items.length}` : '';
+  waiting.diaries = items.length;
+  showWaiting();
   if (!items.length) return box.replaceChildren();
   box.replaceChildren(...items.map(card));
 }
@@ -246,17 +272,20 @@ function card(s) {
 
   const side = el('div', 'decide');
   const buttons = el('div');
+  const reason = el('input', 'field');
+  reason.maxLength = 200;
+  reason.placeholder = 'Reason (optional)';
+  reason.setAttribute('aria-label', 'Rejection reason (optional)');
   const decide = (approve) => async (e) => {
     e.target.disabled = true;
-    const { ok } = await post('decide', { id: s.id, approve });
+    const { ok } = await post('decide', { id: s.id, approve, reason: approve ? '' : reason.value });
     if (!ok) return void (e.target.disabled = false);
-    forgetMe();
     row.remove();
-    const left = document.querySelectorAll('#queue > div').length;
-    document.getElementById('waitingLine').textContent = left ? `Pending · ${left}` : '';
+    waiting.diaries = document.querySelectorAll('#queue > div').length;
+    showWaiting();
   };
   buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
-  side.append(buttons);
+  side.append(reason, buttons);
   row.append(shot, claim, side);
   return row;
 }
@@ -292,7 +321,7 @@ async function loadLog() {
     const player = el('dd');
     player.append(who);
     facts.append(el('dt', '', 'Player'), player);
-    [['Activity', s.activity], ['Time', s.time], ['Tier', s.tier], ['Submitted', shortDate(s.created_at)], [verdict, `${shortDate(s.decided_at)} by ${s.decided_by}`]]
+    [['Activity', s.activity], ['Time', s.time], ['Tier', s.tier], ['Submitted', shortDate(s.created_at)], [verdict, `${shortDate(s.decided_at)} by ${s.decided_by}`], ...(s.note ? [['Reason', s.note]] : [])]
       .forEach(([k, v]) => facts.append(el('dt', '', k), el('dd', '', v)));
     body.append(shot, facts);
     item.append(summary, body);
@@ -329,7 +358,8 @@ const ALT_ACTIONS = { requested: 'Requested', approved: 'Approved', rejected: 'R
 
 async function loadAlts() {
   const { requests, current, log } = await fetch('/api/player?action=alts', { credentials: 'same-origin' }).then((r) => r.json());
-  document.getElementById('altsLine').textContent = requests.length ? `Pending · ${requests.length}` : '';
+  waiting.alts = requests.length;
+  showWaiting();
 
   document.getElementById('altRequests').replaceChildren(...requests.map((a) => {
     const row = el('div', 'request');
@@ -341,7 +371,7 @@ async function loadAlts() {
     const buttons = el('div', 'buttons');
     const decide = (approve) => async (e) => {
       e.target.disabled = true;
-      if (await altAction('decide', { rsn: a.rsn, approve })) { forgetMe(); loadAlts(); } else e.target.disabled = false;
+      if (await altAction('decide', { rsn: a.rsn, approve })) loadAlts(); else e.target.disabled = false;
     };
     buttons.append(button('btn btn-ember', 'Approve', decide(true)), button('btn btn-outline', 'Reject', decide(false)));
     row.append(info, buttons);
