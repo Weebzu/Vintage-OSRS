@@ -5,6 +5,10 @@
       "destination": "/api/auth?action=:action"
     },
     {
+      "source": "/api/butterbot/members",
+      "destination": "/api/members?action=butterbot"
+    },
+    {
       "source": "/roster",
       "destination": "/roster.html"
     },
