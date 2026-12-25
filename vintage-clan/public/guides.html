@@ -279,10 +279,11 @@ function renderPost(post, guide) {
         }
         const h = el(['h3', 'h4', 'h5'][Math.max(level - shift, 1) - 1], match ? 'role-head' : '');
         if (match) {
+          const shownAs = pathRoles(guide).find((r) => r.covers?.includes(match.name)) || match;   // Horn reads as Dinh's on the Dagon'hai path
           const icon = el('img', 'emoji');
-          icon.src = roleIcon(match);
+          icon.src = roleIcon(shownAs);
           icon.alt = '';
-          h.append(icon, match.name);
+          h.append(icon, shownAs.name);
         } else h.append(inline(tidyHeading(heading[2])));
         add(h);
       } else if (sub) {
