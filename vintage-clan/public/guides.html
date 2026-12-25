@@ -52,19 +52,19 @@
 .stop.on { color: var(--text); }
 .stop.on img { filter: none; transform: scale(1.08); }
 .stop.on .dot { background: var(--ember); border-color: var(--ember); }
-.duel { position: relative; width: 100%; height: var(--art, 110px); }
+.duel { position: relative; width: 100%; height: var(--art, 110px); --front: none; --back: translate(34%, -16%) scale(0.72); --pass-back: translate(-30%, -6%) scale(0.86); --pass-front: translate(40%, 4%) scale(0.86); }
 .duel a { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
 .duel img { height: 100%; width: auto; max-width: 100%; pointer-events: auto; transition: filter 0.2s; }
-.duel .front { z-index: 2; }
-.duel .back { z-index: 1; transform: translate(34%, -16%) scale(0.72); }
+.duel .front { z-index: 2; transform: var(--front); }
+.duel .back { z-index: 1; transform: var(--back); }
 .duel .back img { filter: brightness(0) invert(0.22); cursor: pointer; }
 .duel .back:hover img { filter: brightness(0) invert(0.45); }
 .duel.swap .front { animation: to-back 0.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
 .duel.swap .back { animation: to-front 0.5s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
 .duel.swap .front img { filter: brightness(0) invert(0.22); transition-duration: 0.5s; }
 .duel.swap .back img { filter: none; transition-duration: 0.5s; }
-@keyframes to-back { 0% { transform: none; z-index: 2; } 50% { transform: translate(-30%, -6%) scale(0.86); z-index: 2; } 51% { z-index: 1; } 100% { transform: translate(34%, -16%) scale(0.72); z-index: 1; } }
-@keyframes to-front { 0% { transform: translate(34%, -16%) scale(0.72); z-index: 1; } 50% { transform: translate(40%, 4%) scale(0.86); z-index: 1; } 51% { z-index: 3; } 100% { transform: none; z-index: 3; } }
+@keyframes to-back { 0% { transform: var(--front); z-index: 2; } 50% { transform: var(--pass-back); z-index: 2; } 51% { z-index: 1; } 100% { transform: var(--back); z-index: 1; } }
+@keyframes to-front { 0% { transform: var(--back); z-index: 1; } 50% { transform: var(--pass-front); z-index: 1; } 51% { z-index: 3; } 100% { transform: var(--front); z-index: 3; } }
 .stop.on::after { content: ''; position: absolute; left: 20%; right: 20%; bottom: 0; height: 3px; background: var(--ember); }
 .roles { margin-top: 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .roles > div { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -112,6 +112,9 @@
   .scale-head .fact { display: none; }
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .duel { height: min(var(--art, 64px), 64px); }
+  .duel { --front: translateX(-16%); --back: translate(26%, -14%) scale(0.8); --pass-back: translate(-28%, -6%) scale(0.9); --pass-front: translate(34%, 4%) scale(0.9); }
+  .duel .front img { max-width: 72%; }
+  .duel .back { pointer-events: auto; }   /* on a phone the whole slot outside the front picture swaps */
   .route { grid-auto-columns: 96px; overflow-x: auto; scrollbar-width: none; }
   .route::before { width: 576px; }
   .stop img { height: min(var(--art, 64px), 64px); }
