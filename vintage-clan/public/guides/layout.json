@@ -387,7 +387,7 @@
                 "player 2 - grasp",
                 "p2  - grasp"
               ],
-              "icon": "1369015371075686514.png"
+              "icon": "/api/icons?v=2&wiki=Undead_Grasp_icon_(mobile)"
             }
           ],
           "chapters": [
@@ -400,7 +400,6 @@
           ],
           "extras": [
             "1579604274315403345",
-            "1579604158796009592",
             "1582592924154200215"
           ],
           "hide": [
@@ -478,7 +477,7 @@
                 "player 2 - grasp",
                 "p2  - grasp"
               ],
-              "icon": "1369015371075686514.png"
+              "icon": "/api/icons?v=2&wiki=Undead_Grasp_icon_(mobile)"
             },
             {
               "name": "DPS",
@@ -487,7 +486,7 @@
                 "player 3 - dps",
                 "player 1 - dps"
               ],
-              "icon": "1579596355683491860.png"
+              "icon": "/api/icons?v=2&wiki=Special_attack_orb"
             }
           ],
           "chapters": [
@@ -500,7 +499,6 @@
           ],
           "extras": [
             "1579919197327196240",
-            "1579919144575574197",
             "1582592867724042330"
           ],
           "hide": [

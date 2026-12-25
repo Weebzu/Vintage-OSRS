@@ -259,7 +259,7 @@ function renderPost(post, guide) {
         const h = el(['h3', 'h4', 'h5'][Math.max(level - shift, 1) - 1], match ? 'role-head' : '');
         if (match) {
           const icon = el('img', 'emoji');
-          icon.src = `${LIBRARY}emojis/${match.icon}`;
+          icon.src = roleIcon(match);
           icon.alt = '';
           h.append(icon, match.name);
         } else h.append(inline(tidyHeading(heading[2])));
@@ -336,6 +336,9 @@ async function loadPost(guide, id) {
   post.title = guide.titles?.[id] || post.title;
   return post;
 }
+
+// A role icon is a Discord emoji saved in the library, or a full path such as a wiki icon through /api/icons
+const roleIcon = (r) => (r.icon.startsWith('/') ? r.icon : `${LIBRARY}emojis/${r.icon}`);
 
 function isBanner(m, i) {
   return i === 0 && !m.content.includes('\n') && m.content.length < 60;
@@ -418,7 +421,7 @@ function index() {
           });
         }).catch(() => {});
       } else {
-        guide.roles.forEach((r) => addIcon(`${LIBRARY}emojis/${r.icon}`, r.name));
+        guide.roles.forEach((r) => addIcon(roleIcon(r), r.name));
       }
       toggle.append(el('span', 'shout', guide.title), icons, el('span', 'fact muted', `${guide.chapters.length} ${guide.chapterLabel || raid.chapterLabel || 'rooms'}`));
       toggle.insertAdjacentHTML('beforeend', '<svg class="chevron" width="12" height="12" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
@@ -527,7 +530,7 @@ async function guide(raid, g, chapter) {
     b.dataset.value = r.icon ? r.name : 'all';
     if (r.icon) {
       const icon = el('img');
-      icon.src = `${LIBRARY}emojis/${r.icon}`;
+      icon.src = roleIcon(r);
       icon.alt = '';
       b.append(icon);
     }
