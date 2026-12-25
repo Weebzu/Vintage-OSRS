@@ -447,12 +447,26 @@
               [
                 "**Notes:**",
                 "# Notes"
+              ],
+              [
+                "**Mage**",
+                "## Mage"
+              ],
+              [
+                "**Dinh's**",
+                "## Dinh's"
               ]
             ],
             "1579595448098758758": [
               [
                 "**Notes:**",
                 "# Notes"
+              ]
+            ],
+            "1579604274315403345": [
+              [
+                "Tanking - Ocellus\n[BP Purples - Ocellus](https://youtu.be/YJXRkszcDBk)\n\n[Horn - Archive Guardian](https://youtu.be/SaFU6K5CvZo)\n[Horn - Bork](https://youtu.be/YMBAkejtvy4)\n[Horn - Moia](https://youtu.be/BSDgEsdKofo)\n[Horn - Xarth](https://youtu.be/_vt49I20tPo)\nHorn - Dagon'hai Trio\nHorn - Ocellus\n\nGrasp - Archive Guardian\nGrasp - Bork\nGrasp - Moia\nGrasp - Xarth\nMage - Dagon'hai Trio\nGrasp - Ocellus\n\n",
+                ""
               ]
             ]
           },
@@ -467,7 +481,33 @@
               "title": "Inventory Setups",
               "href": "/setups/"
             }
-          ]
+          ],
+          "paths": {
+            "1579598407675281579": {
+              "roles": [
+                {
+                  "name": "Mage",
+                  "match": [
+                    "mage"
+                  ],
+                  "icon": "/icons/metrics/magic.png",
+                  "covers": [
+                    "Grasp"
+                  ]
+                },
+                {
+                  "name": "Dinh's",
+                  "match": [
+                    "dinh's"
+                  ],
+                  "icon": "1579598649154080899.png",
+                  "covers": [
+                    "Horn"
+                  ]
+                }
+              ]
+            }
+          }
         },
         {
           "id": "trio",
@@ -478,7 +518,8 @@
               "name": "Horn",
               "match": [
                 "p1 - horn",
-                "player 1 - horn"
+                "player 1 - horn",
+                "p1 - horn (p3 if bmd)"
               ],
               "icon": "1579601610227589120.png"
             },
@@ -496,7 +537,8 @@
               "match": [
                 "p3 - dps",
                 "player 3 - dps",
-                "player 1 - dps"
+                "player 1 - dps",
+                "p3 - dps (p1 if bmd)"
               ],
               "icon": "/api/icons?v=2&wiki=Special_attack_orb"
             }
@@ -558,12 +600,26 @@
               [
                 "**Notes:**",
                 "# Notes"
+              ],
+              [
+                "**Mage**",
+                "## Mage"
+              ],
+              [
+                "**Dinh's**",
+                "## Dinh's"
               ]
             ],
             "1579914225176936600": [
               [
                 "**Notes:**",
                 "# Notes"
+              ]
+            ],
+            "1579919197327196240": [
+              [
+                "Tanking - Ocellus\n[BP Purples - Ocellus](https://youtu.be/YJXRkszcDBk)\n\n[Horn - Archive Guardian](https://youtu.be/SaFU6K5CvZo)\n[Horn - Bork](https://youtu.be/YMBAkejtvy4)\n[Horn - Moia](https://youtu.be/BSDgEsdKofo)\n[Horn - Xarth](https://youtu.be/_vt49I20tPo)\nHorn - Dagon'hai Trio\nHorn - Ocellus\n\nGrasp - Archive Guardian\nGrasp - Bork\nGrasp - Moia\nGrasp - Xarth\nMage - Dagon'hai Trio\nGrasp - Ocellus\n\n",
+                ""
               ]
             ]
           },
@@ -578,7 +634,38 @@
               "title": "Inventory Setups",
               "href": "/setups/"
             }
-          ]
+          ],
+          "paths": {
+            "1579915444020842539": {
+              "roles": [
+                {
+                  "name": "Mage",
+                  "match": [
+                    "mage"
+                  ],
+                  "icon": "/icons/metrics/magic.png",
+                  "covers": [
+                    "Grasp"
+                  ]
+                },
+                {
+                  "name": "Dinh's",
+                  "match": [
+                    "dinh's"
+                  ],
+                  "icon": "1579598649154080899.png",
+                  "covers": [
+                    "Horn"
+                  ]
+                },
+                {
+                  "name": "DPS",
+                  "match": [],
+                  "icon": "/api/icons?v=2&wiki=Special_attack_orb"
+                }
+              ]
+            }
+          }
         }
       ]
     },
