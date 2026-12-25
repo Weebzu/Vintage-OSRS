@@ -10,7 +10,7 @@
 <style>
 .guides { padding-top: 80px; padding-bottom: 120px; }
 .toc { margin-top: 56px; border-top: 1px solid var(--text); }
-.raid > button { width: 100%; min-height: 96px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); display: grid; grid-template-columns: 200px minmax(0, 1fr) auto auto; gap: 24px; align-items: center; text-align: left; }
+.raid > button { width: 100%; min-height: 96px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 24px; align-items: center; text-align: left; }
 .raid > button .shout { font-size: 56px; transition: color 0.15s; }
 .raid > button:hover .shout, .raid > button[aria-expanded="true"] .shout { color: var(--ember); }
 .raid > button .chevron { color: var(--ember); }
@@ -18,10 +18,9 @@
 .scales[hidden] { display: none; }
 .scale { border-bottom: 1px solid var(--line); }
 .scale:last-child { border-bottom: 0; }
-.scale-head { width: 100%; min-height: 72px; padding: 0; border: 0; background: transparent; color: var(--text); display: grid; grid-template-columns: 120px auto 1fr auto; gap: 24px; align-items: center; text-align: left; }
+.scale-head { width: 100%; min-height: 72px; padding: 0; border: 0; background: transparent; color: var(--text); display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 24px; align-items: center; text-align: left; }
 .scale-head .shout { font-size: 34px; transition: color 0.15s; }
 .scale-head:hover .shout, .scale-head[aria-expanded="true"] .shout { color: var(--ember); }
-.scale-head .fact { justify-self: end; }
 .scale-head .chevron { color: var(--ember); }
 .scale-panel { padding: 8px 0 28px; }
 .scale-panel[hidden] { display: none; }
@@ -113,7 +112,6 @@
   .raid > button .muted.fact { display: none; }
   .scales { padding-left: 0; }
   .scale-head { grid-template-columns: auto 1fr auto; gap: 14px; }
-  .scale-head .fact { display: none; }
   .mini-route { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .duel { height: min(var(--art, 64px), 64px); }
   .duel { --front: translateX(-16%); --back: translate(26%, -14%) scale(0.8); --pass-back: translate(-28%, -6%) scale(0.9); --pass-front: translate(34%, 4%) scale(0.9); }
@@ -479,8 +477,7 @@ function index() {
     const wrap = el('div', 'raid');
     const head = el('button');
     head.setAttribute('aria-expanded', 'false');
-    const n = raid.guides.length;
-    head.append(el('span', 'shout', raid.short), el('span', 'fact muted', raid.name), el('span', 'fact muted', n === 1 ? '1 guide' : `${n} guides`));
+    head.append(el('span', 'shout', raid.short), el('span', 'fact muted', raid.name));
     head.insertAdjacentHTML('beforeend', '<svg class="chevron" width="14" height="14" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
     const scales = el('div', 'scales');
     scales.hidden = true;
@@ -513,7 +510,7 @@ function index() {
         roleIcons();
         icons.refresh = roleIcons;
       }
-      toggle.append(el('span', 'shout', guide.title), icons, el('span', 'fact muted', `${guide.chapters.length} ${guide.chapterLabel || raid.chapterLabel || 'rooms'}`));
+      toggle.append(el('span', 'shout', guide.title), icons);
       toggle.insertAdjacentHTML('beforeend', '<svg class="chevron" width="12" height="12" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>');
 
       const panel = el('div', 'scale-panel');
