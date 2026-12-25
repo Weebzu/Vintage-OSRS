@@ -668,6 +668,10 @@ async function guide(raid, g, chapter) {
   titles.append(crumbs, el('h1', 'shout guide-title', `${raid.short} ${g.title}`));
   head.append(titles, extras);
   app.replaceChildren(head, route, roles, section, pager);
+  // On phones the route scrolls sideways: keep it where it was after a route click, otherwise bring the current room into view
+  const on = route.querySelector('.on');
+  route.scrollLeft = routeScroll ?? (on ? on.offsetLeft - (route.clientWidth - on.offsetWidth) / 2 : 0);
+  routeScroll = null;
   apply();
 }
 
@@ -682,7 +686,9 @@ function route() {
 
 // Moving between rooms of a guide redraws the page in place instead of reloading it.
 // Route clicks keep the scroll position; anything else goes back to the top like a normal page change.
+let routeScroll = null;
 function go(path, keepScroll) {
+  if (keepScroll) routeScroll = document.querySelector('.route')?.scrollLeft ?? null;
   history.pushState(null, '', path);
   route();
   if (!keepScroll) window.scrollTo(0, 0);
