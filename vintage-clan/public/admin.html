@@ -71,6 +71,15 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 .setup-head .fact { display: block; margin-bottom: 6px; }
 .setup-head strong { font-size: 56px; color: var(--ember); line-height: 1; }
 .setup-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.setup-actions .year-field { width: 96px; text-align: center; }
+.sub-tabs { display: flex; gap: 4px; margin-top: 32px; }
+.sub-tabs [aria-pressed="true"] { border-color: var(--ember); color: var(--text); }
+.badge-form { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 32px; }
+.badge-form .field { width: 200px; }
+.badge-list { margin-top: 16px; max-width: 560px; }
+.badge-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.badge-list a { font-weight: 600; text-decoration: none; }
+.badge-list .x { width: 28px; height: 28px; }
 .setup-block { margin-top: 56px; }
 .setup-block h2 { font-size: 34px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin: 0 0 16px; }
 .scale { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -159,9 +168,24 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 </section>
 
 <section id="setupPanel" hidden>
+<div class="sub-tabs" role="group" aria-label="Diary setup">
+<button class="control" aria-pressed="true" data-sub="diaryEdit">Diary</button>
+<button class="control" aria-pressed="false" data-sub="badgesEdit">Past badges</button>
+</div>
+
+<div id="badgesEdit" hidden>
+<form class="badge-form" id="giveBadge">
+<input class="field" name="rsn" placeholder="Member RSN" aria-label="Member RSN" required>
+<input class="field" name="badge" value="2026 Master" maxlength="40" aria-label="Badge" required>
+<button class="control">Give badge</button>
+</form>
+<div class="badge-list" id="badgeList"></div>
+</div>
+
+<div id="diaryEdit">
 <div class="setup-head">
 <div><span class="fact muted">Diary year</span><strong class="shout" id="year"></strong></div>
-<div class="setup-actions"><button class="control" id="newYear">Start new diary year</button><button class="btn btn-ember" id="save">Save changes</button></div>
+<div class="setup-actions"><input class="field year-field" id="nextYear" type="number" min="2020" max="2100" aria-label="New diary year"><button class="control" id="newYear">Start new diary year</button><button class="btn btn-ember" id="save">Save changes</button></div>
 </div>
 
 <section class="setup-block">
@@ -180,16 +204,7 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="sets" id="sets"></div>
 <button class="control add" id="addSet">+ Add achievement</button>
 </section>
-
-<section class="setup-block">
-<h2 class="shout">Past badges</h2>
-<div class="alt-list" id="badgeList"></div>
-<form class="link-form" id="giveBadge" style="margin-top: 24px;">
-<label><span class="fact muted">Member</span><input class="field" name="rsn" placeholder="Member RSN" required></label>
-<label><span class="fact muted">Badge</span><input class="field" name="badge" value="2026 Master" maxlength="40" required></label>
-<button class="btn btn-ember">Give badge</button>
-</form>
-</section>
+</div>
 </section>
 </div>
 </main>
@@ -429,7 +444,7 @@ async function loadBadges() {
   const list = await fetch('/api/diary?action=badges', { credentials: 'same-origin' }).then((r) => r.json());
   document.getElementById('badgeList').replaceChildren(...list.map((b) => {
     const row = el('div');
-    row.append(playerLink(b.rsn), el('span', 'fact', b.badge), el('span'), button('control', 'Remove', async (e) => {
+    row.append(playerLink(b.rsn), el('span', 'fact muted', b.badge), button('x', '×', async (e) => {
       e.target.disabled = true;
       const { ok } = await post('badge', { remove: true, discord_user_id: b.discord_user_id, badge: b.badge });
       if (ok) loadBadges(); else e.target.disabled = false;
@@ -444,7 +459,7 @@ document.getElementById('giveBadge').onsubmit = async (e) => {
   const submit = form.querySelector('button');
   submit.dataset.label ||= submit.textContent;
   submit.disabled = true;
-  const { ok, body } = await post('badge', { rsn: form.rsn.value.trim(), badge: form.badge.value.trim(), icon: 'master' });
+  const { ok, body } = await post('badge', { rsn: form.rsn.value.trim(), badge: form.badge.value.trim(), icon: 'beast' });
   submit.disabled = false;
   if (!ok) return flash(submit, body.error === 'no_member' ? 'Not a linked RSN' : 'Try again');
   form.rsn.value = '';
@@ -464,6 +479,7 @@ const activityLabel = (a) => [a.boss, a.size].filter(Boolean).join(' ') || 'New 
 
 function showSetup(diary) {
   document.getElementById('year').textContent = diary.year;
+  document.getElementById('nextYear').value = diary.year + 1;
   tiers = [...diary.tiers];
   // Every activity gets exactly one time per tier, so a row saved under an older scale still lines up
   activities = diary.activities.map((a) => ({ ...a, key: String(a.id), times: tiers.map((_, i) => (a.times[i] || '').trim()) }));
@@ -646,20 +662,31 @@ document.getElementById('save').onclick = async (e) => {
   flash(save, 'Saved');
 };
 
+document.querySelectorAll('.sub-tabs button').forEach((b) => {
+  b.onclick = () => document.querySelectorAll('.sub-tabs button').forEach((o) => {
+    o.setAttribute('aria-pressed', o === b);
+    document.getElementById(o.dataset.sub).hidden = o !== b;
+  });
+});
+
 const newYear = document.getElementById('newYear');
+const nextYear = document.getElementById('nextYear');
+nextYear.oninput = () => { delete newYear.dataset.confirm; newYear.textContent = 'Start new diary year'; };
 newYear.onclick = async () => {
-  const next = Number(document.getElementById('year').textContent) + 1;
+  const year = Number(nextYear.value);
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) return nextYear.classList.add('bad');
+  nextYear.classList.remove('bad');
   if (!newYear.dataset.confirm) {
     newYear.dataset.confirm = '1';
-    newYear.textContent = `Confirm: start ${next}`;
+    newYear.textContent = `Confirm: start ${year}`;
     return;
   }
   newYear.disabled = true;
-  const { ok, body } = await post('new-year', {});
+  const { ok, body } = await post('new-year', { year });
   newYear.disabled = false;
   delete newYear.dataset.confirm;
   newYear.dataset.label = 'Start new diary year';
-  if (!ok) return flash(newYear, 'Try again');
+  if (!ok) return flash(newYear, body.error === 'exists' ? `${year} already exists` : 'Try again');
   newYear.textContent = newYear.dataset.label;
   showSetup(body);
 };

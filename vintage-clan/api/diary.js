@@ -310,7 +310,10 @@ async function newYear(req, res) {
   if (!requireStaff(req, res)) return;
   const diary = await loadYear();
   if (!diary) return res.status(400).json({ error: 'invalid' });
-  const year = diary.year + 1;
+  const year = Number(req.body?.year);
+  if (!Number.isInteger(year) || year < 2020 || year > 2100) return res.status(400).json({ error: 'invalid' });
+  const { data: taken } = await supabase.from('diary_years').select('year').eq('year', year).maybeSingle();
+  if (taken) return res.status(409).json({ error: 'exists' });
   const { error } = await supabase.from('diary_years').insert({ year, tiers: diary.tiers });
   if (error) return res.status(500).json({ error: error.message });
   const ids = {};
