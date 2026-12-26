@@ -100,7 +100,10 @@ async function listBadges(req, res) {
     supabase.from('member_badges').select('discord_user_id, badge, icon').order('badge').order('discord_user_id'),
     linkedAccounts(),
   ]);
-  return res.status(200).json((data || []).map((b) => ({ ...b, rsn: accountsOf(all, b.discord_user_id).find((a) => a.main)?.rsn || null })));
+  const mainOf = (id) => accountsOf(all, id).find((a) => a.main)?.rsn || null;
+  // Every member's main RSN, so the page can suggest names as Staff type
+  const members = [...new Set(all.map((a) => a.discord_user_id))].map(mainOf).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  return res.status(200).json({ rows: (data || []).map((b) => ({ ...b, rsn: mainOf(b.discord_user_id) })), members });
 }
 
 async function giveBadge(req, res) {
@@ -156,7 +159,7 @@ async function member(req, res) {
   current.rows.forEach((row) => { if (row.proof) row.proof.image = urls[row.proof.image] || null; });
   return res.status(200).json({
     tags, badges, year: diary.year, tiers: diary.tiers, ...current,
-    activities: diary.activities.map((a) => ({ id: a.id, label: label(a), times: a.times })),
+    activities: diary.activities.map((a) => ({ id: a.id, label: label(a), boss: a.boss, times: a.times })),
     canSubmit: own && session.rank !== 'Trial',
   });
 }
