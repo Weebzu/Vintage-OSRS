@@ -30,7 +30,7 @@
 .room:hover { border-color: var(--ember); color: var(--text); }
 .room:hover img { filter: none; }
 .panel-foot { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.role-icons { display: flex; gap: 6px; }
+.role-icons { display: flex; align-items: center; gap: 6px; }
 .role-icons img { width: 30px; height: 30px; object-fit: contain; }
 
 .crumbs { margin-top: 48px; display: flex; gap: 10px; }
@@ -38,7 +38,7 @@
 .crumbs a:hover { color: var(--ember); }
 .guide-title { margin-top: 12px; font-size: clamp(72px, 10vw, 136px); color: var(--ember); }
 .guide-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
-.extras { display: flex; gap: 4px; margin-bottom: 18px; }
+.extras { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 18px; }
 .extras a { display: inline-flex; align-items: center; text-decoration: none; }
 .extras a.on { border-color: var(--ember); color: var(--ember); }
 .extras a.away { gap: 8px; }
@@ -532,6 +532,7 @@ function index() {
       const toggle = el('button', 'scale-head');
       toggle.setAttribute('aria-expanded', 'false');
       const icons = el('span', 'role-icons');
+      if (guide.indexIconSize) icons.style.setProperty('--icon', `${guide.indexIconSize}px`);   // layout.json "indexIconSize": 30
       const addIcon = (src, name) => {
         const img = el('img');
         img.src = src;
@@ -636,6 +637,16 @@ async function guide(raid, g, chapter) {
   const current = ids.find((id) => slug(posts[id].title) === chapter || slug(posts[id].name) === chapter) || g.chapters[0];
   const link = (id) => `/guides/${raid.id}-${g.id}/${slug(posts[id].title)}`;
 
+  // The sections beside the rooms (Misc, Plugins...) are "extras". On those the room row and the role bar are hidden,
+  // and the Guide button takes you back to the room you were last reading.
+  const onExtra = g.extras.includes(current);
+  let lastRoom = g.chapters[0];
+  try {
+    const saved = sessionStorage.getItem(`guideRoom:${g.library}`);
+    if (saved && g.chapters.includes(saved)) lastRoom = saved;
+    if (!onExtra) sessionStorage.setItem(`guideRoom:${g.library}`, current);
+  } catch {}
+
   const crumbs = el('div', 'crumbs fact');
   const home = el('a', '', 'Guides');
   home.href = '/guides';
@@ -679,6 +690,9 @@ async function guide(raid, g, chapter) {
     return stop;
   }
   const extras = el('div', 'extras');
+  const start = el('a', onExtra ? 'control' : 'control on', 'Guide');   // always first, on every guide
+  start.href = link(lastRoom);
+  extras.append(start);
   g.extras.forEach((id) => {
     const a = el('a', id === current ? 'control on' : 'control', posts[id].title);
     a.href = link(id);
@@ -695,7 +709,7 @@ async function guide(raid, g, chapter) {
   try { savedPlayer = Number(localStorage.getItem('guidePlayer')) || null; } catch {}
   let active = (here.some((r) => r.player) && here.find((r) => r.player === savedPlayer))?.name || here.find((r) => r.name === role)?.name || 'all';
   const apply = () => {
-    const pick = here.find((r) => r.name === active);
+    const pick = onExtra ? undefined : here.find((r) => r.name === active);   // an extra always shows everything
     buttons.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.value === active));
     app.querySelectorAll('[data-role]').forEach((block) => {
       const tag = block.dataset.role;
@@ -780,7 +794,7 @@ async function guide(raid, g, chapter) {
   const titles = el('div');
   titles.append(crumbs, el('h1', 'shout guide-title', `${raid.short} ${g.title}`));
   head.append(titles, extras);
-  app.replaceChildren(head, route, roles, section, pager);
+  app.replaceChildren(head, ...(onExtra ? [] : [route, roles]), section, pager);
   // On phones the route scrolls sideways: keep it where it was after a route click, otherwise bring the current room into view
   const on = route.querySelector('.on');
   route.scrollLeft = routeScroll ?? (on ? on.offsetLeft - (route.clientWidth - on.offsetWidth) / 2 : 0);
