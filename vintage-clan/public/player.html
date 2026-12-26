@@ -50,7 +50,8 @@
 .tags:empty { display: none; }
 .tag { padding: 6px 12px; border: 1px solid var(--ember); color: var(--ember); font: 500 11px 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
 .tag.top { background: var(--ember); color: var(--ember-dark); }
-.badges .tag { border-color: var(--line-strong); color: var(--stone); }
+.badges .tag { display: inline-flex; align-items: center; gap: 8px; border-color: var(--line-strong); color: var(--stone); }
+.badges .tag img { width: 16px; height: 16px; object-fit: contain; }
 .achievements:empty { display: none; }
 .achievements:empty + .diary-split { margin-top: 0; }
 .diary-progress { margin: 16px 0 8px; }
@@ -343,7 +344,11 @@ function progress(group, tiers) {
 async function diary(rsn) {
   const d = await getJson(`/api/diary?action=member&rsn=${encodeURIComponent(rsn)}`);
   document.getElementById('tags').replaceChildren(...d.tags.map((t) => el('span', t.top ? 'tag top' : 'tag', t.text)));
-  document.getElementById('badges').replaceChildren(...d.badges.map((b) => el('span', 'tag', b)));
+  document.getElementById('badges').replaceChildren(...d.badges.map((b) => {
+    const tag = el('span', 'tag', b.label);
+    if (b.icon) tag.prepend(img(`/icons/ranks/${b.icon}.png`));
+    return tag;
+  }));
   if (!d.rows) return;
   document.getElementById('diaryTab').hidden = false;
 

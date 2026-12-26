@@ -93,6 +93,31 @@ async function ownerOf(rsn) {
   return { all, owner };
 }
 
+// Hand-given profile badges, e.g. "2026 Master" for diaries finished before the site had one
+async function listBadges(req, res) {
+  if (!requireStaff(req, res)) return;
+  const [{ data }, all] = await Promise.all([
+    supabase.from('member_badges').select('discord_user_id, badge, icon').order('badge').order('discord_user_id'),
+    linkedAccounts(),
+  ]);
+  return res.status(200).json((data || []).map((b) => ({ ...b, rsn: accountsOf(all, b.discord_user_id).find((a) => a.main)?.rsn || null })));
+}
+
+async function giveBadge(req, res) {
+  if (!requireStaff(req, res)) return;
+  const { rsn, badge, icon, remove, discord_user_id } = req.body || {};
+  if (remove) {
+    await supabase.from('member_badges').delete().eq('discord_user_id', discord_user_id).eq('badge', badge);
+    return res.status(200).json({ ok: true });
+  }
+  const { owner } = await ownerOf(cleanRsn(rsn));
+  if (!owner) return res.status(404).json({ error: 'no_member' });
+  if (!badge?.trim()) return res.status(400).json({ error: 'invalid' });
+  const { error } = await supabase.from('member_badges').upsert({ discord_user_id: owner, badge: badge.trim().slice(0, 40), icon: icon || null });
+  if (error) return res.status(500).json({ error: error.message });
+  return res.status(200).json({ ok: true });
+}
+
 async function member(req, res) {
   const rsn = cleanRsn(req.query.rsn);
   const [{ owner }, diary] = await Promise.all([ownerOf(rsn), loadYear()]);
@@ -108,14 +133,16 @@ async function member(req, res) {
 
   const pastYears = [...new Set(subs.map((s) => s.diary_activities.year))].filter((y) => y !== diary.year).sort((a, b) => b - a);
   const paths = current.rows.map((row) => row.proof?.image).filter(Boolean);
-  const [pastDiaries, { data: signed }] = await Promise.all([
+  const [pastDiaries, { data: signed }, { data: given }] = await Promise.all([
     Promise.all(pastYears.map((year) => loadYear(year))),
     paths.length ? supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] },
+    supabase.from('member_badges').select('badge, icon').eq('discord_user_id', owner).order('badge', { ascending: false }),
   ]);
-  const badges = [];
+  // Badges Staff gave by hand (diaries from before the site) come first, then ones earned in past site years
+  const badges = (given || []).map((b) => ({ label: b.badge, icon: b.icon }));
   pastYears.forEach((year, n) => {
     const past = summarise(pastDiaries[n], subs.filter((s) => s.diary_activities.year === year && s.status === 'approved'));
-    [['Team diary', past.team.tier], ['Solo diary', past.solo.tier]].forEach(([name, tier]) => tier && badges.push(`${year} · ${name} ${tier}`));
+    [['Team diary', past.team.tier], ['Solo diary', past.solo.tier]].forEach(([name, tier]) => tier && badges.push({ label: `${year} · ${name} ${tier}` }));
   });
 
   // Everyone sees the times. A rejection, and its reason, is only shown to the member who submitted it.
@@ -316,5 +343,7 @@ module.exports = async (req, res) => {
   if (req.method === 'POST' && action === 'seen') return seen(req, res);
   if (req.method === 'POST' && action === 'setup') return saveSetup(req, res);
   if (req.method === 'POST' && action === 'new-year') return newYear(req, res);
+  if (req.method === 'GET' && action === 'badges') return listBadges(req, res);
+  if (req.method === 'POST' && action === 'badge') return giveBadge(req, res);
   return res.status(400).json({ error: 'Unknown action' });
 };
