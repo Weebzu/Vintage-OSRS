@@ -85,9 +85,11 @@ button.tier.rejected { cursor: pointer; }
 button.tier.rejected:hover, button.tier.rejected[aria-expanded="true"] { background: var(--ember); color: var(--ember-dark); }
 .tier.rejected { border-color: var(--ember); background: rgba(190, 101, 53, 0.12); color: var(--ember); }
 .diaries { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.diaries th:first-child { width: 34%; }
-.diaries th:last-child, .diaries .target { width: 22%; text-align: right; padding-right: 0; }
-.diaries .target { font: 500 14px 'DM Mono', monospace; color: var(--stone); }
+.diaries th:first-child { width: 40%; }
+.diaries th:last-child, .diaries .target { width: 18%; text-align: right; padding-right: 0; }
+.diaries .target { font: 500 14px 'DM Mono', monospace; }
+.diaries .activity { display: flex; align-items: center; gap: 12px; }
+.diaries .activity img { width: 24px; height: 24px; object-fit: contain; flex: none; }
 .diaries th { padding: 12px 12px 12px 0; text-align: left; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border-bottom: 1px solid var(--line); }
 .diaries td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); }
 .tier { display: inline-block; padding: 4px 10px; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line-strong); color: var(--stone); }
@@ -408,7 +410,13 @@ async function diary(rsn) {
           best.append(reason);
         }
       }
-      tr.append(el('td', '', r.label), td, el('td', 'target', showTime(targets[r.id]) || '–'));
+      const name = el('td');
+      const activity = el('div', 'activity');
+      const boss = d.activities.find((a) => a.id === r.id)?.boss;
+      if (boss) activity.append(img(DIARY_BOSSES[boss] ? `/icons/metrics/${DIARY_BOSSES[boss].icon}.png` : bossIconPath(boss)));
+      activity.append(r.label);
+      name.append(activity);
+      tr.append(name, td, el('td', 'target', showTime(targets[r.id]) || '–'));
       return tr;
     }));
   };
