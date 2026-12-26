@@ -180,6 +180,16 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div class="sets" id="sets"></div>
 <button class="control add" id="addSet">+ Add achievement</button>
 </section>
+
+<section class="setup-block">
+<h2 class="shout">Past badges</h2>
+<div class="alt-list" id="badgeList"></div>
+<form class="link-form" id="giveBadge" style="margin-top: 24px;">
+<label><span class="fact muted">Member</span><input class="field" name="rsn" placeholder="Member RSN" required></label>
+<label><span class="fact muted">Badge</span><input class="field" name="badge" value="2026 Master" maxlength="40" required></label>
+<button class="btn btn-ember">Give badge</button>
+</form>
+</section>
 </section>
 </div>
 </main>
@@ -414,6 +424,34 @@ document.getElementById('linkAlt').onsubmit = async (e) => {
   loadAlts();
 };
 
+// Past badges
+async function loadBadges() {
+  const list = await fetch('/api/diary?action=badges', { credentials: 'same-origin' }).then((r) => r.json());
+  document.getElementById('badgeList').replaceChildren(...list.map((b) => {
+    const row = el('div');
+    row.append(playerLink(b.rsn), el('span', 'fact', b.badge), el('span'), button('control', 'Remove', async (e) => {
+      e.target.disabled = true;
+      const { ok } = await post('badge', { remove: true, discord_user_id: b.discord_user_id, badge: b.badge });
+      if (ok) loadBadges(); else e.target.disabled = false;
+    }));
+    return row;
+  }));
+}
+
+document.getElementById('giveBadge').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const submit = form.querySelector('button');
+  submit.dataset.label ||= submit.textContent;
+  submit.disabled = true;
+  const { ok, body } = await post('badge', { rsn: form.rsn.value.trim(), badge: form.badge.value.trim(), icon: 'master' });
+  submit.disabled = false;
+  if (!ok) return flash(submit, body.error === 'no_member' ? 'Not a linked RSN' : 'Try again');
+  form.rsn.value = '';
+  flash(submit, 'Given');
+  loadBadges();
+};
+
 // Diary setup
 
 let tiers = [];
@@ -633,6 +671,7 @@ async function start() {
   document.getElementById('staff').hidden = false;
   loadQueue();
   loadAlts();
+  loadBadges();
   showSetup(await fetch('/api/diary?action=setup').then((r) => r.json()));
 }
 
