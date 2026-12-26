@@ -78,6 +78,8 @@ button.best:hover .tier { background: var(--ember); color: var(--ember-dark); }
 .best-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .best-cell .reason { flex-basis: 100%; color: var(--stone); font-size: 13px; line-height: 1.4; }
 .best-cell .reason[hidden] { display: none; }
+.best > span:first-child { display: inline-block; min-width: 9ch; text-align: left; }   /* the time; wide enough for 1:23:45.6, so every tier badge starts in the same place */
+.best .tier { box-sizing: border-box; width: 76px; padding-left: 0; padding-right: 0; text-align: center; }   /* HARD, ELITE, MEDIUM and MASTER are all the same size */
 button.tier.rejected { cursor: pointer; }
 button.tier.rejected:hover, button.tier.rejected[aria-expanded="true"] { background: var(--ember); color: var(--ember-dark); }
 .tier.rejected { border-color: var(--ember); background: rgba(190, 101, 53, 0.12); color: var(--ember); }
