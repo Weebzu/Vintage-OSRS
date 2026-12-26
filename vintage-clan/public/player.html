@@ -88,6 +88,7 @@ button.tier.rejected:hover, button.tier.rejected[aria-expanded="true"] { backgro
 .diaries th:first-child { width: 40%; }
 .diaries th:last-child, .diaries .target { width: 18%; text-align: right; padding-right: 0; }
 .diaries .target { font: 500 14px 'DM Mono', monospace; }
+.diaries .top .best, .diaries .top .target { color: var(--ember); }
 .diaries .activity { display: flex; align-items: center; gap: 12px; }
 .diaries .activity img { width: 24px; height: 24px; object-fit: contain; flex: none; }
 .diaries th { padding: 12px 12px 12px 0; text-align: left; font: 500 11px 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border-bottom: 1px solid var(--line); }
@@ -417,6 +418,7 @@ async function diary(rsn) {
       activity.append(r.label);
       name.append(activity);
       tr.append(name, td, el('td', 'target', showTime(targets[r.id]) || '–'));
+      if (r.best === top) tr.classList.add('top');   // a top-tier time and its target both go orange
       return tr;
     }));
   };
