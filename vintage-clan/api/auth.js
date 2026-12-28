@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const fetch = require('node-fetch');
 const {
-  parseCookies, getStaffRoleIds,
+  parseCookies,
   buildSessionCookie, clearSessionCookie,
   buildStateCookie, clearStateCookie,
   verifySession,
@@ -105,7 +105,7 @@ module.exports = async (req, res) => {
         name:       user.global_name || user.username,
         avatar:     user.avatar || null,
         rank,
-        is_staff:   names.includes('staff') || roleIds.some((r) => getStaffRoleIds().includes(r)),
+        is_staff:   names.includes('staff'),
         is_events:  names.includes('events team'),
       }));
       return res.redirect(302, back);
