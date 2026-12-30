@@ -38,6 +38,15 @@
 .sets .shout { font-size: 18px; }
 .sets .num { font: 500 15px 'DM Mono', monospace; color: var(--ember); }
 
+.both { margin-top: 4px; border: 1px solid var(--line); }
+.both-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; }
+.both-head h2 { font-size: 18px; margin: 0; }
+.both-head .num { font: 500 15px 'DM Mono', monospace; color: var(--ember); }
+.both-names { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0 16px 16px; list-style: none; }
+.both-names a { display: block; padding: 8px 14px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font: 500 13px 'DM Mono', monospace; letter-spacing: 0.04em; transition: border-color 0.15s, color 0.15s; }
+.both-names a:hover { border-color: var(--ember); color: var(--ember); }
+.both-empty { margin: 0; padding: 0 16px 16px; }
+
 .group { margin-top: 64px; }
 .group h2 { font-size: 40px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--text); }
 .grid-wrap { overflow-x: auto; }
@@ -51,6 +60,15 @@
 .activity img { width: 28px; height: 28px; object-fit: scale-down; image-rendering: pixelated; }
 .time { display: block; font: 500 17px 'DM Mono', monospace; }
 .holders { display: block; margin-top: 4px; font-size: 10px; }
+.holders.has-names { display: table; margin: 4px auto 0; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.holders.has-names:hover, .holders.has-names:focus-visible { color: var(--ember); outline: none; }
+.who { position: fixed; z-index: 30; min-width: 170px; max-width: min(340px, calc(100vw - 16px)); max-height: 50vh; overflow: auto; padding: 12px 14px; background: var(--bg, #0b0a09); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
+.who[hidden] { display: none; }
+.who .fact { display: block; margin-bottom: 8px; }
+.who ul { margin: 0; padding: 0; list-style: none; }
+.who.many ul { columns: 2; column-gap: 20px; }
+.who a { display: block; padding: 3px 0; break-inside: avoid; color: var(--text); text-decoration: none; font: 500 13px 'DM Mono', monospace; }
+.who a:hover { color: var(--ember); }
 @media (max-width: 800px) {
   .overall { grid-template-columns: minmax(0, 1fr); }
   .overall > div { flex-direction: column; align-items: flex-start; }
@@ -82,6 +100,7 @@
 <section class="group"><h2 class="shout">Team diary</h2><div class="grid-wrap"><table class="times" id="team"></table></div></section>
 <div class="overall" id="overall"></div>
 <div class="sets" id="sets"></div>
+<section class="both" id="both" hidden></section>
 </div>
 </main>
 
@@ -96,6 +115,64 @@ function el(tag, cls, text) {
 }
 
 const members = (n) => `${n} ${n === 1 ? 'member' : 'members'}`;
+
+// Hover (or focus, or tap) a "N members" label to see who they are
+const who = el('div', 'who');
+who.setAttribute('role', 'tooltip');
+who.hidden = true;
+document.body.append(who);
+let whoFor = null;
+let whoTimer;
+const hideWho = () => { clearTimeout(whoTimer); who.hidden = true; whoFor = null; };
+// Phones send fake mouse events right after a tap (enter, then leave). Those are ignored for a moment, so on touch screens the list
+// opens when you tap a label and closes when you tap it again or tap anywhere else.
+let touchAt = 0;
+const touching = () => Date.now() - touchAt < 800;
+// Mouse and keyboard close the list when you move away (after a moment, so the pointer can reach it)
+const hideSoon = () => { if (touching()) return; clearTimeout(whoTimer); whoTimer = setTimeout(hideWho, 180); };
+function showWho(target, title, names) {
+  clearTimeout(whoTimer);
+  whoFor = target;
+  const list = el('ul');
+  names.forEach((name) => {
+    const a = el('a', '', name);
+    a.href = `/player/${encodeURIComponent(name)}`;
+    const li = el('li');
+    li.append(a);
+    list.append(li);
+  });
+  who.className = names.length > 8 ? 'who many' : 'who';
+  who.replaceChildren(el('span', 'fact muted', title), list);
+  who.hidden = false;
+  const r = target.getBoundingClientRect();
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - who.offsetWidth / 2, innerWidth - who.offsetWidth - 8));
+  let top = r.bottom + 6;   // underneath the label, so the time above it stays readable
+  if (top + who.offsetHeight > innerHeight - 8 && r.top - who.offsetHeight - 6 >= 8) top = r.top - who.offsetHeight - 6;   // no room below: show it above
+  who.style.left = `${left}px`;
+  who.style.top = `${top}px`;
+}
+function listOnHover(target, title, names) {
+  target.classList.add('has-names');
+  target.tabIndex = 0;
+  const show = () => showWho(target, title, names);
+  target.addEventListener('mouseenter', () => { if (!touching()) show(); });
+  target.addEventListener('focus', () => { if (!touching()) show(); });
+  target.addEventListener('mouseleave', hideSoon);
+  target.addEventListener('blur', hideSoon);
+  target.addEventListener('click', () => {   // a tap: open, or close if it is already open
+    if (!touching()) return;
+    if (whoFor === target && !who.hidden) hideWho(); else show();
+  });
+}
+who.addEventListener('mouseenter', () => clearTimeout(whoTimer));
+who.addEventListener('mouseleave', hideSoon);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideWho(); });
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse') touchAt = Date.now();
+  if (!who.contains(e.target) && !e.target.closest?.('.has-names')) hideWho();
+}, true);
+window.addEventListener('scroll', hideWho, true);
+window.addEventListener('resize', hideWho);
 
 function overall(name, counts, tiers) {
   const box = el('div');
@@ -128,7 +205,11 @@ function table(id, rows, tiers) {
     tr.append(name, ...a.times.map((time, i) => {
       const td = el('td');
       td.append(el('span', 'time', showTime(time) || '–'));
-      if (time) td.append(el('span', 'fact muted holders', members(a.holders[i])));
+      if (time) {
+        const count = el('span', 'fact muted holders', members(a.holders[i]));
+        if (a.names?.[i]?.length) listOnHover(count, `${a.label} · ${tiers[i]}`, a.names[i]);
+        td.append(count);
+      }
       return td;
     }));
     return tr;
@@ -144,6 +225,24 @@ fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
     box.append(el('span', 'shout', s.name), el('span', 'num', s.holders));
     return box;
   }));
+  if (d.masters) {   // everyone with the top tier in both diaries
+    const both = document.getElementById('both');
+    const head = el('div', 'both-head');
+    head.append(el('h2', 'shout', `${d.tiers[d.tiers.length - 1]} in team and solo`), el('span', 'num', d.masters.length));
+    both.append(head);
+    if (d.masters.length) {
+      const list = el('ul', 'both-names');
+      d.masters.forEach((name) => {
+        const li = el('li');
+        const a = el('a', '', name);
+        a.href = `/player/${encodeURIComponent(name)}`;
+        li.append(a);
+        list.append(li);
+      });
+      both.append(list);
+    } else both.append(el('p', 'fact muted both-empty', 'No one yet'));
+    both.hidden = false;
+  }
   table('team', d.activities.filter((a) => !a.solo), d.tiers);
   table('solo', d.activities.filter((a) => a.solo), d.tiers);
   document.getElementById('content').hidden = false;

@@ -71,7 +71,16 @@ async function overview(req, res) {
   if (!diary) return res.status(200).json(null);
   const { data: subs } = await supabase.from('diary_submissions')
     .select('activity, discord_user_id, tier, status').eq('status', 'approved').in('activity', diary.activities.map((a) => a.id));
-  const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => summarise(diary, subs.filter((s) => s.discord_user_id === id)));
+  const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => ({ id, ...summarise(diary, subs.filter((s) => s.discord_user_id === id)) }));
+  // Members who hold the top tier in both the team and the solo diary, listed by their main RSN
+  const top = diary.tiers[diary.tiers.length - 1];
+  const all = await linkedAccounts();
+  const masters = members.filter((m) => m.team.tier === top && m.solo.tier === top)
+    .map((m) => accountsOf(all, m.id).find((a) => a.main)?.rsn)
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  // A member is shown by their main RSN (any linked account if they have no main)
+  const nameOf = (m) => { const mine = accountsOf(all, m.id); return (mine.find((a) => a.main) || mine[0])?.rsn || 'Unlinked member'; };
   // Each member counts once, under their best tier only
   const tally = (pick) => diary.tiers.map((t) => members.filter((m) => pick(m) === t).length);
   return res.status(200).json({
@@ -80,9 +89,11 @@ async function overview(req, res) {
     activities: diary.activities.map((a, n) => ({
       label: label(a), boss: a.boss, solo: a.solo, times: a.times,
       holders: diary.tiers.map((t) => members.filter((m) => m.rows[n].best === t).length),
+      names: diary.tiers.map((t) => members.filter((m) => m.rows[n].best === t).map(nameOf).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))),
     })),
     team: tally((m) => m.team.tier),
     solo: tally((m) => m.solo.tier),
+    masters,
     achievements: diary.achievements.map((s, n) => ({ name: s.name, holders: members.filter((m) => m.achievements[n].of && m.achievements[n].done === m.achievements[n].of).length })),
   });
 }
@@ -91,31 +102,6 @@ async function ownerOf(rsn) {
   const all = await linkedAccounts();
   const owner = all.find((a) => rsnKey(a.rsn) === rsnKey(rsn))?.discord_user_id;
   return { all, owner };
-}
-
-// Hand-given profile badges, e.g. "2026 Master" for diaries finished before the site had one
-async function listBadges(req, res) {
-  if (!requireStaff(req, res)) return;
-  const [{ data }, all] = await Promise.all([
-    supabase.from('member_badges').select('discord_user_id, badge, icon').order('badge').order('discord_user_id'),
-    linkedAccounts(),
-  ]);
-  return res.status(200).json((data || []).map((b) => ({ ...b, rsn: accountsOf(all, b.discord_user_id).find((a) => a.main)?.rsn || null })));
-}
-
-async function giveBadge(req, res) {
-  if (!requireStaff(req, res)) return;
-  const { rsn, badge, icon, remove, discord_user_id } = req.body || {};
-  if (remove) {
-    await supabase.from('member_badges').delete().eq('discord_user_id', discord_user_id).eq('badge', badge);
-    return res.status(200).json({ ok: true });
-  }
-  const { owner } = await ownerOf(cleanRsn(rsn));
-  if (!owner) return res.status(404).json({ error: 'no_member' });
-  if (!badge?.trim()) return res.status(400).json({ error: 'invalid' });
-  const { error } = await supabase.from('member_badges').upsert({ discord_user_id: owner, badge: badge.trim().slice(0, 40), icon: icon || null });
-  if (error) return res.status(500).json({ error: error.message });
-  return res.status(200).json({ ok: true });
 }
 
 async function member(req, res) {
@@ -133,16 +119,14 @@ async function member(req, res) {
 
   const pastYears = [...new Set(subs.map((s) => s.diary_activities.year))].filter((y) => y !== diary.year).sort((a, b) => b - a);
   const paths = current.rows.map((row) => row.proof?.image).filter(Boolean);
-  const [pastDiaries, { data: signed }, { data: given }] = await Promise.all([
+  const [pastDiaries, { data: signed }] = await Promise.all([
     Promise.all(pastYears.map((year) => loadYear(year))),
     paths.length ? supabase.storage.from('diary').createSignedUrls(paths, 3600) : { data: [] },
-    supabase.from('member_badges').select('badge, icon').eq('discord_user_id', owner).order('badge', { ascending: false }),
   ]);
-  // Badges Staff gave by hand (diaries from before the site) come first, then ones earned in past site years
-  const badges = (given || []).map((b) => ({ label: b.badge, icon: b.icon }));
+  const badges = [];
   pastYears.forEach((year, n) => {
     const past = summarise(pastDiaries[n], subs.filter((s) => s.diary_activities.year === year && s.status === 'approved'));
-    [['Team diary', past.team.tier], ['Solo diary', past.solo.tier]].forEach(([name, tier]) => tier && badges.push({ label: `${year} · ${name} ${tier}` }));
+    [['Team diary', past.team.tier], ['Solo diary', past.solo.tier]].forEach(([name, tier]) => tier && badges.push(`${year} · ${name} ${tier}`));
   });
 
   // Everyone sees the times. A rejection, and its reason, is only shown to the member who submitted it.
@@ -310,10 +294,7 @@ async function newYear(req, res) {
   if (!requireStaff(req, res)) return;
   const diary = await loadYear();
   if (!diary) return res.status(400).json({ error: 'invalid' });
-  const year = Number(req.body?.year);
-  if (!Number.isInteger(year) || year < 2020 || year > 2100) return res.status(400).json({ error: 'invalid' });
-  const { data: taken } = await supabase.from('diary_years').select('year').eq('year', year).maybeSingle();
-  if (taken) return res.status(409).json({ error: 'exists' });
+  const year = diary.year + 1;
   const { error } = await supabase.from('diary_years').insert({ year, tiers: diary.tiers });
   if (error) return res.status(500).json({ error: error.message });
   const ids = {};
@@ -346,7 +327,5 @@ module.exports = async (req, res) => {
   if (req.method === 'POST' && action === 'seen') return seen(req, res);
   if (req.method === 'POST' && action === 'setup') return saveSetup(req, res);
   if (req.method === 'POST' && action === 'new-year') return newYear(req, res);
-  if (req.method === 'GET' && action === 'badges') return listBadges(req, res);
-  if (req.method === 'POST' && action === 'badge') return giveBadge(req, res);
   return res.status(400).json({ error: 'Unknown action' });
 };
