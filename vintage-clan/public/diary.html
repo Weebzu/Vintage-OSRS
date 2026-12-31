@@ -38,14 +38,14 @@
 .sets .shout { font-size: 18px; }
 .sets .num { font: 500 15px 'DM Mono', monospace; color: var(--ember); }
 
-.both { margin-top: 4px; border: 1px solid var(--line); }
-.both-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; }
+.both { margin-top: 4px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 12px 16px; border: 1px solid var(--line); }
+.both-head { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.both.filled .both-head { min-height: 36px; }
 .both-head h2 { font-size: 18px; margin: 0; }
 .both-head .num { font: 500 15px 'DM Mono', monospace; color: var(--ember); }
-.both-names { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0 16px 16px; list-style: none; }
+.both-names { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .both-names a { display: block; padding: 8px 14px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font: 500 13px 'DM Mono', monospace; letter-spacing: 0.04em; transition: border-color 0.15s, color 0.15s; }
 .both-names a:hover { border-color: var(--ember); color: var(--ember); }
-.both-empty { margin: 0; padding: 0 16px 16px; }
 
 .group { margin-top: 64px; }
 .group h2 { font-size: 40px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--text); }
@@ -62,6 +62,9 @@
 .holders { display: block; margin-top: 4px; font-size: 10px; }
 .holders.has-names { display: table; margin: 4px auto 0; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
 .holders.has-names:hover, .holders.has-names:focus-visible { color: var(--ember); outline: none; }
+.counts .has-names { cursor: help; outline: none; }
+.counts .has-names .fact { text-decoration: underline dotted; text-underline-offset: 3px; }
+.counts .has-names:hover .num, .counts .has-names:hover .fact, .counts .has-names:focus-visible .num, .counts .has-names:focus-visible .fact { color: var(--ember); }
 .who { position: fixed; z-index: 30; min-width: 170px; max-width: min(340px, calc(100vw - 16px)); max-height: 50vh; overflow: auto; padding: 12px 14px; background: var(--bg, #0b0a09); border: 1px solid var(--line-strong); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
 .who[hidden] { display: none; }
 .who .fact { display: block; margin-bottom: 8px; }
@@ -72,6 +75,8 @@
 @media (max-width: 800px) {
   .overall { grid-template-columns: minmax(0, 1fr); }
   .overall > div { flex-direction: column; align-items: flex-start; }
+  .both { flex-direction: column; gap: 12px; }
+  .both-names { justify-content: flex-start; }
 }
 </style>
 </head>
@@ -174,12 +179,13 @@ document.addEventListener('pointerdown', (e) => {
 window.addEventListener('scroll', hideWho, true);
 window.addEventListener('resize', hideWho);
 
-function overall(name, counts, tiers) {
+function overall(name, counts, tiers, names) {
   const box = el('div');
   const grid = el('div', 'counts');
   tiers.forEach((t, i) => {
     const cell = el('div', i === tiers.length - 1 ? 'top' : '');
     cell.append(el('span', 'num', counts[i]), el('span', 'fact muted', t));
+    if (names?.[i]?.length) listOnHover(cell, `${name} · ${t}`, names[i]);   // hover to see who is at this tier
     grid.append(cell);
   });
   box.append(el('h2', 'shout', name), grid);
@@ -219,7 +225,7 @@ function table(id, rows, tiers) {
 fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
   document.getElementById('loading').hidden = true;
   if (!d) return;
-  document.getElementById('overall').append(overall('Solo diary', d.solo, d.tiers), overall('Team diary', d.team, d.tiers));
+  document.getElementById('overall').append(overall('Solo diary', d.solo, d.tiers, d.soloNames), overall('Team diary', d.team, d.tiers, d.teamNames));
   document.getElementById('sets').append(...d.achievements.map((s) => {
     const box = el('div');
     box.append(el('span', 'shout', s.name), el('span', 'num', s.holders));
@@ -228,9 +234,10 @@ fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
   if (d.masters) {   // everyone with the top tier in both diaries
     const both = document.getElementById('both');
     const head = el('div', 'both-head');
-    head.append(el('h2', 'shout', `${d.tiers[d.tiers.length - 1]} in team and solo`), el('span', 'num', d.masters.length));
+    head.append(el('h2', 'shout', `${d.tiers[d.tiers.length - 1]} diary`), el('span', 'num', d.masters.length));
     both.append(head);
     if (d.masters.length) {
+      both.classList.add('filled');
       const list = el('ul', 'both-names');
       d.masters.forEach((name) => {
         const li = el('li');
@@ -240,7 +247,7 @@ fetch('/api/diary?action=overview').then((r) => r.json()).then((d) => {
         list.append(li);
       });
       both.append(list);
-    } else both.append(el('p', 'fact muted both-empty', 'No one yet'));
+    }
     both.hidden = false;
   }
   table('team', d.activities.filter((a) => !a.solo), d.tiers);

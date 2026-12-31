@@ -70,29 +70,47 @@ async function overview(req, res) {
   const diary = await loadYear();
   if (!diary) return res.status(200).json(null);
   const { data: subs } = await supabase.from('diary_submissions')
-    .select('activity, discord_user_id, tier, status').eq('status', 'approved').in('activity', diary.activities.map((a) => a.id));
-  const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => ({ id, ...summarise(diary, subs.filter((s) => s.discord_user_id === id)) }));
-  // Members who hold the top tier in both the team and the solo diary, listed by their main RSN
+    .select('activity, discord_user_id, tier, status, created_at').eq('status', 'approved').in('activity', diary.activities.map((a) => a.id));
   const top = diary.tiers[diary.tiers.length - 1];
   const all = await linkedAccounts();
-  const masters = members.filter((m) => m.team.tier === top && m.solo.tier === top)
-    .map((m) => accountsOf(all, m.id).find((a) => a.main)?.rsn)
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   // A member is shown by their main RSN (any linked account if they have no main)
   const nameOf = (m) => { const mine = accountsOf(all, m.id); return (mine.find((a) => a.main) || mine[0])?.rsn || 'Unlinked member'; };
+  const byName = (x, y) => nameOf(x).localeCompare(nameOf(y), undefined, { sensitivity: 'base' });
+  const members = [...new Set(subs.map((s) => s.discord_user_id))].map((id) => {
+    const mine = subs.filter((s) => s.discord_user_id === id);
+    const now = summarise(diary, mine);
+    // Replay their submissions oldest first to find when they got to where they are now
+    const steps = [...mine].sort((x, y) => new Date(x.created_at) - new Date(y.created_at))
+      .map((s, n, sorted) => ({ at: Date.parse(s.created_at), sum: summarise(diary, sorted.slice(0, n + 1)) }));
+    const first = (test) => steps.find((step) => test(step.sum))?.at ?? Infinity;
+    return {
+      id, ...now,
+      at: {
+        rows: now.rows.map((r, n) => first((sum) => sum.rows[n].best === r.best)),
+        team: first((sum) => sum.team.tier === now.team.tier),
+        solo: first((sum) => sum.solo.tier === now.solo.tier),
+        both: first((sum) => sum.team.tier === top && sum.solo.tier === top),
+      },
+    };
+  });
+  // Lists of names run from whoever got there first to whoever got there last
+  const who = (list, when) => list.sort((x, y) => (when(x) - when(y)) || byName(x, y)).map(nameOf);
   // Each member counts once, under their best tier only
   const tally = (pick) => diary.tiers.map((t) => members.filter((m) => pick(m) === t).length);
+  const tierNames = (pick, when) => diary.tiers.map((t) => who(members.filter((m) => pick(m) === t), when));
+  const masters = who(members.filter((m) => m.team.tier === top && m.solo.tier === top), (m) => m.at.both);
   return res.status(200).json({
     year: diary.year,
     tiers: diary.tiers,
     activities: diary.activities.map((a, n) => ({
       label: label(a), boss: a.boss, solo: a.solo, times: a.times,
       holders: diary.tiers.map((t) => members.filter((m) => m.rows[n].best === t).length),
-      names: diary.tiers.map((t) => members.filter((m) => m.rows[n].best === t).map(nameOf).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))),
+      names: tierNames((m) => m.rows[n].best, (m) => m.at.rows[n]),
     })),
     team: tally((m) => m.team.tier),
     solo: tally((m) => m.solo.tier),
+    teamNames: tierNames((m) => m.team.tier, (m) => m.at.team),
+    soloNames: tierNames((m) => m.solo.tier, (m) => m.at.solo),
     masters,
     achievements: diary.achievements.map((s, n) => ({ name: s.name, holders: members.filter((m) => m.achievements[n].of && m.achievements[n].done === m.achievements[n].of).length })),
   });
