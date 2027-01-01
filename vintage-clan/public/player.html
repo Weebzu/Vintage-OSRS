@@ -77,8 +77,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 #proofImage { display: block; width: 100%; max-height: 65vh; object-fit: contain; background: var(--surface); }
 .proof-meta { margin: 0; padding: 16px 24px; }
 .best { display: inline-flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px 'DM Mono', monospace; }
-button.best { cursor: zoom-in; }
-button.best:hover .tier { background: var(--ember); color: var(--ember-dark); }
+button.tier.got { background: none; cursor: zoom-in; }
+button.tier.got:hover { background: var(--ember); color: var(--ember-dark); }
 .best-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .best-cell .reason { flex-basis: 100%; color: var(--stone); font-size: 13px; line-height: 1.4; }
 .best-cell .reason[hidden] { display: none; }
@@ -406,11 +406,15 @@ async function diary(rsn) {
       td.append(best);
       if (!r.best) best.append(el('span', 'muted', '–'));
       else {
-        const result = el(r.proof?.image ? 'button' : 'span', 'best');
-        result.append(el('span', '', showTime(r.proof.time)), el('span', 'tier got', r.best));
+        const result = el('span', 'best');
+        const tier = el(r.proof?.image ? 'button' : 'span', 'tier got', r.best);
+        result.append(el('span', '', showTime(r.proof.time)), tier);
         if (r.proof?.image) {
-          result.type = 'button';
-          result.onclick = () => showProof(r);
+          tier.type = 'button';
+          tier.onclick = (e) => {
+            showProof(r);
+            if (e.detail > 0) proof.addEventListener('close', () => tier.blur(), { once: true });
+          };
         }
         best.append(result);
       }
