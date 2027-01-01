@@ -123,7 +123,7 @@ button, input, select, textarea { font-family: inherit; border-radius: 0 !import
 }
 
 /* Resources: a header item that opens a small menu instead of being a link */
-.site-header { position: relative; }
+/* .site-header { position: relative; } */
 .site-header nav .nav-group { display: inline-flex; align-items: center; gap: 10px; padding: 14px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-dim); cursor: pointer; transition: color 0.15s; }
 .site-header nav .nav-group::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
 .site-header nav .nav-group[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
