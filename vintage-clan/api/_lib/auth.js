@@ -2,6 +2,9 @@ const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
+// Bump to sign everyone out, e.g. after a permissions fix.
+const SESSION_VERSION = 2;
+
 function parseCookies(req) {
   const cookies = {};
   const header = req.headers.cookie || '';
@@ -12,20 +15,13 @@ function parseCookies(req) {
   return cookies;
 }
 
-function getStaffRoleIds() {
-  return (process.env.STAFF_ROLE_IDS || '')
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean);
-}
-
 function cookieFlags() {
   const secure = process.env.VERCEL_ENV === 'production' ? '; Secure' : '';
   return `HttpOnly; SameSite=Lax${secure}; Path=/`;
 }
 
 function buildSessionCookie(payload) {
-  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' });
+  const token = jwt.sign({ ...payload, v: SESSION_VERSION }, JWT_SECRET, { expiresIn: '24h' });
   return `vsession=${token}; ${cookieFlags()}; Max-Age=86400`;
 }
 
@@ -46,7 +42,8 @@ function verifySession(req) {
   const token = cookies.vsession;
   if (!token) return null;
   try {
-    return jwt.verify(token, JWT_SECRET);
+    const session = jwt.verify(token, JWT_SECRET);
+    return session.v === SESSION_VERSION ? session : null;
   } catch {
     return null;
   }
@@ -69,7 +66,6 @@ const requireStaff = (req, res) => requireSession(req, res, (s) => s.is_staff);
 
 module.exports = {
   parseCookies,
-  getStaffRoleIds,
   buildSessionCookie,
   clearSessionCookie,
   buildStateCookie,

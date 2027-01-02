@@ -13,13 +13,37 @@ const TYPES = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain',
 };
 
+// Dev only: MOCK_NAMES=1 npm run dev  fills in made-up names on the live diary overview, so the hover lists and the Master box
+// can be tried before the real API change is deployed. Nothing is changed if the live API already sends them.
+function withMockNames(d) {
+  const made = (n, label) => Array.from({ length: n }, (_, i) => `${label} ${i + 1}`);
+  (d.activities || []).forEach((a) => { if (!a.names) a.names = (a.holders || []).map((n, i) => made(n, `Member ${(d.tiers || [])[i] || i + 1}`)); });
+  if (!d.masters) d.masters = made(Math.min((d.team || [0]).slice(-1)[0] || 0, (d.solo || [0]).slice(-1)[0] || 0), 'Master member');
+  return d;
+}
+
 function proxy(req, res) {
   // If the connection to the live site drops, end this one request quietly instead of crashing the server.
   const fail = () => {
     if (!res.headersSent) { res.writeHead(502); res.end('Could not reach the live site'); }
     else res.destroy();
   };
-  const upstream = https.request({ host: LIVE, path: req.url, method: req.method, headers: { ...req.headers, host: LIVE } }, (live) => {
+  const mock = process.env.MOCK_NAMES && req.url.startsWith('/api/diary?action=overview');
+  const upstream = https.request({ host: LIVE, path: req.url, method: req.method, headers: { ...req.headers, host: LIVE, ...(mock ? { 'accept-encoding': 'identity' } : {}) } }, (live) => {
+    if (mock) {   // read the whole answer, add the made-up names, send it on
+      let raw = '';
+      live.on('data', (chunk) => { raw += chunk; });
+      live.on('end', () => {
+        let out = raw;
+        try { out = JSON.stringify(withMockNames(JSON.parse(raw))); } catch {}
+        const headers = { ...live.headers };
+        delete headers['content-length'];
+        res.writeHead(live.statusCode, headers);
+        res.end(out);
+      });
+      live.on('error', fail);
+      return;
+    }
     res.writeHead(live.statusCode, live.headers);
     live.on('error', fail);
     live.pipe(res);

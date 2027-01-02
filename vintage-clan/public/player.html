@@ -71,11 +71,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
 .proof-head h2 { font-size: 28px; color: var(--ember); }
 .proof-head button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
 .proof-head button:hover { border-color: var(--ember); color: var(--ember); }
+#proofImage[hidden] { display: none; }
+.proof-wait[hidden] { display: none; }
+.proof-wait { display: flex; align-items: center; justify-content: center; min-height: 40vh; background: var(--surface); }
 #proofImage { display: block; width: 100%; max-height: 65vh; object-fit: contain; background: var(--surface); }
 .proof-meta { margin: 0; padding: 16px 24px; }
 .best { display: inline-flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px 'DM Mono', monospace; }
-button.best { cursor: zoom-in; }
-button.best:hover .tier { background: var(--ember); color: var(--ember-dark); }
+button.tier.got { background: none; cursor: zoom-in; }
+button.tier.got:hover { background: var(--ember); color: var(--ember-dark); }
 .best-cell { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .best-cell .reason { flex-basis: 100%; color: var(--stone); font-size: 13px; line-height: 1.4; }
 .best-cell .reason[hidden] { display: none; }
@@ -216,7 +219,8 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 
 <dialog id="proof" aria-labelledby="proofTitle">
 <div class="proof-head"><h2 class="shout" id="proofTitle"></h2><button id="proofClose" aria-label="Close" autofocus><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-<img id="proofImage" alt="">
+<div class="proof-wait fact muted" id="proofWait" role="status" hidden></div>
+<img id="proofImage" alt="" hidden>
 <p class="fact muted proof-meta" id="proofMeta"></p>
 </dialog>
 
@@ -267,12 +271,15 @@ function milestoneLabel(m) {
 }
 
 const tabs = document.querySelectorAll('#tabs button');
+let pickedTab = false;    // set once the visitor has clicked a tab themselves
+let diaryOpened = false;  // the Diary tab is opened for them once, when its times arrive
 tabs.forEach((tab) => {
   tab.onclick = () => tabs.forEach((t) => {
     const on = t === tab;
     t.setAttribute('aria-selected', on);
     document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
   });
+  tab.addEventListener('click', (e) => { if (e.isTrusted) pickedTab = true; });
 });
 
 function showMissing(name) {
@@ -295,7 +302,7 @@ async function start() {
       document.getElementById('diaryTab').click();
     }
   });
-  diary(wanted);   // fetched alongside the profile instead of after it
+  const diaryDone = diary(wanted).catch((e) => console.error(e));   // fetched alongside the profile instead of after it
   const [members, profile] = await Promise.all([getJson('/api/members'), getJson(`/api/player?rsn=${encodeURIComponent(wanted)}`)]);
   const main = profile.accounts.find((a) => a.main);
   const member = members.find((m) => rsnKey(m.name) === rsnKey(main.rsn)) || members.find((m) => rsnKey(m.name) === rsnKey(wanted));
@@ -307,6 +314,7 @@ async function start() {
   const rankLine = document.getElementById('rank');
   if (rank.icon) rankLine.append(img(rank.icon));
   rankLine.append(rank.label);
+  await Promise.race([diaryDone, new Promise((done) => setTimeout(done, 2500))]);
   document.getElementById('loading').hidden = true;
   document.getElementById('found').hidden = false;
 
@@ -328,9 +336,19 @@ const proof = document.getElementById('proof');
 document.getElementById('proofClose').onclick = () => proof.close();
 proof.onclick = (e) => { if (e.target === proof) proof.close(); };
 
+let proofLoad = 0;
 function showProof(row) {
+  const image = document.getElementById('proofImage');
+  const wait = document.getElementById('proofWait');
+  const mine = ++proofLoad;   // a slow earlier screenshot can never land on top of a newer one
   document.getElementById('proofTitle').textContent = `${row.label} · ${row.best}`;
-  document.getElementById('proofImage').src = row.proof.image;
+  image.hidden = true;        // forget the last screenshot straight away
+  image.removeAttribute('src');
+  wait.textContent = 'Loading…';
+  wait.hidden = false;
+  image.onload = () => { if (mine === proofLoad) { wait.hidden = true; image.hidden = false; } };
+  image.onerror = () => { if (mine === proofLoad) wait.textContent = 'Could not load this screenshot'; };
+  image.src = row.proof.image;
   document.getElementById('proofMeta').textContent = `${showTime(row.proof.time)} · ${shortDate(row.proof.at)}`;
   proof.showModal();
 }
@@ -354,6 +372,10 @@ async function diary(rsn) {
   }));
   if (!d.rows) return;
   document.getElementById('diaryTab').hidden = false;
+  if (!diaryOpened) {   // everyone can see the times, so a profile opens on the Diary tab whether or not you're signed in
+    diaryOpened = true;
+    if (!pickedTab) document.getElementById('diaryTab').click();
+  }
 
   const card = (name, text, done, share) => {
     const c = el('div', 'achievement' + (done ? ' done' : ''));
@@ -387,11 +409,15 @@ async function diary(rsn) {
       td.append(best);
       if (!r.best) best.append(el('span', 'muted', '–'));
       else {
-        const result = el(r.proof?.image ? 'button' : 'span', 'best');
-        result.append(el('span', '', showTime(r.proof.time)), el('span', 'tier got', r.best));
+        const result = el('span', 'best');
+        const tier = el(r.proof?.image ? 'button' : 'span', 'tier got', r.best);
+        result.append(el('span', '', showTime(r.proof.time)), tier);
         if (r.proof?.image) {
-          result.type = 'button';
-          result.onclick = () => showProof(r);
+          tier.type = 'button';
+          tier.onclick = (e) => {
+            showProof(r);
+            if (e.detail > 0) proof.addEventListener('close', () => tier.blur(), { once: true });
+          };
         }
         best.append(result);
       }
