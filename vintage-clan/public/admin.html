@@ -33,6 +33,10 @@
 .request .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-width: 320px; }
 .alt-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px auto; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .alt-list a { font-weight: 600; text-decoration: none; }
+.alt-list > div[hidden] { display: none; }
+.list-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.list-head h2 { flex: 1; }
+.list-head .field { width: 240px; }
 .link-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .link-form label { display: flex; flex-direction: column; gap: 8px; }
 .link-form .field { width: 240px; }
@@ -155,8 +159,12 @@ button[disabled] { opacity: 0.5; cursor: wait; }
 <div id="altRequests"></div>
 
 <section class="setup-block">
+<div class="list-head">
 <h2 class="shout">Current alts</h2>
+<input class="field" id="altSearch" type="search" autocomplete="off" placeholder="Search RSN" aria-label="Search alts by RSN">
+</div>
 <div class="alt-list" id="altList"></div>
+<p class="fact muted" id="altNone" hidden>No alts match</p>
 </section>
 
 <section class="setup-block">
@@ -405,12 +413,14 @@ async function loadAlts() {
 
   document.getElementById('altList').replaceChildren(...current.map((a) => {
     const row = el('div');
+    row.dataset.names = simple(`${a.member} ${a.rsn}`);
     row.append(playerLink(a.member), playerLink(a.rsn), el('span', 'fact muted', shortDate(a.added)), button('control', 'Remove', async (e) => {
       e.target.disabled = true;
       if (await altAction('unlink', { rsn: a.rsn })) loadAlts(); else e.target.disabled = false;
     }));
     return row;
   }));
+  filterAlts();
 
   document.getElementById('altLog').replaceChildren(...log.map((h) => {
     const line = el('p');
@@ -418,6 +428,18 @@ async function loadAlts() {
     return line;
   }));
 }
+
+// RSNs treat spaces, underscores and hyphens as the same character
+const simple = (text) => String(text).toLowerCase().replace(/[\s_-]+/g, '');
+const altSearch = document.getElementById('altSearch');
+
+function filterAlts() {
+  const q = simple(altSearch.value);
+  const rows = [...document.getElementById('altList').children];
+  rows.forEach((row) => { row.hidden = !row.dataset.names.includes(q); });
+  document.getElementById('altNone').hidden = !q || rows.some((row) => !row.hidden);
+}
+altSearch.oninput = filterAlts;
 
 const altLogButton = document.getElementById('altLogButton');
 altLogButton.onclick = () => {
